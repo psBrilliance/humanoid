@@ -1,0 +1,20 @@
+{% if found %}
+<div class="scroll"><table>
+  <thead><tr><th>CAN id</th><th>Chip id</th><th>Motor</th></tr></thead>
+  <tbody>{% for f in found %}
+  <tr>
+    <td>{{ f.id }}</td><td><code>{{ f.uid }}</code></td>
+    <td>{% if f.motor %}<a href="{{ f.motor.get_absolute_url }}">{{ f.motor.label }}</a>{% if f.motor.can_id != f.id %} <span class="pill warn">app says CAN {{ f.motor.can_id|default:"none" }}</span>{% endif %}
+    {% else %}
+      <form method="post" action="{% url 'register' %}" class="register">{% csrf_token %}
+        <input type="hidden" name="uid" value="{{ f.uid }}"><input type="hidden" name="current_id" value="{{ f.id }}">
+        <label>Label <input name="label" value="{{ next_label }}" size="5"></label>
+        <label>New CAN id <input type="number" name="new_id" value="{{ next_can_id }}" min="1" max="126"></label>
+        <label>Joint <select name="joint"><option value="">later</option>{% for v, t in joints %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
+        <button class="go">Register{% if f.id != next_can_id %} and set CAN id{% endif %}</button>
+      </form>
+    {% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% if found|length > 1 %}<p class="muted">More than one motor answered. To register a new one, have only that motor on the bus: every RS01 ships as CAN id 127, so two new ones would answer together.</p>{% endif %}
+{% else %}<p>No motors answered. Check: motor power on (24 V), CAN wires, the adapter's USB.</p>{% endif %}

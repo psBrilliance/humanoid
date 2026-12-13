@@ -1,0 +1,40 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments (one per component: cad/, sim/, robot-lab/)
+.venv
+
+# Generated print files (./cad/run build all): STL / STEP / PNG + parts lists. Backed up by tools/backup.sh.
+/prints/
+
+# Third-party CAD models (downloaded by ./cad/run python -m humanoid_cad.fetch)
+cad/vendor/
+
+# Robot Lab data (the motor database, its snapshots and run logs): back up, don't commit
+robot-lab/*.sqlite3
+robot-lab/media/
+# the shortcut left for the old service file (remove once the service runs from robot-lab/)
+/lab
+
+# Big, regenerable sim outputs: copied to the E: drive by tools/backup.sh, not committed.
+# Kept in git: each run's exported policy (.onnx) and its params/*.yaml.
+sim/logs/rsl_rl/**/*.pt
+sim/logs/rsl_rl/**/events.out.tfevents.*
+sim/logs/console/
+sim/data/**/*.npz
+sim/videos/
+
+# The builder's slicer projects (big; backed up, not committed)
+slicer/plates/
+
+# Outputs of the vision scripts (regenerable)
+vision/out/
+
+# Personal info, passwords, network details: never committed (the builder 2026-12-12). tools/privacy_check.py keeps them out.
+/private/

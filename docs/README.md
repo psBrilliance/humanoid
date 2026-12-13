@@ -1,0 +1,15 @@
+# docs/ — design write-ups
+
+The reasoning behind the robot: what was decided, why, and what was measured. `PLAN.md` (at the root) holds the
+status and the day-by-day history; these hold the longer explanations.
+
+| File | What |
+|---|---|
+| `ARCHITECTURE.md` | the robot's five **compute tiers** (offboard PC, Jetson, balance, motor controllers, drivers: which computer runs what), its senses, the real-to-sim loop |
+| `CAPABILITY_LAYERS.md` | the robot's **capability layers** L1-L4 (walking reflexes, whole-body control, navigation + perception, voice + manipulation brain): what each does, how they connect, what is ready-made, what GR00T / SONIC / BeyondMimic / ZEST are and aren't |
+| `LAYER3_PLAN.md` | the Layer 3 game plan: navigation + perception built first on a wheeled rover (ROS 2, lidar, stereo, local voice commands), then ported to the biped |
+| `LEG_DESIGN.md` | the leg and hip: layout, joint ranges, the push-rod ankle, the hip, the cable routes, the sim results behind each choice |
+| `FITLOG.md` | test-piece results: printer accuracy, hole / insert / bearing fits, shrink per material |
+| `CAD_START_2026-11.md` | the first CAD notes (test pieces, buy list, the motor module), kept as history |
+
+Research report from the start: `~/reports/Humanoid robot build decisions.md`.

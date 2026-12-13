@@ -1,0 +1,27 @@
+[project]
+name = "humanoid"
+version = "0.1.0"
+description = "DIY humanoid robot: parametric design, simulation and training"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mjlab>=1.6.1",
+    "torch==2.12.1",
+]
+
+[project.entry-points."mjlab.tasks"]
+humanoid = "humanoid.tasks"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+# torch 2.15+cu132 aborts in cudaGetDeviceCount on this WSL2 box; the cu130
+# build (same one ~/finetune uses) works.
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

@@ -1,0 +1,11 @@
+{% extends "motors/base.html" %}
+{% block title %}Runs · Robot Lab{% endblock %}
+{% block content %}
+<h1>Runs</h1>
+<form method="get" class="filters">
+  <select name="kind"><option value="">All tests</option>{% for k in kinds %}<option value="{{ k.key }}" {% if request.GET.kind == k.key %}selected{% endif %}>{{ k.label }}</option>{% endfor %}</select>
+  <select name="motor"><option value="">All motors</option>{% for m in motors %}<option value="{{ m.pk }}" {% if request.GET.motor == m.pk|stringformat:"d" %}selected{% endif %}>{{ m.label }}</option>{% endfor %}</select>
+  <button>Filter</button>
+</form>
+{% include "motors/_runs_table.html" %}
+{% endblock %}

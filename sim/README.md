@@ -1,0 +1,45 @@
+# sim/ — the simulator
+
+The robot learns to walk here, in a physics simulator, before anything moves on the bench.
+
+**How it works:** `src/humanoid/v1/` describes the robot as numbers (leg lengths, masses, motors, joint limits) and turns
+them into a MuJoCo model. `src/humanoid/tasks/` is the training setup: the walking reward, the gait clock, left/right
+mirror symmetry and the list of tasks (one per robot version / training recipe). Training is mjlab + PPO on the GPU,
+4096 robots at a time; each run saves checkpoints in `logs/rsl_rl/`. The scripts then measure a trained walk (gait,
+torque, joint ranges, ankle loads), render videos and export a stride for the bench.
+
+**Run everything through `./sim/run`** (from the repo root, or `./run` in here). It carries a WSL2 CUDA fix and always
+works inside `sim/`, so the paths below are relative to this folder.
+
+```bash
+./sim/run list-envs                                    # the tasks
+./sim/run train <TASK> --agent.run-name <name> --agent.logger tensorboard     # full run: ask the builder first
+./sim/run python scripts/watch_training.py logs/console/<run>.txt             # one line per milestone
+./sim/run python scripts/gait_metrics.py <TASK> <ckpt> 0.4    # steps, lift, cadence, left/right evenness
+./sim/run python scripts/torque_check.py <TASK> <ckpt> 0.4 17.0 6.0
+./sim/run python scripts/render.py <TASK> <ckpt> [videos/out.mp4] 600 0.4     # side-view video
+./sim/run python scripts/check_model_symmetry.py      # after any change to the robot's numbers
+./sim/run python -m humanoid.v1.mjcf                   # mass/height summary, writes build/v1.xml
+```
+
+The current best walk and the full command list: `PLAN.md` → *STATUS* and *How to run things*.
+
+| Folder | What |
+|---|---|
+| `src/humanoid/v1/` | the robot as numbers (`spec.py`, `layout.py`), the model generator (`mjcf.py`), the motor model |
+| `src/humanoid/tasks/` | walking task, gait clock, mirror symmetry, task registry |
+| `scripts/` | measure, render, compare and export trained walks; `export_stride.py` makes the stride the bench plays |
+| `logs/rsl_rl/` | training runs: checkpoints (big, backed up, not in git) + ONNX exports and settings (in git) |
+| `logs/console/` | training console logs |
+| `data/` | recorded sim data (ankle loads, shove tests) the CAD reads for the ankle design |
+| `videos/` | rendered walks |
+| `build/` | generated model (`v1.xml`) |
+
+**Tests:** none of its own yet; `scripts/check_model_symmetry.py` and `scripts/stand_check.py` are the sanity checks.
+
+**Connects to:** `cad/` reads `src/humanoid/v1/layout.py` + `spec.py` (stdlib only, never the torch side) and `data/`;
+the bench tools in `pi/` play strides exported by `scripts/export_stride.py`; `scripts/bench_fit.py` fits the motor
+model from the bench logs in `pi/logs/`.
+
+**Rules:** long training runs need the builder's OK; full runs only (no short ones); never `uv add` here without asking —
+this environment (torch cu130 for WSL) is fragile.

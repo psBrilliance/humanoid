@@ -1,0 +1,14 @@
+{
+    "base_id": "GFSA04",
+    "filament_retraction_length": [
+        "1"
+    ],
+    "filament_settings_id": [
+        "SUNLU TPU 95A"
+    ],
+    "from": "User",
+    "inherits": "Generic TPU @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "SUNLU TPU 95A",
+    "version": "26.11.13.14"
+}

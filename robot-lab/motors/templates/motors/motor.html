@@ -1,0 +1,70 @@
+{% extends "motors/base.html" %}
+{% load lab %}
+{% block title %}{{ motor.label }} · Robot Lab{% endblock %}
+{% block content %}
+<h1>{{ motor.label }} <span class="pill s-{{ motor.status }}">{{ motor.get_status_display }}</span></h1>
+<p class="facts">
+  <span>CAN id <b>{{ motor.can_id|default:"none" }}</b>{% if motor.can_id == 127 %} <span class="pill warn">factory</span>{% endif %}</span>
+  <span>chip <code>{{ motor.uid }}</code></span>
+  <span>{{ motor.model }}</span>
+  <span>joint <b>{{ motor.get_joint_display|default:"not assigned" }}</b></span>
+</p>
+
+{% if motor.status == "new" or motor.status == "testing" %}
+<section class="card">
+  <h2>New-motor checks</h2>
+  <ol class="checks">
+  {% for c in checks %}
+    <li class="{% if c.ok %}done{% endif %}">
+      <span class="tick">{% if c.ok %}✓{% else %}○{% endif %}</span> {{ c.name }}
+      {% if c.run %}<a class="muted" href="{{ c.run.get_absolute_url }}">run #{{ c.run.pk }}: {{ c.run.status }}</a>{% endif %}
+      {% if not c.ok %}<a class="button small" href="{% url 'run_new' motor.pk c.kind %}">Run</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+  <p class="muted">Spin only with nothing on the output. When all four pass, set the status to "Tested OK" below.</p>
+</section>
+{% endif %}
+
+<section>
+  <h2>Run a test</h2>
+  <div class="tests">
+  {% for k in tests %}
+    <a class="test" href="{% url 'run_new' motor.pk k.key %}"><b>{{ k.label }}</b><span>{{ k.help }}</span>{% if k.moves %}<em>moves the motor</em>{% endif %}</a>
+  {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Key numbers</h2>
+  {% if numbers %}
+  <div class="scroll"><table>
+    <thead><tr><th>Measured</th><th>Value</th><th>Detail</th><th>Simulator assumes</th><th>From</th></tr></thead>
+    <tbody>{% for n in numbers %}
+      <tr><td>{{ n.name }}</td><td><b>{{ n.value }}</b></td><td class="muted">{{ n.detail }}</td><td class="muted">{{ n.sim }}</td>
+          <td><a href="{{ n.run.get_absolute_url }}">#{{ n.run.pk }}</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">Nothing measured yet. Friction, breakaway, step, spin and strength runs fill this in.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Details</h2>
+  <form method="post" class="grid">{% csrf_token %}
+    {% for f in form %}<label>{{ f.label }} {{ f }}{% if f.errors %}<span class="bad">{{ f.errors|join:", " }}</span>{% endif %}</label>{% endfor %}
+    <button>Save</button>
+  </form>
+  <p class="muted">The CAN id changes only through the "Set CAN id" test, so the app and the motor never disagree.</p>
+</section>
+
+<section>
+  <h2>Runs</h2>
+  {% include "motors/_runs_table.html" %}
+</section>
+
+<section>
+  <h2>History</h2>
+  {% if events %}<ul class="events">{% for e in events %}<li><span class="muted">{{ e.at|date:"M j, H:i" }}</span> {{ e.text }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No events.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load lab %}{% if runs %}
+<div class="scroll"><table>
+  <thead><tr><th>#</th><th>When</th><th>Test</th><th>Motor</th><th>Status</th><th>Took</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+  <tr>
+    <td><a href="{{ r.get_absolute_url }}">{{ r.pk }}</a></td>
+    <td class="nowrap">{{ r.created|date:"M j, H:i" }}</td>
+    <td><a href="{{ r.get_absolute_url }}">{{ r.kind }}</a>{% if r.imported %} <span class="muted">(imported)</span>{% endif %}</td>
+    <td>{% if r.motor %}<a href="{{ r.motor.get_absolute_url }}">{{ r.motor }}</a>{% else %}-{% endif %}</td>
+    <td><span class="pill r-{{ r.status }}">{{ r.status }}</span>{% if r.abort_reason %} <span class="muted">{{ r.abort_reason|truncatechars:60 }}</span>{% endif %}</td>
+    <td>{{ r.duration|secs }}</td>
+    <td class="muted">{{ r.note|truncatechars:60 }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">No runs yet.</p>{% endif %}

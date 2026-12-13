@@ -1,0 +1,51 @@
+{% extends "motors/base.html" %}
+{% block title %}Prints · Robot Lab{% endblock %}
+{% block content %}
+<h1>3D prints <a class="button small" href="{% url 'hardware' %}">Hardware</a></h1>
+<p class="facts">
+  {% for mat, t in todo.items %}<span><b>{{ mat }}</b>: {{ t.pieces }} piece{{ t.pieces|pluralize }} to print{% if t.grams %} (≤ {{ t.grams|floatformat:0 }} g){% endif %}</span>{% empty %}<span>Nothing left to print.</span>{% endfor %}
+</p>
+<form method="get" class="filters">
+  <select name="folder" onchange="this.form.submit()"><option value="">All folders</option>{% for v, t in folders %}<option value="{{ v }}" {% if folder == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  <noscript><button>Filter</button></noscript>
+</form>
+
+{% for title, parts in groups %}{% if parts %}
+<section>
+  <h2>{{ title }} <span class="muted">({{ parts|length }})</span></h2>
+  <div class="parts">
+  {% for p in parts %}
+    <div class="part">
+      {% if p.png %}<a href="{{ p.get_absolute_url }}"><img src="{% url 'cad_file' p.png %}" alt="{{ p.code }} preview" loading="lazy"></a>{% else %}<div class="noimg">no preview</div>{% endif %}
+      <div class="pbody">
+        <a href="{{ p.get_absolute_url }}"><b>{{ p.code }}</b></a>
+        <span class="pill m-{{ p.material }}">{{ p.material }}</span>
+        <span class="count">{{ p.qty_done }}/{{ p.qty }}</span>
+        <div class="muted small">{{ p.name }}</div>
+        {% if p.blocked_by %}<div class="blocked">Waiting on: {{ p.blocked_by }}</div>{% endif %}
+        {% if p.hardware.all %}<div class="small hw">{% for l in p.hardware.all %}{{ l.qty }}× {{ l.item.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+        {% if p.notes %}<div class="small">{{ p.notes|truncatechars:140 }}</div>{% endif %}
+        {% include "prints/_actions.html" %}
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}{% endfor %}
+
+<section class="card">
+  <h2>Recent prints</h2>
+  {% if recent %}<ul class="events">{% for j in recent %}<li><span class="muted">{{ j.at|date:"M j, H:i" }}</span> <a href="{{ j.part.get_absolute_url }}">{{ j.part.code }}</a> ×{{ j.qty }} <span class="pill r-{% if j.result == 'ok' %}done{% else %}failed{% endif %}">{{ j.get_result_display }}</span>{% if j.quality %} <b>{{ j.get_quality_display }}</b>{% endif %} {% if j.material %}{{ j.material }}{% endif %} {% if j.filament %}<span class="muted">{{ j.filament }}</span>{% endif %} {{ j.notes|truncatechars:80 }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No prints logged yet.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Add a part</h2>
+  <p class="muted">Parts from the CAD build come in with "Sync". Add anything else here (spares, one-offs, parts still being designed).</p>
+  <form method="post" action="{% url 'part_new' %}" class="grid">{% csrf_token %}
+    {% for f in new_form %}<label>{{ f.label }} {{ f }}</label>{% endfor %}
+    <button>Add</button>
+  </form>
+  <form method="post" action="{% url 'prints_sync' %}" class="inline">{% csrf_token %}<button class="small">Sync from the CAD build</button></form>
+</section>
+{% endblock %}

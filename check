@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Run the test suites and print one summary line each.
+#   ./check            privacy + cad + pi + lab + rover (the quick ones; a few minutes). Run before every push.
+#   ./check all        those + the sim's symmetry check (loads the GPU simulator)
+#   ./check privacy|cad|pi|lab|rover|sim ...   just those
+# No test here moves a motor or talks to the Pi: the bench tools are tested against a simulated bus,
+# the rover's firmware against simulated motors.
+cd "$(dirname "$0")" || exit 1
+suites=("$@")
+[ ${#suites[@]} -eq 0 ] && suites=(privacy cad pi lab rover)
+[ "${suites[*]}" = all ] && suites=(privacy cad pi lab rover sim)
+log=$(mktemp -d)
+declare -A result
+for s in "${suites[@]}"; do
+  echo "== $s"
+  t0=$SECONDS
+  case $s in
+    privacy) python3 tools/privacy_check.py > "$log/$s" 2>&1 ;;  # nothing personal in what git would publish
+    cad) ./cad/run test > "$log/$s" 2>&1 ;;
+    pi) (cd pi && python3 -m unittest test_robstride_move_sim test_robstride_legs_sim) > "$log/$s" 2>&1 ;;
+    lab) (cd robot-lab && .venv/bin/python manage.py test) > "$log/$s" 2>&1 ;;
+    rover) (cd rover && uv run --no-project --python 3.12 python -m unittest discover -s tests) > "$log/$s" 2>&1 ;;
+    sim) ./sim/run python scripts/check_model_symmetry.py > "$log/$s" 2>&1 ;;
+    *) echo "unknown suite: $s (privacy, cad, pi, lab, rover, sim, all)"; exit 2 ;;
+  esac
+  rc=$?
+  summary=$(grep -E "passed|failed|^Ran |^OK|^FAILED|error|clean" "$log/$s" | tail -2 | tr '\n' ' ')
+  if [ $rc -eq 0 ]; then result[$s]="OK    $s ($((SECONDS - t0)) s) $summary"
+  else result[$s]="FAIL  $s ($((SECONDS - t0)) s) $summary"; tail -30 "$log/$s"; fi
+done
+echo
+fails=0
+for s in "${suites[@]}"; do echo "${result[$s]}"; [[ ${result[$s]} == FAIL* ]] && fails=$((fails + 1)); done
+rm -rf "$log"
+[ $fails -eq 0 ] && echo "all OK" || echo "$fails suite(s) failing"
+exit $fails

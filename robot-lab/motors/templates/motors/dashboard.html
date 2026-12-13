@@ -1,0 +1,30 @@
+{% extends "motors/base.html" %}
+{% block content %}
+<h1>Motors</h1>
+<p class="actions">
+  <a class="button" href="{% url 'intake' %}">Add a new motor</a>
+  <form method="post" action="{% url 'scan' %}" class="inline">{% csrf_token %}<button>Scan the bus</button></form>
+</p>
+{% if motors %}
+<div class="scroll"><table>
+  <thead><tr><th>Motor</th><th>CAN id</th><th>Status</th><th>Joint</th><th>Last run</th></tr></thead>
+  <tbody>
+  {% for m in motors %}{% with last=m.runs.first %}
+  <tr>
+    <td><a href="{{ m.get_absolute_url }}"><b>{{ m.label }}</b></a> <span class="muted">{{ m.model }}</span></td>
+    <td>{{ m.can_id|default:"-" }}{% if m.can_id == 127 %} <span class="pill warn">factory</span>{% endif %}</td>
+    <td><span class="pill s-{{ m.status }}">{{ m.get_status_display }}</span></td>
+    <td>{{ m.get_joint_display|default:"-" }}</td>
+    <td>{% if last %}<a href="{{ last.get_absolute_url }}">{{ last.kind }}</a> <span class="pill r-{{ last.status }}">{{ last.status }}</span> <span class="muted">{{ last.created|date:"M j, H:i" }}</span>{% else %}-{% endif %}</td>
+  </tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p>No motors yet. <a href="{% url 'intake' %}">Add the first one</a>.</p>
+{% endif %}
+
+<h2>Recent runs</h2>
+{% include "motors/_runs_table.html" with runs=recent %}
+<p><a href="{% url 'runs' %}">All runs</a></p>
+{% endblock %}

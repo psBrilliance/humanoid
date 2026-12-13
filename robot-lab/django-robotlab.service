@@ -1,0 +1,17 @@
+# Template: install with  sudo robot-lab/install_service.sh  (fills in @USER@ and @DIR@).
+[Unit]
+Description=Django - Robot Lab (humanoid motor bench)
+After=network.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/python manage.py runserver 0.0.0.0:8023
+Restart=always
+RestartSec=5
+# Test workers (manage.py execute_run) are child processes: let a running bench test
+# finish and record its result if the web server is restarted.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

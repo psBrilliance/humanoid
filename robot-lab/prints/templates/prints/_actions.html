@@ -1,0 +1,9 @@
+<form method="post" action="{% url 'part_action' p.pk %}" class="pactions">{% csrf_token %}
+  {% if p.status == "todo" %}<button name="action" value="printing" class="small">Start printing</button>{% endif %}
+  {% if p.status == "todo" or p.status == "printing" %}
+    <input type="number" name="qty" value="{{ p.remaining|default:1 }}" min="1" class="tiny" title="how many came off the bed OK">
+    <button name="action" value="printed" class="small go">Printed</button>
+    <button name="action" value="failed" class="small bad">Failed</button>
+  {% endif %}
+  {% if p.status == "printed" %}<button name="action" value="fitted" class="small">Fitted</button>{% endif %}
+</form>

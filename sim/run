@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Wrapper for every simulator command: ./sim/run train <task> ..., ./sim/run python scripts/x.py ...
+# Always runs inside sim/ (its own uv environment), so script/log/data paths are relative to sim/.
+# WSL2 fix: a stale native driver package (cuda-drivers-555) puts a libcuda.so in
+# /lib/x86_64-linux-gnu that reports "no CUDA device". Force the real WSL one first.
+export LD_LIBRARY_PATH=/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PATH="$HOME/.local/bin:$PATH"
+cd "$(dirname "$0")" && exec uv run "$@"

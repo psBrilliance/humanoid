@@ -1,0 +1,10 @@
+{% extends "motors/base.html" %}
+{% block title %}{% if item %}{{ item.name }}{% else %}New BOM item{% endif %} · Robot Lab{% endblock %}
+{% block content %}
+<h1>{% if item %}{{ item.name }}{% else %}New BOM item{% endif %}</h1>
+<form method="post" class="grid">{% csrf_token %}
+  {% for f in form %}<label>{{ f.label }} {{ f }}{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}{% if f.errors %}<span class="bad">{{ f.errors|join:", " }}</span>{% endif %}</label>{% endfor %}
+  <button>Save</button>
+</form>
+<p><a href="{% url 'bom' %}">Back to the BOM</a></p>
+{% endblock %}

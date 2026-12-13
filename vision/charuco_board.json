@@ -1,0 +1,17 @@
+{
+  "type": "charuco",
+  "squares_x": 11,
+  "squares_y": 8,
+  "square_m": 0.022,
+  "marker_m": 0.016,
+  "dictionary": "DICT_5X5_100",
+  "page": "US letter landscape, 100% scale",
+  "made": "2026-12-06 with OpenCV 4.8.0 on the Jetson (cv2.aruco.CharucoBoard)",
+  "printed": {
+    "date": "2026-12-06",
+    "bar_100mm_measured_mm": 99.7,
+    "square_m_measured": 0.021934,
+    "marker_m_measured": 0.015952,
+    "note": "use the measured sizes for calibration"
+  }
+}

@@ -1,0 +1,4 @@
+# Humanoid stereo camera (MMlove "3D USB Camera", 32e4:0035), added 2026-12-06:
+# on plug-in, set its light-flicker filter to 60 Hz (US mains; it defaults to 50 Hz) and give the capture node a
+# stable name, /dev/stereo_cam, whatever /dev/videoN it gets.
+ACTION=="add", SUBSYSTEM=="video4linux", ENV{ID_VENDOR_ID}=="32e4", ENV{ID_MODEL_ID}=="0035", ENV{ID_V4L_CAPABILITIES}=="*:capture:*", SYMLINK+="stereo_cam", RUN+="/usr/bin/v4l2-ctl -d $devnode -c power_line_frequency=2"

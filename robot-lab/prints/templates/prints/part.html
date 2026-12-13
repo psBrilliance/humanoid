@@ -1,0 +1,70 @@
+{% extends "motors/base.html" %}
+{% block title %}{{ part.code }} · Robot Lab{% endblock %}
+{% block content %}
+<h1>{{ part.code }} <span class="pill m-{{ part.material }}">{{ part.material }}</span> <span class="pill p-{{ part.status }}">{{ part.get_status_display }}</span></h1>
+<p class="facts"><span>{{ part.name }}</span><span><b>{{ part.qty_done }}/{{ part.qty }}</b> printed</span>
+  {% if part.size_mm %}<span>{{ part.size_mm }} mm on the bed</span>{% endif %}
+  {% if part.mass_g %}<span>≤ {{ part.mass_g|floatformat:1 }} g each</span>{% endif %}
+  <span>prints/{{ part.stage }}</span></p>
+{% if part.blocked_by %}<p class="msg warning">Waiting on: {{ part.blocked_by }}</p>{% endif %}
+<div class="partview">
+  {% if part.png %}<img src="{% url 'cad_file' part.png %}" alt="{{ part.code }} views">{% endif %}
+  <div>
+    {% if part.print_notes %}<h2>How to print</h2><p>{{ part.print_notes }}</p>{% endif %}
+    <p class="actions">{% if part.stl %}<a class="button small" href="{% url 'cad_file' part.stl %}">Download STL</a>{% endif %}
+      {% if part.step %}<a class="button small" href="{% url 'cad_file' part.step %}">STEP</a>{% endif %}</p>
+    {% if part.stl %}<p class="muted small">Or open it in the slicer from <code>{{ part.windows_stl }}</code></p>{% endif %}
+    {% with p=part %}{% include "prints/_actions.html" %}{% endwith %}
+    <form method="post" action="{% url 'part_action' part.pk %}" class="grid jobform">{% csrf_token %}
+      <h2>Log a print</h2>
+      <label>How many came off the bed <input type="number" name="qty" value="{{ part.remaining|default:1 }}" min="1"></label>
+      <label>Material <select name="material">{% for v, t in materials %}<option value="{{ v }}" {% if v == last_job.material|default:part.material %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+      <label>Brand / colour <input name="filament" value="{{ last_job.filament }}" placeholder="e.g. SUNLU TPU 95A black"></label>
+      <label>Quality <select name="quality"><option value="">-</option>{% for v, t in qualities %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
+      <label>Slicer settings <input name="settings" value="{{ last_job.settings }}" placeholder="0.2 mm, 6 walls, 40% gyroid, 245/100 C"></label>
+      <label>Weighed (g, optional) <input type="number" step="any" name="weight_g"></label>
+      <label>Notes <input name="notes" placeholder="warped corner, stringing, perfect…"></label>
+      <div class="actions"><button name="action" value="printed" class="go">Printed OK</button><button name="action" value="failed" class="bad">Failed</button></div>
+    </form>
+  </div>
+</div>
+
+<h2>Hardware for one piece</h2>
+{% if links %}
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th>Per piece</th><th>For all {{ part.qty }}</th><th>What for</th><th>Stock</th><th></th></tr></thead>
+  <tbody>{% for l in links %}
+  <tr><td><b>{{ l.item.name }}</b> <span class="muted">{{ l.item.get_kind_display }}</span></td><td>{{ l.qty }}</td><td>{{ l.total }}</td>
+      <td>{{ l.purpose }}</td><td><span class="pill k-{{ l.item.stock }}">{{ l.item.get_stock_display }}</span></td>
+      <td><form method="post" action="{% url 'part_hardware' part.pk %}">{% csrf_token %}<button class="small" name="remove" value="{{ l.pk }}">Remove</button></form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">No hardware listed (press-fit or not known yet).</p>{% endif %}
+<form method="post" action="{% url 'part_hardware' part.pk %}" class="register">{% csrf_token %}
+  <label>Item <select name="item"><option value="">choose…</option>{% for h in catalog %}<option value="{{ h.pk }}">{{ h.name }}</option>{% endfor %}</select></label>
+  <label>or new <input name="new_name" placeholder="M4x20 socket head" size="16"></label>
+  <label>Kind <select name="kind">{% for v, t in kinds %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select></label>
+  <label>Per piece <input type="number" name="qty" value="1" min="1" class="tiny"></label>
+  <label>What for <input name="purpose" placeholder="seat onto the tile" size="18"></label>
+  <button class="small">Add</button>
+</form>
+<p><a href="{% url 'hardware' %}">All hardware: totals and stock</a></p>
+
+<h2>Print history</h2>
+{% if jobs %}<div class="scroll"><table>
+  <thead><tr><th>When</th><th>Qty</th><th>Result</th><th>Quality</th><th>Material</th><th>Brand / colour</th><th>Settings</th><th>g</th><th>Notes</th></tr></thead>
+  <tbody>{% for j in jobs %}<tr><td class="nowrap">{{ j.at|date:"M j Y" }}</td><td>{{ j.qty }}</td>
+    <td><span class="pill r-{% if j.result == 'ok' %}done{% else %}failed{% endif %}">{{ j.get_result_display }}</span></td>
+    <td>{{ j.get_quality_display|default:"-" }}</td><td>{{ j.material|default:"-" }}</td><td>{{ j.filament }}</td>
+    <td class="small">{{ j.settings }}</td><td>{{ j.weight_g|default_if_none:"" }}</td><td>{{ j.notes }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">Not printed yet.</p>{% endif %}
+
+<section class="card">
+  <h2>Details</h2>
+  <form method="post" class="grid">{% csrf_token %}
+    {% for f in form %}<label>{{ f.label }} {{ f }}{% if f.help_text %}<span class="hint">{{ f.help_text }}</span>{% endif %}</label>{% endfor %}
+    <button>Save</button>
+  </form>
+</section>
+{% endblock %}

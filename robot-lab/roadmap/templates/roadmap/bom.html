@@ -1,0 +1,28 @@
+{% extends "motors/base.html" %}
+{% block title %}BOM · Robot Lab{% endblock %}
+{% block content %}
+<h1>Bill of materials <a class="button small" href="{% url 'bom_new' %}">Add item</a></h1>
+<p class="facts">
+  <span>Spent (have + ordered): <b>${{ spent|floatformat:0 }}</b></span>
+  <span>Still to buy: <b>${{ to_buy|floatformat:0 }}</b>{% if months %} ≈ {{ months }} months at ${{ budget|floatformat:0 }}/month{% endif %}</span>
+  {% if maybe %}<span>Maybe / later: ${{ maybe|floatformat:0 }}</span>{% endif %}
+</p>
+{% if unpriced %}<p class="muted small">Not priced yet: {% for label, n in unpriced %}{{ n }} {{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}. Totals leave them out. Costs marked ~ are estimates.</p>{% endif %}
+<p class="muted small">Printed parts and their screws live under <a href="{% url 'prints' %}">Prints</a> and <a href="{% url 'hardware' %}">Hardware</a>.</p>
+{% for phase, items in groups %}
+<section>
+  <h2>{% if phase %}<a href="/#phase-{{ phase.key }}">{{ phase.title }}</a> <span class="pill st-{{ phase.status }}">{{ phase.get_status_display }}</span>{% else %}No phase{% endif %}</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Each</th><th>Total</th><th>Status</th><th>For</th><th>Notes</th></tr></thead>
+    <tbody>{% for i in items %}
+    <tr><td><a href="{% url 'bom_item' i.pk %}"><b>{{ i.name }}</b></a><div class="muted small">{{ i.get_category_display }}</div></td>
+      <td>{{ i.qty }}</td>
+      <td class="nowrap">{% if i.unit_cost is not None %}{% if i.estimate %}~{% endif %}${{ i.unit_cost|floatformat:"-2" }}{% else %}-{% endif %}</td>
+      <td class="nowrap">{% if i.total is not None %}{% if i.estimate %}~{% endif %}${{ i.total|floatformat:0 }}{% else %}-{% endif %}</td>
+      <td><span class="pill k-{{ i.status }}">{{ i.get_status_display }}</span>{% if i.ordered_on %}<div class="muted small">{{ i.ordered_on|date:"M j" }}</div>{% endif %}</td>
+      <td class="small">{{ i.role }}</td><td class="small muted">{{ i.notes|truncatechars:120 }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endfor %}
+{% endblock %}

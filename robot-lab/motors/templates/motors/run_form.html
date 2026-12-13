@@ -1,0 +1,28 @@
+{% extends "motors/base.html" %}
+{% load lab %}
+{% block title %}{{ kind.label }} · Robot Lab{% endblock %}
+{% block content %}
+<h1>{{ kind.label }}{% if motor %} on <a href="{{ motor.get_absolute_url }}">{{ motor.label }}</a> <span class="muted">(CAN {{ motor.can_id }})</span>{% endif %}</h1>
+<p>{{ kind.help }}</p>
+{% if error %}<p class="msg error">{{ error }}</p>{% endif %}
+<form method="post" class="grid">{% csrf_token %}
+  {% for p in kind.params %}
+    {% if p.kind == "bool" %}
+      <label class="check"><input type="checkbox" name="{{ p.name }}" {% if values|get:p.name %}checked{% endif %}> {{ p.label }}</label>
+    {% elif p.kind == "choice" %}
+      <label>{{ p.label }}<select name="{{ p.name }}">{% for v, text in p.choices %}<option value="{{ v }}" {% if values|get:p.name == v %}selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+    {% elif p.kind == "str" %}
+      <label>{{ p.label }}<input type="text" name="{{ p.name }}" value="{{ values|get:p.name }}"></label>
+    {% else %}
+      <label>{{ p.label }}<input type="number" name="{{ p.name }}" value="{{ values|get:p.name }}" step="any"{% if p.lo is not None %} min="{{ p.lo }}"{% endif %}{% if p.hi is not None %} max="{{ p.hi }}"{% endif %}></label>
+    {% endif %}
+    {% if p.help %}<p class="hint">{{ p.help }}</p>{% endif %}
+  {% endfor %}
+  {% if kind.confirm %}
+    <label class="check confirm"><input type="checkbox" name="confirm" required> {{ kind.confirm }}</label>
+  {% endif %}
+  <label>Note (optional)<input type="text" name="note" placeholder="e.g. arm on, scale at the middle hole"></label>
+  <button class="{% if kind.moves %}go{% endif %}">{% if kind.moves %}Run: the motor will move{% else %}Run{% endif %}</button>
+</form>
+{% if kind.moves %}<p class="muted">The tool enforces its own limits and aborts on high torque, tracking error, heat, faults or lost messages. The STOP button and the power switch work at any time.</p>{% endif %}
+{% endblock %}

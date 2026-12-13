@@ -1,0 +1,23 @@
+{% extends "motors/base.html" %}
+{% block title %}Hardware · Robot Lab{% endblock %}
+{% block content %}
+<h1>Hardware <a class="button small" href="{% url 'prints' %}">Prints</a></h1>
+<p class="muted">Screws, inserts, bolts and bearings the printed parts need. "Still to fit" leaves out parts already assembled. Set what you have, what's ordered and what to buy.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Item</th><th>All parts</th><th>Still to fit</th><th>Used on</th><th>Stock</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr>
+    <td><b>{{ r.item.name }}</b><div class="muted small">{{ r.item.get_kind_display }}</div></td>
+    <td>{{ r.total }}</td><td><b>{{ r.still }}</b></td>
+    <td class="small">{% for u in r.uses %}<a href="{{ u.part.get_absolute_url }}">{{ u.part.code }}</a> {{ u.qty }}{% if u.part.qty > 1 %}×{{ u.part.qty }}{% endif %}{% if u.purpose %} <span class="muted">({{ u.purpose }})</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">not used</span>{% endfor %}</td>
+    <td>
+      <form method="post" class="register">{% csrf_token %}<input type="hidden" name="pk" value="{{ r.item.pk }}">
+        <select name="stock">{% for v, t in stocks %}<option value="{{ v }}" {% if r.item.stock == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+        <input type="number" name="on_hand" value="{{ r.item.on_hand|default_if_none:'' }}" placeholder="count" class="tiny">
+        <input name="notes" value="{{ r.item.notes }}" placeholder="notes" size="14">
+        <button class="small">Save</button>
+      </form>
+    </td>
+  </tr>{% empty %}<tr><td colspan="5" class="muted">No hardware yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Robot Lab{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'motors/lab.css' %}?v=7">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'plan' %}">Robot Lab</a>
+  <nav>
+    <a href="{% url 'plan' %}">Plan</a>
+    <a href="{% url 'schedule' %}">Schedule</a>
+    <a href="{% url 'dashboard' %}">Motors</a>
+    <a href="{% url 'runs' %}">Runs</a>
+    <a href="{% url 'prints' %}">Prints</a>
+    <a href="{% url 'bom' %}">BOM</a>
+    <a href="{% url 'intake' %}">Add motor</a>
+    {% if chat_url %}<a href="{{ chat_url }}" target="_blank" rel="noopener" title="The Claude Code chat this robot is built in">Claude chat &#8599;</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'stop' %}" class="stopform">{% csrf_token %}
+    <button class="stop" title="Stop any running test: the leg is braked down to where it hangs (~10 s), then every motor switched off">STOP</button>
+  </form>
+</header>
+<div class="status" id="pistatus" data-url="{% url 'pi_status' %}">
+  <span>Pi:
+    <b id="pi-online" class="{% if pi.reachable %}ok{% elif pi.reachable is not None %}bad{% endif %}">{% if pi.reachable %}online{% elif pi.reachable is None %}checking…{% else %}offline{% endif %}</b>
+  </span>
+  <span id="pi-tools"{% if not pi.reachable %} style="display:none"{% endif %}>Tools:
+    <b id="pi-sync" class="{% if pi.in_sync %}ok{% else %}bad{% endif %}">{% if pi.in_sync %}up to date{% else %}out of date{% endif %}</b>
+    <form id="pi-update" method="post" action="{% url 'deploy' %}" class="inline"{% if pi.in_sync %} style="display:none"{% endif %}>{% csrf_token %}<button class="small">Update</button></form>
+  </span>
+  {% if active_run %}<span>Running: <a href="{{ active_run.get_absolute_url }}">#{{ active_run.pk }} {{ active_run.kind }}{% if active_run.motor %} on {{ active_run.motor }}{% endif %}</a></span>{% endif %}
+</div>
+{% if messages %}<div class="messages">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<script src="{% static 'motors/lab.js' %}?v=4"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+    "base_id": "GFSA04",
+    "fan_max_speed": [
+        "20"
+    ],
+    "fan_min_speed": [
+        "10"
+    ],
+    "filament_max_volumetric_speed": [
+        "8"
+    ],
+    "filament_settings_id": [
+        "Fibernon PA6-CF"
+    ],
+    "from": "User",
+    "inherits": "Generic PA6-CF @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "Fibernon PA6-CF",
+    "version": "26.11.25.20"
+}

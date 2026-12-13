@@ -1,0 +1,64 @@
+# rover/robot.toml: one file describes the rover (idea taken from linorobot2's single properties file).
+#
+# Read by the Jetson-side bridge (bridge/config.py). The firmware's constants are generated from it:
+#   python3 bridge/rover_cli.py gen-config      (writes firmware/rover_drive/config.h; ./check rover fails if stale)
+#
+# Units: metres, seconds, radians, encoder ticks. Frames: base_link = midpoint between the two wheels at axle height,
+# x forward, y left, z up (ROS REP-103/105).
+#
+# PLACEHOLDERS: the motors are not chosen yet. Every value whose "section.key" is NOT in `measured` below is a
+# placeholder; calibrate (bridge/rover_cli.py calibrate ...) and replace it before trusting odometry.
+
+measured = []   # e.g. ["drive.wheel_diameter_m", "drive.counts_per_rev"]
+
+[board]
+type = "mega"           # mega | uno (the same pins on both; see firmware/README.md)
+port = "/dev/ttyACM0"   # on the Jetson; a clone with a CH340 USB chip shows up as /dev/ttyUSB* instead
+baud = 115200
+
+[drive]
+wheel_diameter_m = 0.065
+track_width_m = 0.180          # wheel centre to wheel centre
+counts_per_rev = 660           # ticks per WHEEL turn as the firmware counts them (x2: every edge of channel A)
+left_sign = 1                  # +1 / -1 so that driving forward gives positive ticks on that side (Jetson side)
+right_sign = 1
+max_speed_m_s = 0.45           # the bridge never asks for more (the same cap as the biped's gamepad)
+max_turn_rad_s = 2.0
+max_accel_m_s2 = 0.5           # bridge ramp for forward speed
+max_turn_accel_rad_s2 = 4.0    # bridge ramp for turning
+cmd_timeout_s = 0.5            # no set_velocity() for this long: the bridge ramps to a stop (the firmware's own
+                               # watchdog covers a dead bridge)
+firmware_max_wheel_m_s = 0.55  # firmware backstop: any wheel target above this is clamped
+firmware_max_accel_m_s2 = 1.0  # firmware ramp on every wheel target (also how it slows down after its watchdog)
+
+[driver]
+type = "two_pwm"     # pwm_dir | in1_in2_en | two_pwm (pin maps: firmware/README.md)
+pwm_max = 255
+deadband_pwm = 0     # the PWM below which the wheel doesn't turn (calibrate motors); added to every non-zero output
+invert_left_encoder = false    # set so that positive PWM gives positive ticks (calibrate motors tells you)
+invert_right_encoder = false
+
+[control]            # firmware wheel-speed loop: pwm = kff * target + kp * error + ki * integral (ticks/s)
+kp = 0.10
+ki = 0.60
+kff = 0.12           # pwm per tick/s: about pwm_max / (ticks/s at full power); calibrate motors suggests it
+control_hz = 50
+telemetry_hz = 20
+watchdog_ms = 500    # no V/M command for this long while moving: targets go to 0 and the firmware sends E WATCHDOG
+
+# Sensor poses from base_link (metres, radians roll/pitch/yaw). Placeholders until the chassis is drawn (cad target
+# "rover"); the plan is the humanoid head's layout: lidar on top with a clear 360 view, stereo pitched down-forward.
+[sensors.lidar]      # Slamtec RPLIDAR C1 (jetson/README.md)
+frame = "laser"
+xyz = [0.0, 0.0, 0.22]
+rpy = [0.0, 0.0, 0.0]
+
+[sensors.stereo]     # MMlove 3D USB camera, 60 mm baseline (vision/README.md)
+frame = "stereo_left"
+xyz = [0.09, 0.03, 0.16]
+rpy = [0.0, 0.26, 0.0]
+
+[sensors.imu]
+frame = "imu"
+xyz = [0.0, 0.0, 0.04]
+rpy = [0.0, 0.0, 0.0]

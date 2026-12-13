@@ -1,0 +1,12 @@
+{
+    "base_id": "GP004",
+    "enable_prime_tower": "0",
+    "enable_support": "1",
+    "from": "User",
+    "inherits": "0.20mm Standard @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "0.20mm Standard @Creality K1 Max 0.4 nozzle - Copy(1)",
+    "print_settings_id": "0.20mm Standard @Creality K1 Max 0.4 nozzle - Copy(1)",
+    "version": "26.4.28.19",
+    "wall_loops": "4"
+}

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Wrapper for every CAD command (runs in cad/'s OWN environment, CadQuery; the simulator's is never touched):
+#   ./cad/run build all | hip | leg ...     build parts into prints/ (./cad/run build --list)
+#   ./cad/run test                          the CAD tests
+#   ./cad/run python <script>               anything else (file paths may be relative to where you are)
+# PYTHONPATH exposes the stdlib-only robot spec (sim/src/humanoid/v1/spec.py, layout.py) --
+# never import mjcf.py or anything torch from here.
+export PATH="$HOME/.local/bin:$PATH"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export PYTHONPATH="$ROOT/sim/src${PYTHONPATH:+:$PYTHONPATH}"
+ORIG="$PWD"
+args=()  # file paths (with a / or ending .py) relative to where you ran this, made absolute: everything runs inside cad/
+for a in "$@"; do
+  if [[ ($a == */* || $a == *.py) && $a != -* && $a != /* && -e "$ORIG/$a" ]]; then args+=("$(realpath "$ORIG/$a")"); else args+=("$a"); fi
+done
+set -- "${args[@]}"
+cd "$ROOT/cad" || exit 1
+case "$1" in
+  build) shift; exec uv run python -m humanoid_cad.build "$@" ;;
+  test) shift  # ./cad/run test [tests/test_hip.py ...] [-k name]: no file given = every test
+    files=0; for a in "$@"; do [[ $a == -* ]] || files=1; done
+    [ $files -eq 0 ] && set -- tests "$@"
+    exec uv run python -m pytest -q -p no:cacheprovider "$@" ;;
+  *) exec uv run "$@" ;;
+esac

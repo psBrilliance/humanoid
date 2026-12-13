@@ -1,0 +1,224 @@
+{% extends "motors/base.html" %}
+{% load lab static %}
+{% block title %}Run #{{ run.pk }} {{ run.kind }} · Robot Lab{% endblock %}
+{% block content %}
+<h1>#{{ run.pk }} {{ run.kind }}{% if run.motor %} on <a href="{{ run.motor.get_absolute_url }}">{{ run.motor.label }}</a>{% endif %}
+  <span class="pill r-{{ run.status }}" id="status">{{ run.status }}</span></h1>
+<p class="facts">
+  <span>{{ run.created|date:"M j Y, H:i:s" }}</span>
+  {% if run.duration %}<span>took {{ run.duration|secs }}</span>{% endif %}
+  {% if run.imported %}<span class="muted">imported from a bench log</span>{% endif %}
+  {% if run.csv %}<span><a href="{{ MEDIA_URL|default:'/media/' }}{{ run.csv }}">CSV log</a></span>{% endif %}
+</p>
+{% if run.abort_reason %}<p class="msg warning"><b>Stopped by the safety logic:</b> {{ run.abort_reason }}</p>{% endif %}
+{% if run.hint %}<p class="msg warning">{{ run.hint }}</p>{% endif %}
+{% if shown_params %}<p class="muted">Settings: {% for k, v in shown_params.items %}{{ k }} = {{ v }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+
+{% if run.active %}
+<p class="msg info">Running… output updates live. <b>STOP</b> (top right) or the power switch stops it at any time.</p>
+{% if run.kind == "soak" or run.kind == "knee-soak" %}<section><h2>Temperature so far</h2><div id="livetemp" class="charts"></div></section>{% endif %}
+{% endif %}
+
+{% with r=run.result %}
+{% if r %}
+<section class="card">
+<h2>Result</h2>
+{% if run.kind == "scan" %}
+  {% include "motors/_found.html" %}
+{% elif run.kind == "status" %}
+  <table><tbody>
+  {% for k, v in r.params.items %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+  {% if r.feedback %}<tr><td>temperature</td><td>{{ r.feedback.temp }} C</td></tr><tr><td>mode</td><td>{{ r.feedback.mode }}</td></tr>
+  <tr><td>faults</td><td>{{ r.feedback.faults|join:", "|default:"none" }}</td></tr>{% endif %}
+  </tbody></table>
+{% elif run.kind == "wiggle" %}
+  <p>Reached <b>{{ r.reached_up_deg }} / {{ r.reached_dn_deg }} deg</b> of ±{{ r.asked_deg }} asked · worst tracking error <b>{{ r.worst_err_deg }} deg</b> · worst torque {{ r.worst_torque }} N*m · {{ r.frames }} feedback frames</p>
+{% elif run.kind == "knee-swing" or run.kind == "hip-swing" %}
+  {% if r.range_deg is not None %}<p>Stops found at <b>{{ r.stop_neg_deg }} and +{{ r.stop_pos_deg }} deg</b> from where the {% if run.kind == "hip-swing" %}leg{% else %}shin{% endif %} started:
+  range <b>{{ r.range_deg }} deg</b> (CAD {{ r.cad_range_deg }}). The {% if r.nearer_stop == 1 %}+1{% else %}-1{% endif %} stop was nearer the start
+  (if the shin started hanging down, that's the straight stop).</p>{% endif %}
+  {% if r.weight_level_nm is not None %}<p>The leg's weight: <b>{{ r.weight_level_nm }} N*m</b> to hold it level; it hangs at
+  {{ r.hang_deg }} deg from the start; friction {{ r.friction_nm }} N*m; the weight model fits the slow creep to {{ r.weight_fit_rms }} N*m.</p>{% endif %}
+  {% if r.cycles %}<p>Swung <b>{{ r.cycles }} round trips</b> between {{ r.swing_lo_deg }} and {{ r.swing_hi_deg }} deg at {{ r.speed_deg_s }} deg/s (kp {{ r.kp }}):
+  worst torque <b>{{ r.worst_torque }} N*m</b>{% if run.kind == "hip-swing" %} beyond the weight ({{ r.worst_torque_total }} in all){% endif %},
+  worst tracking error {{ r.worst_err_deg }} deg, torque to keep it moving
+  {{ r.torque_neg }} / {{ r.torque_pos }} N*m · {{ r.temp_start }} → {{ r.temp_end }} C{% if r.park_deg is not None %} · parked at {{ r.park_deg }} deg (where it hangs) before letting go{% endif %}</p>{% endif %}
+{% elif run.kind == "leg-walk" or run.kind == "walk-ladder" or run.kind == "leg-walk4" or run.kind == "walk4-ladder" %}
+  {% if r.ankle_stops_deg %}<p>Ankle ({% if r.ankle_cal_from %}calibrated from the recording {{ r.ankle_cal_from }}{% else %}circled by hand, motors limp{% endif %}): toe up <b>{{ r.ankle_stops_deg|get:"toe-up"|first }} deg</b> (CAD -35),
+  toe down <b>{{ r.ankle_stops_deg|get:"toe-down"|first }}</b> (CAD +20), {% if r.ankle_stops_deg|get:"inner-up" %}roll <b>{{ r.ankle_stops_deg|get:"inner-up"|last }}</b> .. <b>{{ r.ankle_stops_deg|get:"outer-up"|last }}</b> (CAD -15 .. +15){% else %}outer edge up roll <b>{{ r.ankle_stops_deg|get:"outer-up"|last }}</b> (CAD +15){% endif %}{% if r.ankle_corner_deg %}; the end corner read {{ r.ankle_corner_deg.0 }}, {{ r.ankle_corner_deg.1 }}{% endif %};
+  motor directions {{ r.ankle_sign|join:" / " }} (M04 / M05).{% if r.foot_hung_deg %} The foot hung at pitch {{ r.foot_hung_deg.0 }}, roll {{ r.foot_hung_deg.1 }} deg when they switched on.{% endif %}</p>{% endif %}
+  {% if r.foot_pitch_band_deg %}<p>The foot's stride relative to the shin: pitch {{ r.foot_pitch_band_deg.0 }} to {{ r.foot_pitch_band_deg.1 }} deg
+  (- = toe up), roll {{ r.foot_roll_band_deg.0 }} to {{ r.foot_roll_band_deg.1 }} deg · sent {% if r.group == 2 %}in pairs{% else %}all in one write{% endif %} at {{ r.rate_hz }} Hz.</p>{% endif %}
+  {% if r.leg == "D" %}{% if r.knee_weight_level_nm is not None %}<p>Shin + ankle motors + foot (the knee's load):
+  <b>{{ r.knee_weight_level_nm }} N*m</b> to hold level; it hangs {{ r.knee_hang_deg }} deg from the knee's straight stop;
+  friction {{ r.knee_friction_nm }} N*m; the model fits the slow bend to {{ r.knee_fit_rms }} N*m RMS.</p>{% endif %}
+  {% if r.hip_weight_level_nm is not None %}<p>The whole leg (the hip's load, shin straight): <b>{{ r.hip_weight_level_nm }} N*m</b>
+  to hold level; it hangs {{ r.hip_hang_deg }} deg from the hip's straight stop; friction {{ r.hip_friction_nm }} N*m; fit
+  {{ r.hip_fit_rms }} N*m RMS. During the lift the knee felt the shin as the model says to <b>{{ r.knee_follow_rms }} N*m</b> RMS
+  (both motors turn the same way).</p>{% endif %}{% endif %}
+  {% if r.knee_range_deg is not None %}<p>Knee (M{{ r.knee_id|default:"03" }}) stops <b>{{ r.knee_range_deg }} deg</b> apart (CAD {{ r.knee_cad_range_deg }}){% if r.hip_range_deg is not None %};
+  hip stops <b>{{ r.hip_range_deg }} deg</b> apart{% endif %}.{% if r.hip_weight_level_nm is not None %} The leg's weight: <b>{{ r.hip_weight_level_nm }} N*m</b>
+  to hold it level (fit {{ r.hip_weight_fit_rms }} N*m RMS).{% endif %}</p>{% endif %}
+  {% if r.hip_band_deg %}<p>Joint angles from straight: hip {{ r.hip_band_deg.0 }}–{{ r.hip_band_deg.1 }} deg, knee
+  {{ r.knee_band_deg.0 }}–{{ r.knee_band_deg.1 }} deg ({% if r.span == "full" %}the stride stretched to most of the range{% else %}the walk's own angles{% endif %}){% if r.hip_kd %};
+  damping kd hip {{ r.hip_kd }}, knee {{ r.knee_kd }}{% endif %}.</p>{% endif %}
+  {% if r.ticks %}<p>Walked <b>{{ r.cycles }} strides of {{ r.stride_s }} s</b> ({{ r.slow }} x slower than the sim, kp {{ r.kp }}):
+  hip within <b>{{ r.hip_worst_err_deg }} deg</b> of its path (RMS {{ r.hip_rms_err_deg }}), {{ r.hip_worst_torque }} N*m beyond the weight at most;
+  knee within <b>{{ r.knee_worst_err_deg }} deg</b> (RMS {{ r.knee_rms_err_deg }}), {{ r.knee_worst_torque }} N*m at most.
+  Both motors in one loop at <b>{{ r.loop_hz }} Hz</b>: missed replies hip {{ r.missed_hip }} / knee {{ r.missed_knee }} of {{ r.ticks }},
+  slowest reply {{ r.max_reply_ms }} ms · hottest hip {{ r.temp_hip }} C, knee {{ r.temp_knee }} C</p>{% endif %}
+  {% if r.ticks and r.foot_worst_err_deg is not None %}<p>The foot followed its path within <b>{{ r.foot_worst_err_deg }} deg</b> · ankle torque
+  peaks M04 <b>{{ r.M04_peak_torque }}</b> / M05 <b>{{ r.M05_peak_torque }} N*m</b> (limit 1.5) · motors within {{ r.M04_worst_err_deg }} / {{ r.M05_worst_err_deg }} deg
+  · missed replies {{ r.missed_M04 }} / {{ r.missed_M05 }} · hottest {{ r.temp_M04 }} / {{ r.temp_M05 }} C</p>{% endif %}
+  {% if r.rungs|length > 1 %}<h3>Speed by speed</h3>
+  <table><thead><tr><th>Times slower</th><th>Stride</th><th>Fastest joint</th><th>Hip strayed (worst / RMS)</th><th>Knee strayed</th>
+  <th>Speed wobble (hip / knee)</th><th>Beyond weight + acceleration, 99% (hip / knee)</th><th>Torque peaks</th>{% if r.rungs.0.foot_worst_err_deg is not None %}<th>Foot strayed</th><th>Ankle peaks (M04 / M05)</th>{% endif %}<th>Late replies</th><th>Loop</th></tr></thead><tbody>
+  {% for g in r.rungs %}<tr><td>{{ g.slow }}x</td><td>{{ g.stride_s }} s</td><td>{{ g.knee_peak_speed }} rad/s</td>
+  <td>{{ g.hip_worst_err_deg }} / {{ g.hip_rms_err_deg }} deg</td><td>{{ g.knee_worst_err_deg }} / {{ g.knee_rms_err_deg }} deg</td>
+  <td>{% if g.hip_wobble is not None %}{{ g.hip_wobble }} / {{ g.knee_wobble }} rad/s{% else %}-{% endif %}</td>
+  <td>{{ g.hip_p99_torque }} / {{ g.knee_p99_torque }} N*m</td><td>{{ g.hip_peak_torque }} / {{ g.knee_peak_torque }} N*m</td>
+  {% if r.rungs.0.foot_worst_err_deg is not None %}<td>{{ g.foot_worst_err_deg }} deg</td><td>{{ g.M04_peak_torque }} / {{ g.M05_peak_torque }} N*m</td>{% endif %}
+  <td>{{ g.late_pct }}%</td><td>{{ g.loop_hz }} Hz</td></tr>{% endfor %}</tbody></table>
+  <p class="muted">Speed wobble = how unevenly the joint moved: its speed (from position over 40 ms) minus the planned speed, RMS.
+  Lower is smoother. Runs 148 / 150 at 8x slower: hip 0.075 / 0.039, knee 0.056 / 0.061 rad/s.</p>
+  <p>{% if r.stopped_because %}Stopped climbing at <b>{{ r.top_slow }}x slower</b>: {{ r.stopped_because }}.{% else %}Reached <b>{{ r.top_slow }}x</b>{% if r.top_slow == 1.0 %} (the sim's own walking speed){% endif %}.{% endif %}</p>{% endif %}
+{% elif run.kind == "leg-walk6" or run.kind == "walk6-ladder" %}
+  {% if r.ankle_stops_deg %}<p>Ankle ({% if r.ankle_cal_from %}calibrated from the recording {{ r.ankle_cal_from }}{% else %}circled by hand, motors limp{% endif %}): toe up <b>{{ r.ankle_stops_deg|get:"toe-up"|first }} deg</b> (CAD -35),
+  toe down <b>{{ r.ankle_stops_deg|get:"toe-down"|first }}</b> (CAD +20).{% if r.foot_hung_deg %} The foot hung at pitch {{ r.foot_hung_deg.0 }}, roll {{ r.foot_hung_deg.1 }} deg when they switched on.{% endif %}</p>{% endif %}
+  {% if r.yaw_start_deg is not None %}<p>Yaw: its in stop {{ r.yaw_in_stop_from_start_deg }} deg from where the toe started, so the toe started
+  <b>{{ r.yaw_start_deg }} deg</b> from straight ahead (+ = out); friction {{ r.yaw_friction_nm }} N*m.</p>{% endif %}
+  {% if r.knee_weight_level_nm is not None %}<p>Shin + ankle motors + foot (the knee's load): <b>{{ r.knee_weight_level_nm }} N*m</b> to hold level;
+  it hangs {{ r.knee_hang_deg }} deg from the knee's straight stop; friction {{ r.knee_friction_nm }} N*m; fit {{ r.knee_fit_rms }} N*m RMS.</p>{% endif %}
+  {% if r.hip_weight_level_nm is not None %}<p>The whole leg (the hip pitch's load, shin straight): <b>{{ r.hip_weight_level_nm }} N*m</b> to hold level
+  (hip-feel run 230: 6.08); friction {{ r.hip_friction_nm }} N*m; fit {{ r.hip_fit_rms }} N*m RMS; the knee felt the shin as the model says to
+  <b>{{ r.knee_follow_rms }} N*m</b> RMS. The thigh hangs {{ r.thigh_hang_from_leg_deg }} deg from where the whole leg hangs.</p>{% endif %}
+  {% if r.roll_weight_level_nm is not None %}<p>The leg sideways (the roll's load): <b>{{ r.roll_weight_level_nm }} N*m</b> to hold it out level
+  (run 229: 7.42); it hangs {{ r.roll_hang_from_start_deg }} deg from where it rested at switch-on; friction {{ r.roll_friction_nm }} N*m; fit {{ r.roll_fit_rms }} N*m RMS.</p>{% endif %}
+  {% if r.hip_band_deg %}<p>The stride: hip pitch {{ r.hip_band_deg.0 }} to {{ r.hip_band_deg.1 }} deg (+ = forward), knee {{ r.knee_band_deg.0 }} to {{ r.knee_band_deg.1 }},
+  hip roll {{ r.roll_band_deg.0 }} to {{ r.roll_band_deg.1 }} (+ = leg out), yaw {{ r.yaw_band_deg.0 }} to {{ r.yaw_band_deg.1 }} (+ = toe out);
+  the foot pitch {{ r.foot_pitch_band_deg.0 }} to {{ r.foot_pitch_band_deg.1 }}, roll {{ r.foot_roll_band_deg.0 }} to {{ r.foot_roll_band_deg.1 }} relative to the shin ·
+  all six in one write at {{ r.rate_hz }} Hz.</p>{% endif %}
+  {% if r.ticks %}<p>Walked <b>{{ r.cycles }} strides of {{ r.stride_s }} s</b> ({{ r.slow }} x slower than the sim, kp {{ r.kp }}). Loop <b>{{ r.loop_hz }} Hz</b>,
+  {{ r.late_pct }}% of replies late, slowest {{ r.max_reply_ms }} ms; the foot within <b>{{ r.foot_worst_err_deg }} deg</b> of its path.</p>
+  <table><thead><tr><th>Joint</th><th>Strayed from its path (worst / RMS)</th><th>Beyond its weight + acceleration (99% / worst)</th><th>Torque peak</th><th>Missed replies</th><th>Hottest</th></tr></thead><tbody>
+  <tr><td>Hip pitch (M02)</td><td>{{ r.hip_worst_err_deg }} / {{ r.hip_rms_err_deg }} deg</td><td>{{ r.hip_p99_torque }} / {{ r.hip_worst_torque }} N*m</td><td>{{ r.hip_peak_torque }} N*m</td><td>{{ r.missed_hip }}</td><td>{{ r.temp_hip }} C</td></tr>
+  <tr><td>Knee (M03)</td><td>{{ r.knee_worst_err_deg }} / {{ r.knee_rms_err_deg }} deg</td><td>{{ r.knee_p99_torque }} / {{ r.knee_worst_torque }} N*m</td><td>{{ r.knee_peak_torque }} N*m</td><td>{{ r.missed_knee }}</td><td>{{ r.temp_knee }} C</td></tr>
+  <tr><td>Hip roll (M06)</td><td>{{ r.roll_worst_err_deg }} / {{ r.roll_rms_err_deg }} deg</td><td>{{ r.roll_p99_torque }} / {{ r.roll_worst_torque }} N*m</td><td>{{ r.roll_peak_torque }} N*m</td><td>{{ r.missed_roll }}</td><td>{{ r.temp_roll }} C</td></tr>
+  <tr><td>Hip yaw (M01)</td><td>{{ r.yaw_worst_err_deg }} / {{ r.yaw_rms_err_deg }} deg</td><td>{{ r.yaw_p99_torque }} / {{ r.yaw_worst_torque }} N*m</td><td>{{ r.yaw_peak_torque }} N*m</td><td>{{ r.missed_yaw }}</td><td>{{ r.temp_yaw }} C</td></tr>
+  <tr><td>Ankle M04</td><td>{{ r.M04_worst_err_deg }} / {{ r.M04_rms_err_deg }} deg</td><td>{{ r.M04_p99_torque }} / {{ r.M04_worst_torque }} N*m</td><td>{{ r.M04_peak_torque }} N*m</td><td>{{ r.missed_M04 }}</td><td>{{ r.temp_M04 }} C</td></tr>
+  <tr><td>Ankle M05</td><td>{{ r.M05_worst_err_deg }} / {{ r.M05_rms_err_deg }} deg</td><td>{{ r.M05_p99_torque }} / {{ r.M05_worst_torque }} N*m</td><td>{{ r.M05_peak_torque }} N*m</td><td>{{ r.missed_M05 }}</td><td>{{ r.temp_M05 }} C</td></tr>
+  </tbody></table>{% endif %}
+  {% if r.rungs|length > 1 %}<h3>Speed by speed</h3>
+  <p class="muted">The table above is the fastest speed it walked. Each row: how far off its path (worst), and the torque beyond weight + acceleration in 99% of ticks, per joint.</p>
+  <table><thead><tr><th>Times slower</th><th>Stride</th><th>Hip pitch</th><th>Knee</th><th>Roll</th><th>Yaw</th><th>Foot</th><th>Torque peaks (hip / knee / roll / yaw)</th><th>Ankle peaks (M04 / M05)</th><th>Late</th><th>Loop</th></tr></thead><tbody>
+  {% for g in r.rungs %}<tr><td>{{ g.slow }}x</td><td>{{ g.stride_s }} s</td>
+  <td>{{ g.hip_worst_err_deg }} deg · {{ g.hip_p99_torque }} N*m</td><td>{{ g.knee_worst_err_deg }} deg · {{ g.knee_p99_torque }} N*m</td>
+  <td>{{ g.roll_worst_err_deg }} deg · {{ g.roll_p99_torque }} N*m</td><td>{{ g.yaw_worst_err_deg }} deg · {{ g.yaw_p99_torque }} N*m</td>
+  <td>{{ g.foot_worst_err_deg }} deg</td><td>{{ g.hip_peak_torque }} / {{ g.knee_peak_torque }} / {{ g.roll_peak_torque }} / {{ g.yaw_peak_torque }} N*m</td>
+  <td>{{ g.M04_peak_torque }} / {{ g.M05_peak_torque }} N*m</td><td>{{ g.late_pct }}%</td><td>{{ g.loop_hz }} Hz</td></tr>{% endfor %}</tbody></table>
+  <p>{% if r.stopped_because %}Stopped climbing at <b>{{ r.top_slow }}x slower</b>: {{ r.stopped_because }}.{% else %}Reached <b>{{ r.top_slow }}x</b>{% if r.top_slow == 1.0 %} (the sim's own walking speed){% endif %}.{% endif %}</p>{% endif %}
+{% elif run.kind == "foot-record" %}
+  {% if r.samples %}<p>Read only, {{ r.samples }} readings in {{ r.seconds }} s: M04 <b>{{ r.M04_range_deg.0 }} .. {{ r.M04_range_deg.1 }} deg</b>,
+  M05 <b>{{ r.M05_range_deg.0 }} .. {{ r.M05_range_deg.1 }} deg</b>. Covered toe up/down <b>{{ r.cover_pitch|floatformat:2 }}</b>,
+  side to side <b>{{ r.cover_roll|floatformat:2 }}</b> of the linkage's range (1.00 = stop to stop).</p>{% endif %}
+  {% if r.free_stops_deg %}<p>Taking the toe-up stop as the CAD's -35: toe down went to <b>{{ r.free_stops_deg|get:"toe-down" }} deg</b> (CAD stop +20),
+  roll <b>{{ r.free_stops_deg|get:"inner-up" }} .. {{ r.free_stops_deg|get:"outer-up" }}</b> (CAD -15 .. +15); level would read
+  M04 {{ r.free_level_deg.0 }}, M05 {{ r.free_level_deg.1 }} deg (fit {{ r.free_fit_rms_deg }} deg).</p>{% endif %}
+{% elif run.kind == "hip-record" %}
+  {% if r.joints %}<table><thead><tr><th>Joint</th><th>Its motor turns it</th><th>Stops (deg, from where it started)</th><th>CAD (from straight / hanging)</th><th>Range</th><th>Start, by the stops</th><th>Held at the stop</th></tr></thead><tbody>
+  {% for j, v in r.joints.items %}<tr><td>{{ j }}</td>
+  <td>{% if v.turns == "cad" %}the CAD's way ({{ v.motor_sign }}){% elif v.turns == "flipped" %}<b>the other way round</b> ({{ v.motor_sign }}){% else %}<b>{{ v.turns }}</b>{% endif %}</td>
+  <td>{% if v.stops_deg %}{{ v.stops_deg.0 }} / {{ v.stops_deg.1 }}{% else %}motor moved {{ v.motor_moves_deg.0 }} / {{ v.motor_moves_deg.1 }}{% endif %}</td>
+  <td>{% if v.cad_stops_deg %}{{ v.cad_stops_deg.0 }} / {{ v.cad_stops_deg.1 }}{% endif %}</td>
+  <td>{% if v.range_deg is not None %}{{ v.range_deg }} (CAD {{ v.cad_range_deg }}){% endif %}</td>
+  <td>{% if v.start_from_cad_zero_deg is not None %}{{ v.start_from_cad_zero_deg }} from {% if j == "yaw" %}straight{% else %}hanging{% endif %}{% endif %}</td>
+  <td>{{ v.held.0|yesno:"yes,no" }} / {{ v.held.1|yesno:"yes,no" }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  {% if r.problems %}<ul>{% for p in r.problems %}<li><b>Check:</b> {{ p }}</li>{% endfor %}</ul>{% elif r.joints %}<p>Every joint turns its motor, the stops where the CAD has them.</p>{% endif %}
+{% elif run.kind == "ankle-swing" %}
+  {% if r.ankle_cal_from %}<p>Calibrated from the recording <b>{{ r.ankle_cal_from }}</b> (no hand calibration).</p>{% endif %}
+  {% if r.ankle_stops_deg %}<p>Stops through the linkage: toe up <b>{{ r.ankle_stops_deg|get:"toe-up"|first }} deg</b> (CAD -35),
+  toe down <b>{{ r.ankle_stops_deg|get:"toe-down"|first }}</b> (CAD +20),
+  {% if r.ankle_stops_deg|get:"inner-up" %}roll <b>{{ r.ankle_stops_deg|get:"inner-up"|last }}</b> .. <b>{{ r.ankle_stops_deg|get:"outer-up"|last }}</b> (CAD -15 .. +15){% else %}outer edge up roll <b>{{ r.ankle_stops_deg|get:"outer-up"|last }}</b> (CAD +15){% endif %}.
+  Motor directions {{ r.ankle_sign|join:" / " }} (M04 / M05){% if r.ankle_corner_deg %}; the end corner read pitch {{ r.ankle_corner_deg.0 }}, roll {{ r.ankle_corner_deg.1 }}; fit {{ r.ankle_fit_rms_deg }} deg{% elif r.ankle_ratio %}; level-to-toe-up turn vs the linkage: {{ r.ankle_ratio.hi }} / {{ r.ankle_ratio.lo }}{% endif %}.</p>{% endif %}
+  {% if r.ankle_pitch_band_deg %}<p>Swept pitch {{ r.ankle_pitch_band_deg.0 }} to {{ r.ankle_pitch_band_deg.1 }} deg and roll
+  {{ r.ankle_roll_band_deg.0 }} to {{ r.ankle_roll_band_deg.1 }} deg{% if r.sweep_s %}, {{ r.cycles }} sweeps each ({{ r.sweep_s }} s, kp {{ r.kp }}){% endif %}.</p>{% endif %}
+  {% if r.foot_worst_err_deg is not None %}<p>The foot followed within <b>{{ r.foot_worst_err_deg }} deg</b> · torque peaks M04
+  <b>{{ r.M04_peak_torque }}</b> / M05 <b>{{ r.M05_peak_torque }} N*m</b> · motors within {{ r.M04_worst_err_deg }} / {{ r.M05_worst_err_deg }} deg
+  · loop {{ r.loop_hz }} Hz, missed replies {{ r.missed_M04 }} / {{ r.missed_M05 }} of {{ r.ticks }}, slowest {{ r.max_reply_ms }} ms
+  · hottest {{ r.temp_M04 }} / {{ r.temp_M05 }} C</p>{% endif %}
+{% elif run.kind == "bus-test" %}
+  {% if r.bus %}<table><thead><tr><th>Asked</th><th>Sent</th><th>Ran at</th>{% for m in r.bus.0.motors %}<th>id {{ m.id }}: late</th><th>reply median / 90% / max (ms)</th>{% endfor %}</tr></thead><tbody>
+  {% for row in r.bus %}<tr><td>{{ row.rate|floatformat:0 }} Hz</td><td>{% if row.send == "pairs" %}in pairs{% elif row.together %}one write{% else %}one by one{% endif %}{% if row.lost %} · <b>id {{ row.lost }} went silent</b>{% endif %}</td><td>{{ row.achieved_hz }} Hz</td>
+  {% for m in row.motors %}<td>{{ m.missed_pct }}%</td><td>{{ m.p50_ms|default:"-" }} / {{ m.p90_ms|default:"-" }} / {{ m.max_ms|default:"-" }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table>
+  <p class="muted">"Late" = the reply didn't come within 90% of the tick (8 ms at most). Reply times are from the start of the tick, so the
+  second motor's include the first one's.</p>{% endif %}
+{% elif run.kind == "spin" %}
+  <p>Held <b>{{ r.rpm }} rpm</b> ({{ r.rpm_min }} to {{ r.rpm_max }}) · torque to keep turning <b>{{ r.torque_mean }} N*m</b> (max {{ r.torque_max }}) · {{ r.turns }} turns · {{ r.temp_start }} → {{ r.temp_end }} C</p>
+{% elif run.kind == "step" %}
+  <p>Reply round trip: median <b>{{ r.rtt_median_ms }} ms</b>, 95% {{ r.rtt_p95_ms }}, max {{ r.rtt_max_ms }}</p>
+{% elif run.kind == "breakaway" %}
+  <p>Torque when the shaft started to turn (N*m): <b>{{ r.breakaway|join:", " }}</b></p>
+{% elif run.kind == "friction" %}
+  {% if fit %}<p>Fit: <b>{{ fit.coulomb }} N*m</b> dry friction + {{ fit.viscous }} N*m per rad/s (offset {{ fit.offset }})</p>{% endif %}
+  <table><thead><tr><th>Asked rad/s</th><th>Measured</th><th>Torque N*m</th></tr></thead><tbody>
+  {% for s in r.sweeps %}<tr><td>{{ s.v }}</td><td>{{ s.vel }}</td><td>{{ s.torque }}</td></tr>{% endfor %}</tbody></table>
+{% elif run.kind == "set-id" %}
+  <p>CAN id <b>{{ r.old_id }} → {{ r.new_id }}</b> for chip <code>{{ r.uid }}</code>{% if run.status == "done" %}, verified{% endif %}.</p>
+{% elif run.kind == "watchdog-spin" %}
+  <p>Moved {{ r.moved_rad }} rad during the silence; speed after {{ r.speed_after }} (timeout {{ r.ticks }} ticks).</p>
+{% elif run.kind == "disable" %}
+  <p>Disable sent to ids {{ r.ids|join:", " }}; {{ r.answered|length }} motor(s) answered.</p>
+{% elif run.kind == "soak" or run.kind == "knee-soak" %}
+  {% with lv=soak_level sk=r.soak %}{% if lv %}
+  <p>{% if run.kind == "knee-soak" %}Pressed the shin on the {% if r.direction == 1 %}+1{% else %}-1{% endif %} stop
+  ({{ cooling }}) at{% else %}Pressed {% if r.direction == 1 %}clockwise (+1){% else %}counter-clockwise (-1){% endif %} on the post at{% endif %} <b>{{ lv.asked }} N*m</b> (motor says {{ lv.motor }}) for <b>{{ lv.hold_s|secs }}</b>{% if lv.hot_stop %} <span class="pill warn">ended early at 57 C</span>{% endif %}.</p>
+  <p>Temperature <b>{{ lv.temp_start }} → {{ lv.temp_end }} C</b>{% if sk.rate_end_c_per_min is not None %}; over the last {{ sk.rate_window_s|secs }} it changed {{ sk.rate_end_c_per_min }} C/min: <b>{% if sk.levelled %}levelled off{% else %}still warming{% endif %}</b>{% endif %}. The case runs hotter than this reading (~6 C on the 8 N*m test).</p>
+  {% endif %}{% endwith %}
+{% elif run.kind == "deploy" %}
+  <p>{% if r.ok %}Tools on the Pi match the repo.{% else %}Tools on the Pi do NOT match the repo.{% endif %}</p>
+{% endif %}
+
+{% if run.kind == "scale" and steps %}
+  <p>Pulling {% if r.direction == 1 %}clockwise (+1){% else %}counter-clockwise (-1){% endif %}{% if r.taut_deg is not None %}, line went taut {{ r.taut_deg }} deg from the start{% endif %}, scale on the {{ r.arm_m|floatformat:2 }} m hole.</p>
+  <form method="post" action="{% url 'run_scale' run.pk %}">{% csrf_token %}
+  <div class="scroll"><table>
+    <thead><tr><th>Step</th><th>Asked N*m</th><th>Motor says</th><th>Held</th><th>Temp C</th><th>Scale should read</th><th>Scale read (kg)</th><th>= N*m</th><th>Motor error</th></tr></thead>
+    <tbody>{% for s in steps %}
+    <tr><td>{{ forloop.counter }}</td><td>{{ s.asked }}</td><td><b>{{ s.motor }}</b></td><td>{{ s.hold_s }} s{% if s.hot_stop %} <span class="pill warn">heat stop</span>{% endif %}</td>
+        <td>{{ s.temp_start }} → {{ s.temp_end }}</td><td>{{ s.expected_kg }} kg</td>
+        <td><input type="number" step="any" name="kg{{ s.step }}" value="{{ s.scale_kg|default_if_none:'' }}" class="narrow"></td>
+        <td>{{ s.scale_nm|default_if_none:"-" }}</td><td>{% if s.error_pct is not None %}{{ s.error_pct }}%{% else %}-{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <button class="small">Save scale readings</button>
+  </form>
+  {% if heat %}<p>Heating in the last step: <b>{{ heat.c_per_min }} C/min</b> at {{ heat.torque }} N*m (≈ {{ heat.c_per_min_at_6 }} C/min at 6 N*m), {{ heat.temp_start }} → {{ heat.temp_end }} C. The case runs hotter than this reading (~6 C on the 8 N*m test).</p>{% endif %}
+{% endif %}
+<details><summary>All result data</summary><pre>{{ r|pretty }}</pre></details>
+</section>
+{% endif %}
+{% endwith %}
+
+{% if has_series %}
+<section>
+  <h2>Charts</h2>
+  <div id="charts" class="charts" data-url="{% url 'run_series' run.pk %}" data-kind="{{ run.kind }}"></div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Output</h2>
+  <pre id="out" class="out" data-url="{% url 'run_poll' run.pk %}" data-active="{{ run.active|yesno:'1,0' }}">{% if run.output %}{{ run.output }}{% elif run.imported %}(no console output: recreated from a log file){% endif %}</pre>
+  {% if run.command %}<details><summary>Command on the Pi</summary><pre>{{ run.command }}</pre></details>{% endif %}
+</section>
+
+<section>
+  <h2>Note</h2>
+  <form method="post" action="{% url 'run_note' run.pk %}" class="row">{% csrf_token %}
+    <input type="text" name="note" value="{{ run.note }}" placeholder="what was on the bench, what you saw"><button class="small">Save</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}{% if has_series or run.active and run.kind == "soak" or run.active and run.kind == "knee-soak" %}<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>{% endif %}
+{% if has_series %}<script>labCharts();</script>{% endif %}{% endblock %}

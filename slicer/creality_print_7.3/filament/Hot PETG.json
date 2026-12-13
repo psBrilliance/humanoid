@@ -1,0 +1,14 @@
+{
+    "base_id": "GFSA04",
+    "filament_settings_id": [
+        "Hot PETG"
+    ],
+    "from": "User",
+    "hot_plate_temp_initial_layer": [
+        "80"
+    ],
+    "inherits": "Generic PETG @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "Hot PETG",
+    "version": "26.11.25.20"
+}

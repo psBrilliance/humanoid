@@ -1,0 +1,36 @@
+{% extends "motors/base.html" %}
+{% block title %}Schedule · Robot Lab{% endblock %}
+{% block content %}
+<h1>Schedule: {{ s.goal_title|default:"no schedule yet" }}</h1>
+{% if s %}
+<p class="facts">
+  <span><b>{{ s.goal_date|date:"D M j" }}</b>: {% if s.days_left > 0 %}<b>{{ s.days_left }}</b> day{{ s.days_left|pluralize }} left{% elif s.days_left == 0 %}<b>today</b>{% else %}{{ s.days_left|stringformat:"d"|slice:"1:" }} days past{% endif %}</span>
+  <span><b>{{ s.done }}</b> of {{ s.total }} tasks done</span>
+  <span class="pill {% if s.on_track %}r-done{% else %}warn{% endif %}">{% if s.on_track %}On track{% else %}Behind: {{ s.overdue|length }} overdue{% endif %}</span>
+  {% if s.next_milestone %}<span>Next checkpoint: <a href="#day-{{ s.next_milestone.day|date:'Y-m-d' }}">{{ s.next_milestone.title }}</a> ({{ s.next_milestone.day|date:"D M j" }})</span>{% endif %}
+</p>
+<p class="muted">Bench runs still each need the builder's go on the day. A slipped task: set it to Moved and give it a new day.</p>
+{% for day, tasks in days %}
+<section class="card sched-day{% if day == s.today %} sched-today{% endif %}" id="day-{{ day|date:'Y-m-d' }}">
+  <h2>{{ day|date:"D M j" }}{% if day == s.today %} <span class="pill r-running">today</span>{% endif %}</h2>
+  <ul class="sched-list">
+  {% for t in tasks %}
+    <li class="sched-{{ t.status }}{% if t.status == 'todo' and day < s.today %} sched-late{% endif %}">
+      <span class="sicon">{% if t.status == "done" %}✓{% elif t.status == "moved" %}→{% elif t.status == "dropped" %}✗{% elif t.milestone %}★{% else %}○{% endif %}</span>
+      <span class="stitle">{% if t.milestone %}<b>{{ t.title }}</b>{% else %}{{ t.title }}{% endif %}
+        <span class="pill small who-{{ t.who }}">{{ t.get_who_display }}</span>
+        {% if t.step %}<a class="small" href="{% url 'plan' %}#phase-{{ t.step.phase.key }}">step #{{ t.step.pk }}</a>{% endif %}
+        {% if t.notes %}<span class="muted small sdetail">{{ t.notes }}</span>{% endif %}
+      </span>
+      <form method="post" action="{% url 'task_update' t.pk %}" class="sform">{% csrf_token %}
+        <select name="status" onchange="this.form.submit()" aria-label="status">{% for v, l in statuses %}<option value="{{ v }}" {% if t.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        {% if t.status == "moved" %}<input type="date" name="day" value="{{ t.day|date:'Y-m-d' }}" onchange="this.form.submit()" aria-label="new day">{% endif %}
+        <noscript><button class="small">Set</button></noscript>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

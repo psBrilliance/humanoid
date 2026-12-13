@@ -1,0 +1,18 @@
+{% extends "motors/base.html" %}
+{% block title %}Add a motor · Robot Lab{% endblock %}
+{% block content %}
+<h1>Add a new motor</h1>
+<ol class="steps">
+  <li><b>Only the new motor on the CAN bus.</b> Every RS01 ships as CAN id 127, so two new ones would answer at once. Motors that already have their own id can stay connected.</li>
+  <li><b>Power on</b> (24 V). The motor should feel stiff to turn by hand.</li>
+  <li><b>Scan</b>, then register it below: it gets a label (write it on the motor) and its own CAN id, saved in the motor.</li>
+  <li>On its page, run the <b>new-motor checks</b>: status, swing, spin (nothing on the output).</li>
+</ol>
+<form method="post" action="{% url 'scan' %}">{% csrf_token %}<input type="hidden" name="ids" value="1-127"><button class="go">Scan for motors</button></form>
+{% if last_scan %}
+<section class="card">
+  <h2>Last scan <a class="muted" href="{{ last_scan.get_absolute_url }}">#{{ last_scan.pk }}, {{ last_scan.created|date:"H:i:s" }}</a></h2>
+  <p>Results and register buttons are on the <a href="{{ last_scan.get_absolute_url }}">scan's page</a>.</p>
+</section>
+{% endif %}
+{% endblock %}

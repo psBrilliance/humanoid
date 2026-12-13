@@ -1,0 +1,20 @@
+[project]
+name = "humanoid-cad"
+version = "0.1.0"
+description = "Parametric printable parts for the humanoid: bench rig and legs (CadQuery)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "cadquery==2.7.0",
+    "trimesh",
+    "numpy",
+    "matplotlib",
+    "pytest",
+    "python-fcl>=0.7.0.11",
+]
+
+# A separate environment on purpose: the simulator's environment (repo root)
+# pins torch/CUDA for WSL2 and must never be re-resolved for CAD. Run
+# everything here through the repo-root ./cad/run wrapper.
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
