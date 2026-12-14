@@ -57,6 +57,9 @@ form.inline { display: inline; }
 table { border-collapse: collapse; width: 100%; background: var(--surface); }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-size: .85rem; color: var(--text-2); font-weight: 600; }
+.tests td:first-child, .tests td:nth-child(2) { white-space: nowrap; }
+.tests td a { text-decoration: none; color: var(--text); }
+.tests tbody tr:hover { background: var(--surface-2, rgba(255,255,255,.04)); }
 .scroll { overflow-x: auto; }
 
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--line); color: var(--text); }
@@ -71,10 +74,6 @@ th { font-size: .85rem; color: var(--text-2); font-weight: 600; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px 16px; margin: 16px 0; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-2); }
-.tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.test { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--text); min-height: 44px; }
-.test span { color: var(--text-2); font-size: .9rem; }
-.test em { color: var(--warn-ink); background: var(--warn-bg); font-style: normal; font-size: .8rem; align-self: flex-start; padding: 0 6px; border-radius: 4px; }
 .checks { padding-left: 0; list-style: none; }
 .checks li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .checks .tick { width: 1.2em; font-weight: 700; } .checks li.done .tick { color: var(--ok); }

@@ -62,6 +62,8 @@ class Kind:
   confirm: str = ""  # a checkbox the user must tick (what must be true on the bench)
   csv: bool = False
   ticks: int | None = None  # canTimeout written by the move tool (20000 = 1 s)
+  short: str = ""  # one line for the motor page's test list (TEST_INFO)
+  version: int = 1  # bumped whenever what the test does changes; each run records it (TEST_INFO)
 
 
 ARM_INFO = P("arm_attached", "Lever arm is on the output", "bool", False, flag="",
@@ -290,7 +292,7 @@ KINDS: dict[str, Kind] = {k.key: k for k in [
          P("slow", "Times slower than the sim's walk", "float", 8.0, 6, 30,
            help="6 is the fastest the bench limit allows (the knee's 4.7 rad/s kept under 0.8); 8 takes ~7 s per stride"),
          P("cycles", "Strides", "int", 2, 1, 10),
-         P("kp", "Hip pitch + knee stiffness kp", "float", 20.0, 5, 50, help="N*m/rad in the walk (roll 40, yaw 30)"),
+         P("kp", "Hip pitch + knee stiffness kp", "float", 20.0, 5, 50, help="N*m/rad in the walk (roll 40 with damping 4, yaw 30)"),
          P("ankle_kp", "Ankle stiffness kp", "float", 15.0, 5, 30, help="N*m/rad on each ankle motor"),
          P("rate", "Loop rate (Hz)", "choice", "167", choices=(
            ("167", "167 Hz (2/3 of 250, the fastest the bus test ran clean with all six)"),
@@ -309,13 +311,21 @@ KINDS: dict[str, Kind] = {k.key: k for k in [
        "within 1.1 deg at 8x slower), then the stride at faster and faster speeds: a few strides at each, from 8x slower "
        "toward the sim's own speed (a stride of 0.86 s), a moment's rest at the first pose between. After each speed "
        "it checks every joint and predicts the next speed, and stops climbing (gently, then the usual finish: foot "
-       "level, toe straight, leg set down) if any would come near its abort: the hip pitch within 1 N*m of its 8 or "
-       "1.2 N*m beyond its weight + acceleration, the knee within 0.5 of its 4, the roll or yaw 3.5 deg off its path "
-       "(aborts at 5) or near its torque limits, the foot 3.5 deg off, an ankle motor over 1.1 N*m. The usual aborts "
-       "stay on for every stride; STOP brakes the leg down. Powered only, hands off throughout, the same steps 0-5 as "
-       "the 6-motor walk (the hanging check, the yaw's stop, weighing the knee, hip and roll). Simulator with run 238's "
-       "weights: it climbs 8, 6, 4, 3, 2, 1.5 x slower and stops itself there (1x would need the hip 1.6 N*m beyond "
-       "its model).",
+       "level, toe straight, leg set down) if any would come past 2/3 of its abort: each joint's share of its torque "
+       "check, the hip within 1 N*m of its 8 or the knee within 0.5 of its 4, the roll or yaw 3.5 deg off its path "
+       "(aborts at 5), the foot 3.5 deg off, an ankle motor over 1.1 N*m. Since run 240 (2026-12-12: clean to 2x, then "
+       "the hip tripped its 1.5 N*m check at the stride's turnaround at 1.5x) each torque check also allows 30% of the "
+       "speed pushes (at 8x that's almost nothing, at 1.5x up to ~1.2 N*m more), so a model error at speed isn't taken "
+       "for something in the way (a wall in the stride is still caught: sim). Runs 245-253 (2026-12-13): clean to 2x, then "
+       "it stopped itself: the hip's and roll's extra torque that repeats every stride grows with speed, and 1.5x would "
+       "have put the roll at ~70-90% of its check. Version 2 (2026-12-13) learns the stride: after each speed it "
+       "averages, at each point of the stride, the torque the model missed (what the motors' springs had to add), fits "
+       "it over all the speeds so far as a part that stays the same plus a part that grows with speed squared, and the "
+       "next speed pushes for it in advance (capped: hip and roll 1 N*m, knee 0.8, yaw 0.6; the checks expect it). Sim: "
+       "the hip uses 14% of its check at 2x instead of 34%, and strays 0.7 deg instead of 1.8 at 1.5x. Run 255 "
+       "(2026-12-13): it halved the hip's and roll's use of their checks up to 3x; clean to 2x slower, where the "
+       "builder called the leg in the air good. The usual aborts stay on for every stride; STOP brakes the "
+       "leg down. Powered only, hands off throughout, the same steps 0-5 as the 6-motor walk.",
        params=[
          P("knee_id", "Knee motor CAN id (M03)", "int", 3, 1, 126, help="the hip pitch is this page's motor (M02)"),
          P("hi_id", "Calf ankle motor CAN id (M04, long rod)", "int", 4, 1, 126),
@@ -329,7 +339,7 @@ KINDS: dict[str, Kind] = {k.key: k for k in [
          P("ladder", "Speeds (times slower than the sim's walk)", "str", "8,6,4,3,2,1.5,1",
            help="each no slower than the one before; 1 = the sim's real speed (a stride of 0.86 s)"),
          P("cycles", "Strides at each speed", "int", 3, 1, 10),
-         P("kp", "Hip pitch + knee stiffness kp", "float", 20.0, 5, 50, help="N*m/rad in the walk (roll 40, yaw 30)"),
+         P("kp", "Hip pitch + knee stiffness kp", "float", 20.0, 5, 50, help="N*m/rad in the walk (roll 40 with damping 4, yaw 30)"),
          P("ankle_kp", "Ankle stiffness kp", "float", 15.0, 5, 30, help="N*m/rad on each ankle motor"),
          P("rate", "Loop rate (Hz)", "choice", "167", choices=(
            ("167", "167 Hz (2/3 of 250, the fastest the bus test ran clean with all six; run 238)"),
@@ -531,6 +541,39 @@ KINDS: dict[str, Kind] = {k.key: k for k in [
        needs_motor=False),
 ]}
 
+# The motor page's test list (the builder 2026-12-13: an id, a version, a short description; the full description stays
+# on each test's own page). Versions started at 1 on 2026-12-13: bump one whenever what that test does on the bench
+# changes (new steps, limits, checks, settings), not for wording. Each run records the version it ran.
+TEST_INFO = {
+  "status": (1, "Read-only: voltage, position, temperature and faults"),
+  "wiggle": (1, "Slow swing each way: the first motion check for a new motor"),
+  "spin": (1, "Continuous spin at a set speed (nothing on the output)"),
+  "scale": (1, "Pulls the lever arm against the hook scale in torque steps"),
+  "soak": (1, "Holds one torque on the stop post until the temperature levels off"),
+  "knee-swing": (1, "Knee test / rig knee: finds both stops, swings between them"),
+  "hip-swing": (1, "Old 2-joint rig's hip: finds the stops, weighs the leg, swings"),
+  "leg-walk": (1, "Leg D on the old rig, hip + knee: one stride 8x slower"),
+  "walk-ladder": (1, "Leg D on the old rig, hip + knee: faster and faster"),
+  "leg-walk4": (1, "Leg D, 4 motors (hip, knee, ankle): walks 8x slower"),
+  "walk4-ladder": (1, "Leg D, 4 motors (hip, knee, ankle): faster and faster"),
+  "leg-walk6": (1, "Leg on the new hip, all 6 motors: walks 8x slower"),
+  "walk6-ladder": (2, "Leg on the new hip, 6 motors: faster and faster, learning each stride"),  # v2: stride learning
+  "foot-record": (1, "Read-only: move the foot by hand (the ankle's calibration)"),
+  "ankle-swing": (1, "Both ankle motors sweep the foot: toe up/down, side to side"),
+  "bus-test": (1, "How fast the bus answers with several motors (nothing moves)"),
+  "hip-record": (1, "Read-only: move one hip joint by hand to its stops"),
+  "hip-feel": (1, "One hip joint creeps to both its stops (powered)"),
+  "knee-soak": (1, "Presses the knee on a stop until the temperature levels off"),
+  "friction": (1, "Constant-speed sweeps: running friction"),
+  "breakaway": (1, "Slow torque ramps: the torque to start turning"),
+  "step": (1, "Tiny steps: reply time and response delay"),
+  "sine": (1, "Small 1-4 Hz wiggles (for inertia fits)"),
+  "watchdog-spin": (1, "The Pi goes silent: the motor must stop by itself"),
+  "set-id": (1, "Gives the motor a new CAN id"),
+}
+for _k, (_v, _s) in TEST_INFO.items():
+  KINDS[_k].version, KINDS[_k].short = _v, _s
+
 MOTOR_TESTS = ["status", "wiggle", "spin", "scale", "soak", "knee-swing", "hip-swing", "leg-walk", "walk-ladder", "leg-walk4", "walk4-ladder", "leg-walk6", "walk6-ladder", "foot-record", "ankle-swing", "bus-test", "hip-record", "hip-feel", "knee-soak", "friction", "breakaway", "step", "sine", "watchdog-spin"]
 
 
@@ -677,7 +720,7 @@ def start(kind_key: str, motor: Motor | None, raw_params: dict, note: str = "") 
   holder = busy()
   if holder:
     raise RuntimeError(f"the bench is busy with run #{holder.pk} ({holder.kind})")
-  run = Run.objects.create(motor=motor, kind=kind.key, params=params, note=note)
+  run = Run.objects.create(motor=motor, kind=kind.key, version=kind.version, params=params, note=note)
   if kind.key != "deploy":
     run.command = build_command(kind, motor, params, run.pk)
     run.save(update_fields=["command"])

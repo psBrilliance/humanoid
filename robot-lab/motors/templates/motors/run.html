@@ -2,7 +2,7 @@
 {% load lab static %}
 {% block title %}Run #{{ run.pk }} {{ run.kind }} · Robot Lab{% endblock %}
 {% block content %}
-<h1>#{{ run.pk }} {{ run.kind }}{% if run.motor %} on <a href="{{ run.motor.get_absolute_url }}">{{ run.motor.label }}</a>{% endif %}
+<h1>#{{ run.pk }} {{ run.kind }}{% if run.version %} <span class="muted">v{{ run.version }}</span>{% endif %}{% if run.motor %} on <a href="{{ run.motor.get_absolute_url }}">{{ run.motor.label }}</a>{% endif %}
   <span class="pill r-{{ run.status }}" id="status">{{ run.status }}</span></h1>
 <p class="facts">
   <span>{{ run.created|date:"M j Y, H:i:s" }}</span>

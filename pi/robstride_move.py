@@ -47,6 +47,7 @@ Any command takes --can can0 (before the command) to talk through a SocketCAN ad
 
 import argparse
 import csv
+import functools
 import json
 import math
 import os
@@ -1469,10 +1470,20 @@ def run2(legs: list, dur: float, rows: list, tag: str, t_base: float, stats: dic
       rows.append((f"{tag}:{L['name']}", t_cmd - t_base, c[0], c[1], c[2], c[3], c[4], g[0] - t_base, g[1], g[2], g[3], g[4]))
       if L.get("ema_s"):  # torque beyond what's expected, averaged over ~ema_s (plus the instant absolute limit)
         extra = g[3] - L["grav"](g[1])
-        L["ema"] = L.get("ema", extra) + min(1.0, (1.0 / BUS["rate"]) / L["ema_s"]) * (extra - L.get("ema", extra))
-        if abs(L["ema"]) > L["torque_cap"]:
+        k_ema = min(1.0, (1.0 / BUS["rate"]) / L["ema_s"])
+        L["ema"] = L.get("ema", extra) + k_ema * (extra - L.get("ema", extra))
+        cap = L["torque_cap"]
+        if L.get("allow"):  # leg-walk6's ladder: room for the model's error on the speed terms, averaged the same way
+          a_now = L["allow"]()
+          L["ema_allow"] = L.get("ema_allow", a_now) + k_ema * (a_now - L.get("ema_allow", a_now))
+          cap += L["ema_allow"]
+        if "shares" in L:
+          L["shares"].append(abs(L["ema"]) / cap)
+        if "fit" in L:  # (beyond the model, its speed terms) each tick: what the ladder learns from
+          L["fit"].append((extra, *L["parts"]()))
+        if abs(L["ema"]) > cap:
           raise Abort(f"{L['name']}: torque {g[3]:+.2f} N*m: {L['ema']:+.2f} beyond the weight and acceleration, averaged "
-                      f"over {L['ema_s'] * 1000:.0f} ms (> {L['torque_cap']})")
+                      f"over {L['ema_s'] * 1000:.0f} ms (> {f'{cap:.2f}' if L.get('allow') else L['torque_cap']})")
         _check(g, c[0], c[2], L.get("abs_cap", ABORT_TORQUE), None, who=f"{L['name']}: ", abs_cap=L.get("abs_cap", ABORT_TORQUE))
       else:
         _check(g, c[0], c[2], L["torque_cap"], L.get("grav"), who=f"{L['name']}: ", abs_cap=L.get("abs_cap", ABORT_TORQUE))
@@ -3260,6 +3271,11 @@ HIP6_ROLL_AMP = (4.0, 10.0)  # N*m to hold the leg out level sideways (run 229: 
 HIP6_HANG_TOL = math.radians(10.0)  # where a weight model says the leg hangs vs where it rested when switched on
 HIP6_KP = {"roll": 40.0, "yaw": 30.0}  # holding and walking (creeping: LEGD_KP)
 HIP6_KD = {"roll": 2.5, "yaw": 0.8}  # HIP_FEEL's
+# walking (2026-12-13): raised from 2.5 for a "~2 Hz sideways sway" in run 245 that turned out to be an analysis mistake
+# (strides lined up by clock time across the walk's speed-up and slow-down); lined up by the walk's own clock, the part of
+# each joint's error that doesn't repeat stride to stride stays ~0.03-0.07 deg / ~0.13 N*m at every speed (runs 251,
+# 253). No measurable effect either way (runs 251, 253); kept.
+HIP6_WALK_KD = {"roll": 4.0, "yaw": 0.8}
 HIP6_TQ = {"roll": 1.5, "yaw": 2.0}  # N*m beyond the weight (and the walk's acceleration + friction), once known
 HIP6_ABS = {"roll": 7.5, "yaw": 2.0}  # N*m never (HIP_FEEL's caps); also the cap before the weight is known
 HIP6_J = {"roll": 0.17, "yaw": 0.05}  # kg m^2 with the rotor: the walk's inertia feed-forward (the sim's HipRig)
@@ -3279,11 +3295,148 @@ LEGD_BRAKE_S = 8.0
 LEGD_BRAKE_KD = {"hip": 3.0, "knee": 0.8, "roll": 3.0}  # roll: ~critical for the leg sideways (7.4 N*m, J 0.17: 2.2)
 LEGD_BRAKE_SPEED = 0.5  # rad/s
 # leg-walk6's speed ladder (2026-12-12, after run 238 walked at 8x slower within 1.1 deg): each speed's numbers, and
-# the next speed's guessed from how they grew (as leg-walk4's), against about 2/3 of each abort. The hip pitch and knee
-# as leg-walk4's (LADDER_ERR, LADDER_TQ, LADDER_PEAK_MARGIN); the roll and yaw: off their path (aborts at HIP6_PATH_ERR
-# 5 deg), torque beyond the model (aborts at HIP6_TQ) and torque peak (aborts at HIP6_ABS); the foot as leg-walk4's
+# the next speed's guessed from how they grew, against 2/3 of each abort (the builder's rule: ~2/3 of proven capacity).
+# Torque beyond the model: the hip pitch and knee 1.0 (they abort at KNEE_SWING_TQ 1.5), the roll 1.0 (HIP6_TQ 1.5), the
+# yaw 1.3 (2.0); off their path: the roll and yaw 3.5 deg (HIP6_PATH_ERR 5), the hip and knee LADDER_ERR; peaks as
+# leg-walk4's; the foot as leg-walk4's. Growth past the first speed x the CUBE of the speed-up: run 240 (2026-12-13) went
+# 3x -> 2x -> 1.5x with the hip at 0.46 -> 0.84 -> ~1.45 N*m (99% of ticks); the square guessed 1.18 for 1.5x, under the
+# old 1.2 limit, and the hip tripped its 1.5 abort there at the stride's turnaround; the cube guesses 1.44
 LADDER6_PATH_ERR = math.radians(3.5)
+LADDER6_LINK_TQ = 1.0
+LADDER6_GROWTH = 3.0
 LADDER6_TQ = {"roll": 1.0, "yaw": 1.3}
+# The ladder learns and allows (the builder, 2026-12-13, "try both"). Run 240's log against the tool's own terms: the hip
+# needed ~0.75 of its inertia push, ~0.9 of the knee's cross-pull, ~1.25 of its friction push (the model ~right, but at
+# 1.5x the speed terms reach 3.3 / 2.1 N*m, so 25% is ~1 N*m at the stride's turnaround). A: after each speed whose
+# inertia push peaks over LADDER6_FIT_MIN, the hip's and knee's three factors are fitted (all such speeds so far, a little
+# ridge toward 1) and used from the next speed on, within LADDER6_SCALE. B: each joint's 1.5 N*m (roll 1.5, yaw 2.0)
+# check also allows WALK_DYN_TOL of its speed terms (inertia + cross-pull), averaged over the same 30 ms; the ladder then
+# judges each joint by the share of that limit it used (2/3 at most, the next speed's guessed with the speed-up to the
+# 2.5: run 240 replayed went 0.40 -> 0.60 from 2x to 1.5x, the square guessing 0.57). Replayed on run 240's log (factors
+# fitted on 3x + 2x only): the hip at 1.5x used 62% of its limit at worst, 54% in 99% of ticks (it tripped at 100%).
+WALK_DYN_TOL = 0.3
+# A off (2026-12-13, run 245): on the bench it pinned the hip's inertia factor at its 0.5 floor from 4x (run 240's log
+# says ~0.78) and the hip tracked worse at 2x (1.6 deg vs 0.9); its per-tick records also slowed the Pi 3B's loop (142 Hz
+# at 2x vs ~167). Back on once a fit of runs 240 + 245 gives the bench's ~0.75-0.8 offline.
+WALK6_LEARN = False
+LADDER6_SHARE = 2.0 / 3.0
+LADDER6_SHARE_GROWTH = 2.5
+LADDER6_FIT_MIN = 0.5  # N*m
+LADDER6_SCALE = ((0.5, 1.2), (0.5, 1.2), (0.5, 2.0))  # inertia, cross-pull, friction
+LADDER6_RIDGE = 1.0
+
+
+def _walk6_learn(ne: list, ticks: list, sc: list) -> list:
+  """Add one speed's ticks (beyond the model as sent, then its inertia push, cross-pull, friction push as the model has
+  them, unscaled) to the normal equations ne ([A 4x4, b 4]) for: beyond the unscaled model = c . (the three, 1); sc: the
+  factors that speed ran with. Returns the new factors (1 + c, within LADDER6_SCALE)."""
+  A, b = ne
+  for e, ja, cp, fr in ticks:
+    e0 = e + (sc[0] - 1.0) * ja + (sc[1] - 1.0) * cp + (sc[2] - 1.0) * fr
+    x = (ja, cp, fr, 1.0)
+    for i in range(4):
+      b[i] += x[i] * e0
+      for j in range(4):
+        A[i][j] += x[i] * x[j]
+  M = [[A[i][j] + (LADDER6_RIDGE if i == j and i < 3 else 0.0) for j in range(4)] for i in range(4)]
+  c = _solve(M, list(b))
+  return [min(hi, max(lo, 1.0 + c[i])) for i, (lo, hi) in enumerate(LADDER6_SCALE)]
+
+
+# Stride learning (2026-12-13, the builder: "sounds good"). The torque the model misses repeats the same way every stride
+# and grows with speed: runs 251 / 253, lined up by the walk's own clock (full-speed strides only), the repeating part's
+# RMS went 0.10 -> 0.28 N*m (hip) and 0.09 -> 0.31 (roll) from 8x to 2x slower, while the part that changes stride to
+# stride stayed ~0.13 (noise, friction) at every speed. So after each speed of the ladder: per 1/STRIDE_BINS of the stride,
+# the torque the model missed there (what the spring + damper added, torque - sent, plus J x the lag's acceleration, over
+# the full-speed strides; plus what was already being added) is fitted over all the speeds so far as c + d * u, u = (1 /
+# times slower)^2: c the same at every speed (a cable, a weight error), d growing with speed^2 (an inertia error). The
+# next speed sends c + d * u on top (u from the walk's own speed each tick, so the speed-up and slow-down get less) and
+# its checks expect it. Not A (fitting the model's own terms, run 245: it misfit); nothing assumed about the shape.
+STRIDE_LEARN = True
+STRIDE_BINS = 50
+STRIDE_RIDGE = 0.05  # per bin, on d: speeds too alike to tell c from d (8x + 6x alone) leave d ~0
+STRIDE_CAP = {"hip": 1.0, "knee": 0.8, "roll": 1.0, "yaw": 0.6}  # N*m: the most it adds (runs 251 / 253 needed <~0.6)
+STRIDE_JOINTS = ("hip", "knee", "roll", "yaw")
+LADDER6_NAME = {"hip": "hip pitch", "knee": "knee", "roll": "roll", "yaw": "yaw"}
+
+
+def _stride_bins(rws: list, name: str, t0: float, total: float, ramp_s: float, Tr: float, bins: int = STRIDE_BINS):
+  """One speed's full-speed ticks of one joint (rows tagged walk:<name>, t0: when that run2 started, from t_base), per
+  1/bins of the stride: (count, mean torque - sent, mean target - position), the stride clock as the walk's (_warp)."""
+  cnt, fb, er = [0] * bins, [0.0] * bins, [0.0] * bins
+  tag, lead, dur = f"walk:{name}", _lead(), total + ramp_s
+  for r in rws:
+    if r[0] != tag:
+      continue
+    tt = r[1] - t0 + lead
+    if not ramp_s <= tt <= dur - ramp_s:
+      continue
+    b = int(((tt - ramp_s / 2) % Tr) / Tr * bins) % bins
+    cnt[b] += 1
+    fb[b] += r[10] - r[6]
+    er[b] += r[2] - r[8]
+  return cnt, [f / c if c else 0.0 for f, c in zip(fb, cnt)], [e / c if c else 0.0 for e, c in zip(er, cnt)]
+
+
+def _stride_missed(cnt: list, fb: list, er: list, J: float, Tr: float, sent: list) -> list:
+  """Per bin, the torque the model missed: torque - sent (the spring + damper's work), plus J x the tracking error's
+  acceleration (what the lag itself took; the error smoothed over 3 bins first), plus what the learning already sent."""
+  B = len(cnt)
+  dt = Tr / B
+  sm = [(er[(b - 1) % B] + er[b] + er[(b + 1) % B]) / 3 for b in range(B)]
+  return [fb[b] + J * (sm[(b + 1) % B] - 2 * sm[b] + sm[(b - 1) % B]) / (dt * dt) + sent[b] if cnt[b] else None
+          for b in range(B)]
+
+
+class StrideTable:
+  """One joint's learned stride: per bin c, d (sent: c + d * u), fitted over every speed so far (normal equations per
+  bin, STRIDE_RIDGE on d), smoothed over 3 bins, the next speed's total within STRIDE_CAP."""
+
+  def __init__(self, name: str, bins: int = STRIDE_BINS):
+    self.name, self.B = name, bins
+    self.A = [[0.0, 0.0, 0.0, 0.0, 0.0] for _ in range(bins)]  # sum w, w u, w u^2, w m, w m u
+    self.c, self.d = [0.0] * bins, [0.0] * bins
+
+  def at_bins(self, u: float) -> list:
+    return [self.c[b] + self.d[b] * u for b in range(self.B)]
+
+  def add(self, cnt: list, missed: list, u: float) -> None:
+    for b in range(self.B):
+      if missed[b] is None:
+        continue
+      w, m = cnt[b], missed[b]
+      a = self.A[b]
+      a[0] += w
+      a[1] += w * u
+      a[2] += w * u * u
+      a[3] += w * m
+      a[4] += w * m * u
+
+  def fit(self, u_next: float) -> None:
+    c, d = [0.0] * self.B, [0.0] * self.B
+    for b, (s0, s1, s2, sm, smu) in enumerate(self.A):
+      det = s0 * (s2 + STRIDE_RIDGE) - s1 * s1
+      if s0 > 0 and det > 0:
+        c[b] = (sm * (s2 + STRIDE_RIDGE) - s1 * smu) / det
+        d[b] = (s0 * smu - s1 * sm) / det
+    B, cap = self.B, STRIDE_CAP[self.name]
+    self.c = [(c[(b - 1) % B] + c[b] + c[(b + 1) % B]) / 3 for b in range(B)]
+    self.d = [(d[(b - 1) % B] + d[b] + d[(b + 1) % B]) / 3 for b in range(B)]
+    for b in range(B):  # the next speed's total within the cap (c first, d takes what's left)
+      self.c[b] = min(cap, max(-cap, self.c[b]))
+      tot = self.c[b] + self.d[b] * u_next
+      if abs(tot) > cap and u_next > 0:
+        self.d[b] = (math.copysign(cap, tot) - self.c[b]) / u_next
+
+  def value(self, phase: float, u: float) -> float:
+    """At this phase of the stride (0..1) and speed u: linear between bin centres, within the cap."""
+    f = phase * self.B - 0.5
+    i = math.floor(f)
+    k = f - i
+    i0, i1 = i % self.B, (i + 1) % self.B
+    v = (self.c[i0] + self.d[i0] * u) * (1 - k) + (self.c[i1] + self.d[i1] * u) * k
+    cap = STRIDE_CAP[self.name]
+    return min(cap, max(-cap, v))
 LADDER6_PEAK_MARGIN = {"roll": 1.5, "yaw": 0.7}
 
 
@@ -3307,23 +3460,30 @@ def _walk6_rungs(ladder: str, peak: float) -> list:
 
 def _walk6_climb(results: list, rungs: list) -> list:
   """Why the ladder shouldn't go faster after the last speed in results: what it measured there, and what the next
-  speed would come to (each number's growth past the first speed, x the square of the speed-up; leg-walk4's rule)."""
+  speed would come to (each number's growth past the first speed, x the speed-up to the LADDER6_GROWTH)."""
   i, r, f0 = len(results) - 1, results[-1], results[0]
   more = i < len(rungs) - 1
-  k2 = (rungs[i] / rungs[i + 1]) ** 2 if more else 1.0
+  k2 = (rungs[i] / rungs[i + 1]) ** LADDER6_GROWTH if more else 1.0
   grow = lambda key: f0.get(key, 0.0) + max(0.0, r.get(key, 0.0) - f0.get(key, 0.0)) * k2  # noqa: E731
   deg = math.degrees
-  checks = []  # (why, now, next, limit)
+  checks = []  # (why, key, limit[, growth]): its share of the speed-aware torque check when the walk measured one (B)
+  for n in ("hip", "knee", "roll", "yaw"):
+    if f"{n}_share_p99" in r:
+      checks.append((f"the {n} using {{:.0%}} of its torque check (99% of ticks; it aborts at 100%)", f"{n}_share_p99",
+                     LADDER6_SHARE, LADDER6_SHARE_GROWTH))
+    elif n in ("hip", "knee"):
+      checks.append((f"the {n} {{:.2f}} N*m beyond weight + acceleration (99% of ticks; aborts at {KNEE_SWING_TQ:g})",
+                     f"{n}_p99_torque", LADDER6_LINK_TQ))
+    else:
+      checks.append((f"the {n} {{:.2f}} N*m beyond its weight + acceleration (99% of ticks; aborts at {HIP6_TQ[n]:g})",
+                     f"{n}_p99_torque", LADDER6_TQ[n]))
   for n in ("hip", "knee"):
     checks += [(f"the {n} {{:.1f}} deg off its path", f"{n}_worst_err_deg", deg(LADDER_ERR)),
-               (f"the {n} {{:.2f}} N*m beyond weight + acceleration (99% of ticks)", f"{n}_p99_torque", LADDER_TQ),
                (f"the {n} peaking {{:.1f}} N*m (aborts at {LEGD_ABS[n]:g})", f"{n}_peak_torque",
                 LEGD_ABS[n] - LADDER_PEAK_MARGIN[n])]
   for n in ("roll", "yaw"):
     checks += [(f"the {n} {{:.1f}} deg off its path (aborts at {deg(HIP6_PATH_ERR):.0f})", f"{n}_worst_err_deg",
                 deg(LADDER6_PATH_ERR)),
-               (f"the {n} {{:.2f}} N*m beyond its weight + acceleration (99% of ticks; aborts at {HIP6_TQ[n]:g})",
-                f"{n}_p99_torque", LADDER6_TQ[n]),
                (f"the {n} peaking {{:.1f}} N*m (aborts at {HIP6_ABS[n]:g})", f"{n}_peak_torque",
                 HIP6_ABS[n] - LADDER6_PEAK_MARGIN[n])]
   checks += [("the foot {:.1f} deg off its path (aborts at 5)", "foot_worst_err_deg", deg(LADDER_FOOT_ERR))]
@@ -3331,13 +3491,16 @@ def _walk6_climb(results: list, rungs: list) -> list:
              for n in ("M04", "M05")]
   why = []
   nxt = {}
-  for text, key, limit in checks:
+  for text, key, limit, *growth in checks:
     if key not in r:
       continue
     if r[key] > limit:
       why.append(text.format(r[key]))
     elif more:
-      g = grow(key)
+      g = grow(key) if not growth else f0.get(key, 0.0) + max(0.0, r[key] - f0.get(key, 0.0)) * (rungs[i] / rungs[i + 1]) ** growth[0]
+      n_ = key.split("_")[0]
+      if key.endswith("_peak_torque") and f"{n_}_speed_ff_peak" in r:  # the peak grows at least as the speed push it
+        g = max(g, r[key] + r[f"{n_}_speed_ff_peak"] * ((rungs[i] / rungs[i + 1]) ** 2 - 1.0))  # plans (x speed^2)
       nxt[key] = round(g, 2)
       if g > limit:
         why.append("the next speed would have " + text.format(g))
@@ -3412,12 +3575,13 @@ class LegDHip:
     for n in self.NAMES:
       path, hold = self.path[n], self.hold[n]
       kp = LEGD_KP if self.creeping == n else HIP6_KP[n]
+      kd = HIP6_WALK_KD[n] if self.walk else HIP6_KD[n]
 
-      def traj(t, n=n, path=path, hold=hold, kp=kp):
+      def traj(t, n=n, path=path, hold=hold, kp=kp, kd=kd):
         x, v, ff = path(t) if path is not None else (hold, 0.0, self.ff_at(n, hold))
         self.cmd[n] = x
         k = gain(t) if gain is not None else 1.0
-        return x, v, kp * k, HIP6_KD[n] * k, ff * k
+        return x, v, kp * k, kd * k, ff * k
 
       extra = dict((self.walk or {}).get(n) or {})
       add = extra.pop("add", None)
@@ -3736,7 +3900,8 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
     h0 = G2.amp / 9.81 * LEGD_THIGH  # the two-link cross-pull (LEGD_THIGH)
     I_s = max(0.0, J_k - J_ROTOR)
     RESULT.update(hip_inertia_ff=round(J_h, 4), knee_inertia_ff=round(J_k, 4), hip_kd=round(kd_h, 2), knee_kd=round(kd_k, 2))
-    print(f"walking: {args.cycles} strides, kp {args.kp:g} (roll {HIP6_KP['roll']:g}, yaw {HIP6_KP['yaw']:g}), the hip "
+    print(f"walking: {args.cycles} strides, kp {args.kp:g} (roll {HIP6_KP['roll']:g} damping {HIP6_WALK_KD['roll']:g}, "
+          f"yaw {HIP6_KP['yaw']:g}), the hip "
           f"carrying the leg ({Gt.amp:.2f} N*m level), the knee the shin ({G2.amp:.2f}), the roll the leg sideways "
           f"({G_r.amp:.2f})", flush=True)
     L.drive(lambda t, x=to_ph(first["hip"]): (x, 0.0), lambda t, x=to_pk(first["knee"]): (x, 0.0), 0.6, "stiffen",
@@ -3752,7 +3917,15 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
     J = {"hip": J_h, "knee": J_k, **HIP6_J}
     fric = {"hip": min(0.3, max(0.1, fric_h)), "knee": min(0.3, max(0.1, fric_k)), "roll": min(0.3, max(0.1, fric_r)),
             "yaw": fric_y}
-    cap_v = WALK_LADDER_SPEED_CAP if len(rungs) > 1 else CAP_SPEED
+    lad = bool(getattr(args, "ladder", ""))
+    cap_v = WALK_LADDER_SPEED_CAP if lad else CAP_SPEED
+    sc = {"hip": [1.0, 1.0, 1.0], "knee": [1.0, 1.0, 1.0]}  # A: inertia, cross-pull, friction factors (learned)
+    dyn_peak = {"hip": 0.0, "knee": 0.0}  # this speed's biggest inertia + cross-pull push sent (they grow with speed^2)
+    learn = lad and STRIDE_LEARN
+    tables = {n: StrideTable(n) for n in STRIDE_JOINTS}  # the stride learning (empty: sends nothing at the first speed)
+    lrn = {n: 0.0 for n in STRIDE_JOINTS}  # this tick's learned push
+    allow_now = {"hip": 0.0, "knee": 0.0, "roll": 0.0, "yaw": 0.0}  # B's room this tick, worked out once per tick
+    ne = {n: [[[0.0] * 4 for _ in range(4)], [0.0] * 4] for n in sc}
 
     def motor_terms(n, tau, rate, rate_dot):  # joint angle, and motor-frame speed + acceleration at walk time tau
       q, dq, ddq = fw[n](tau)
@@ -3767,14 +3940,32 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
           q, v, a = motor_terms(n, tau, rate, rate_dot)
           oq, ov, oa = motor_terms(other, tau, rate, rate_dot)
           acc[n] = a
+          lrn[n] = tables[n].value((tau % Tr) / Tr, (rate * WALK_D["period"] / Tr) ** 2) if learn else 0.0
           ffr[n] = WALK_FRIC_COMP * fric[n] * math.tanh(v / WALK_FRIC_V)
           dm = sk * ((q if n == "knee" else oq) - qk_hang)
           m12, hs = I_s + h0 * math.cos(dm), h0 * math.sin(dm)
           cpl[n] = m12 * oa - hs * (2 * v * ov + ov * ov) if n == "hip" else m12 * oa + hs * ov * ov
           xh, xk = to_ph(q if n == "hip" else oq), to_pk(q if n == "knee" else oq)
           w = L.ff_hip(xh, xk) if n == "hip" else L.ff_knee(xh, xk)
-          return (xh if n == "hip" else xk), v, args.kp, (kd_h if n == "hip" else kd_k), w + J[n] * a + ffr[n] + cpl[n]
+          return (xh if n == "hip" else xk), v, args.kp, (kd_h if n == "hip" else kd_k), w + speed(n) + lrn[n]
         return tr
+
+      def speed(n):  # the speed terms as sent (A's factors)
+        f = sc[n]
+        ia, cp = f[0] * J[n] * acc[n], f[1] * cpl[n]
+        d = ia + cp
+        if d > dyn_peak[n] or -d > dyn_peak[n]:
+          dyn_peak[n] = abs(d)
+        allow_now[n] = WALK_DYN_TOL * (abs(ia) + abs(cp))
+        return d + f[2] * ffr[n]
+
+      def link_kw(n):  # the ladder: B's allowance, its share of the check (A's record only if learning)
+        if not lad:
+          return {}
+        kw = {"allow": functools.partial(allow_now.get, n), "shares": []}
+        if WALK6_LEARN:
+          kw.update(fit=[], parts=lambda: (J[n] * acc[n], cpl[n], ffr[n]))
+        return kw
 
       def six(n):  # the roll and yaw: their weight (the roll) + acceleration + friction
         def path(t):
@@ -3783,19 +3974,23 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
           acc[n] = a
           ffr[n] = WALK_FRIC_COMP * fric[n] * math.tanh(v / WALK_FRIC_V)
           x = zero[n] + sg[n] * q
-          return x, v, H.ff_at(n, x) + J[n] * a + ffr[n]
+          ja = J[n] * a
+          allow_now[n] = WALK_DYN_TOL * abs(ja)
+          lrn[n] = tables[n].value((tau % Tr) / Tr, (rate * WALK_D["period"] / Tr) ** 2) if learn else 0.0
+          return x, v, H.ff_at(n, x) + ja + ffr[n] + lrn[n]
         return path
 
-      out = [L.leg("hip", link("hip"), add=lambda: J_h * acc["hip"] + ffr["hip"] + cpl["hip"], speed_cap=cap_v,
-                   tff_extra=1.5, ema_s=WALK_EMA_S),
-             L.leg("knee", link("knee"), add=lambda: J_k * acc["knee"] + ffr["knee"] + cpl["knee"], speed_cap=cap_v,
-                   tff_extra=1.5, ema_s=WALK_EMA_S)]
+      out = [L.leg("hip", link("hip"), add=lambda: speed("hip") + lrn["hip"], speed_cap=cap_v, tff_extra=1.5,
+                   ema_s=WALK_EMA_S, **link_kw("hip")),
+             L.leg("knee", link("knee"), add=lambda: speed("knee") + lrn["knee"], speed_cap=cap_v, tff_extra=1.5,
+                   ema_s=WALK_EMA_S, **link_kw("knee"))]
       fp, fr = ankle.stride(Tr)
       ankle.path = lambda t: (fp(_warp(t + _lead(), total, ramp_s)[0])[0], fr(_warp(t + _lead(), total, ramp_s)[0])[0])
       out += ankle.legs(speed_cap=cap_v)
       ankle.path = None
       H.path = {n: six(n) for n in LegDHip.NAMES}
-      H.walk = {n: {"add": (lambda n=n: J[n] * acc[n] + ffr[n]), "speed_cap": cap_v, "tff_extra": 1.5, "ema_s": WALK_EMA_S}
+      H.walk = {n: {"add": (lambda n=n: J[n] * acc[n] + ffr[n] + lrn[n]), "speed_cap": cap_v, "tff_extra": 1.5, "ema_s": WALK_EMA_S,
+                    **({"allow": functools.partial(allow_now.get, n), "shares": []} if lad else {})}
                 for n in LegDHip.NAMES}
       out += H.legs()
       H.path, H.walk = {"roll": None, "yaw": None}, None
@@ -3814,14 +4009,17 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
       n0 = len(rows)
       ankle.err, ankle.err_at = 0.0, None
       H.err = {"roll": 0.0, "yaw": 0.0}
+      dyn_peak.update(hip=0.0, knee=0.0)
       if len(rungs) > 1:
         print(f"  {x:g} x slower: strides of {Tr:.2f} s, joints up to {peak / x:.2f} rad/s", flush=True)
       legs_w = think(lambda: walk_legs(total, ramp_s, Tr))
+      sent_u = (WALK_D["period"] / Tr) ** 2  # this speed's u: what the learning sends at full speed
+      sent = {n: tables[n].at_bins(sent_u) for n in STRIDE_JOINTS}
       t_walk = time.monotonic()
       run2(legs_w, total + ramp_s + 0.2, rows, "walk", t_base, s, check=L.with_ankle(None))
       secs = time.monotonic() - t_walk
       for n in names:
-        acc[n] = ffr[n] = 0.0
+        acc[n] = ffr[n] = lrn[n] = 0.0
       cpl["hip"] = cpl["knee"] = 0.0
       for k2, v2 in s.items():
         if k2 != "late_at":
@@ -3829,7 +4027,36 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
       for n in LegDHip.NAMES:  # the walk ended at its first pose: held there
         H.hold[n] = zero[n] + sg[n] * first[n]
       r = think(lambda: _walk6_stats(rows[n0:], s, secs, ankle, H))
-      r.update(slow=round(x, 2), stride_s=round(Tr, 2))
+      r.update(slow=round(x, 2), stride_s=round(Tr, 2), hip_speed_ff_peak=round(dyn_peak["hip"], 3),
+               knee_speed_ff_peak=round(dyn_peak["knee"], 3))
+      for Lg in legs_w:  # B: each joint's share of its speed-aware torque check
+        if Lg.get("shares"):
+          sh = sorted(Lg["shares"])
+          r.update({f"{Lg['name']}_share_p99": round(sh[int(0.99 * (len(sh) - 1))], 3),
+                    f"{Lg['name']}_share_worst": round(sh[-1], 3)})
+      if lad and WALK6_LEARN and i < len(rungs) - 1:  # A: learn the hip's and knee's speed terms, for the next speed
+        learned = []
+        for Lg in legs_w:
+          n = Lg["name"]
+          if n in sc and Lg.get("fit") and max(abs(t_[1]) for t_ in Lg["fit"]) >= LADDER6_FIT_MIN:
+            sc[n][:] = think(lambda: _walk6_learn(ne[n], Lg["fit"], sc[n]))
+            learned.append(f"{n} inertia x{sc[n][0]:.2f}, cross-pull x{sc[n][1]:.2f}, friction x{sc[n][2]:.2f}")
+        if learned:
+          r["learned"] = {n: [round(v_, 3) for v_ in f] for n, f in sc.items()}
+          print(f"    learned for the next speed: {'; '.join(learned)}", flush=True)
+      if learn and i < len(rungs) - 1:  # learn this speed's stride for the next one
+        u_next = (1.0 / rungs[i + 1]) ** 2
+
+        def learn_stride(n0=n0, t0=t_walk - t_base, total=total, ramp_s=ramp_s, Tr=Tr, u_next=u_next):
+          for n in STRIDE_JOINTS:
+            cnt, fb, er = _stride_bins(rows[n0:], n, t0, total, ramp_s, Tr)
+            tables[n].add(cnt, _stride_missed(cnt, fb, er, J[n], Tr, sent[n]), sent_u)
+            tables[n].fit(u_next)
+          return {n: max(abs(v_) for v_ in tables[n].at_bins(u_next)) for n in STRIDE_JOINTS}
+        big = think(learn_stride)
+        r["stride_learned_nm"] = {n: round(v_, 3) for n, v_ in big.items()}
+        print("    learned the stride for the next speed: adds up to "
+              + ", ".join(f"{LADDER6_NAME[n]} {v_:.2f}" for n, v_ in big.items()) + " N*m", flush=True)
       results.append(r)
       if len(rungs) > 1:
         print(f"    within: hip pitch {r['hip_worst_err_deg']:.1f} deg, knee {r['knee_worst_err_deg']:.1f}, roll "
@@ -3837,8 +4064,9 @@ def _leg_walk6(yaw: Motor, roll: Motor, hip: Motor, knee: Motor, ankle: LegDAnkl
               f"the model (99% of ticks) hip {r['hip_p99_torque']:.2f} / knee {r['knee_p99_torque']:.2f} / roll "
               f"{r['roll_p99_torque']:.2f} / yaw {r['yaw_p99_torque']:.2f} N*m; peaks hip {r['hip_peak_torque']:.2f}, knee "
               f"{r['knee_peak_torque']:.2f}, roll {r['roll_peak_torque']:.2f}, yaw {r['yaw_peak_torque']:.2f}, ankle "
-              f"{r['M04_peak_torque']:.2f} / {r['M05_peak_torque']:.2f}; {r['late_pct']:.1f}% late, {r['loop_hz']} Hz",
-              flush=True)
+              f"{r['M04_peak_torque']:.2f} / {r['M05_peak_torque']:.2f}; {r['late_pct']:.1f}% late, {r['loop_hz']} Hz"
+              + (f"; share of the torque check (99%) hip {r['hip_share_p99']:.0%}, knee {r['knee_share_p99']:.0%}, roll "
+                 f"{r['roll_share_p99']:.0%}, yaw {r['yaw_share_p99']:.0%}" if "hip_share_p99" in r else ""), flush=True)
         why = _walk6_climb(results, rungs)
         if why and i < len(rungs) - 1:
           print(f"  not going faster: {'; '.join(why)}", flush=True)

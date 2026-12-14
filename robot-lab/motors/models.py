@@ -62,6 +62,7 @@ class Run(models.Model):
 
   motor = models.ForeignKey(Motor, null=True, blank=True, on_delete=models.SET_NULL, related_name="runs")
   kind = models.CharField(max_length=20)
+  version = models.PositiveSmallIntegerField(null=True, blank=True, help_text="the test's version when it ran (TEST_INFO)")
   params = models.JSONField(default=dict, blank=True)
   command = models.TextField(blank=True, help_text="the command run on the Pi")
   status = models.CharField(max_length=10, choices=STATUS, default="queued")

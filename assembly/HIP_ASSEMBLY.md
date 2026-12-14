@@ -97,8 +97,10 @@ Follow the steps in order and every screw is reachable.
 - Slide H12 onto H8's post from the front, open end first, its arm on the **inboard** side. It goes on until the post
   touches H12's front wall.
   - The post's bottom edges sit on H12's two rails. H9's front column will pass up between them.
-  - 2 x M4x16 up through the rails as set screws, snug: the post presses up into the cap. Don't crank them; they
-    only stop it sliding.
+  - 2 x M4x16 up through the rails as **push screws**: the post has no holes; the screw tips press on its flat
+    underside and squeeze it up against H12's roof (`assembly/pictures/h12_set_screws.png`). They are what holds the
+    hip still: tighten both **firmly and evenly**, until the hip can't rock in the cap by hand (firm, not so hard the
+    inserts pull out of the rails). Left loose, the post can rattle in the cap.
 
 **Step 2. H5 onto the yaw output, with H9 riding on its journal.**
 - H5 plate-down on the bench, journal up. Lower H9 (6808 in, flat side down) over the journal until the 6808 sits on

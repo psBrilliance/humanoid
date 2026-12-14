@@ -753,3 +753,31 @@ class Walk4LadderTests(TestCase):
     with mock.patch("motors.runner.pi_status_cached", return_value={"reachable": True, "in_sync": True}):
       self.assertEqual(self.client.get(reverse("run", args=[run.pk])).status_code, 200)
       self.assertEqual(self.client.get(reverse("run_new", args=[hip.pk, "walk4-ladder"])).status_code, 200)
+
+
+@mock.patch("motors.runner.pi_status_cached", new=lambda: {"reachable": True, "in_sync": True})  # no network in tests
+class TestListTests(TestCase):
+  """The motor page's test list (the builder 2026-12-13): an id, a version, a short description; the full description
+  only on the test's own page; no 'moves the motor' tag."""
+
+  def test_each_test_shows_its_id_version_and_one_line(self):
+    from django.utils.html import escape
+    m = Motor.objects.create(label="M01", uid="576030020c323817", can_id=1)
+    page = self.client.get(m.get_absolute_url()).content.decode()
+    for key in runner.MOTOR_TESTS + ["set-id"]:
+      k = runner.KINDS[key]
+      self.assertTrue(k.short and len(k.short) <= 70, key)
+      self.assertIn(f"<code>{key}</code>", page)
+      self.assertIn(f"v{k.version}", page)
+      self.assertIn(escape(k.short), page)
+    self.assertNotIn(escape(runner.KINDS["walk6-ladder"].help[:80]), page)
+    self.assertNotIn("moves the motor", page)
+    form = self.client.get(reverse("run_new", args=[m.pk, "walk6-ladder"])).content.decode()
+    self.assertIn(escape(runner.KINDS["walk6-ladder"].help[:80]), form)  # the full description stays there
+
+  def test_a_run_records_the_version_it_ran(self):
+    m = Motor.objects.create(label="M01", uid="576030020c323817", can_id=1)
+    with mock.patch.object(runner, "launch"):
+      run = runner.start("status", m, {})
+    self.assertEqual(run.version, runner.KINDS["status"].version)
+    self.assertIn(f"v{run.version}", self.client.get(run.get_absolute_url()).content.decode())

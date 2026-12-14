@@ -28,11 +28,15 @@
 
 <section>
   <h2>Run a test</h2>
-  <div class="tests">
-  {% for k in tests %}
-    <a class="test" href="{% url 'run_new' motor.pk k.key %}"><b>{{ k.label }}</b><span>{{ k.help }}</span>{% if k.moves %}<em>moves the motor</em>{% endif %}</a>
-  {% endfor %}
-  </div>
+  <table class="tests">
+    <thead><tr><th>Test</th><th>Version</th><th>What it does</th></tr></thead>
+    <tbody>
+    {% for k in tests %}
+      <tr><td><a href="{% url 'run_new' motor.pk k.key %}"><code>{{ k.key }}</code></a></td><td>v{{ k.version }}</td>
+        <td><a href="{% url 'run_new' motor.pk k.key %}">{{ k.short }}</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
 </section>
 
 <section>

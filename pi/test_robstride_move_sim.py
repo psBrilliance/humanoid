@@ -18,6 +18,7 @@ import contextlib
 import io
 import tempfile
 import unittest
+from unittest import mock
 from argparse import Namespace
 from pathlib import Path
 
@@ -1971,6 +1972,7 @@ class Leg6Rig:
       a, b = (m, b) if (lean(a) > 0) == (lean(m) > 0) else (a, m)
     self.leg = RigD(tilt=rest - (a + b) / 2, sign=pitch_sign, knee_sign=+1, seed=seed, **kw)
     self.leg.A_T, self.leg.B_S = A_T, B_S
+    self.rest = rest
     self.leg.h0 = B_S / 9.81 * RigD.THIGH if self.leg.h0 else 0.0
     hip, knee = self.leg.hip, self.leg.knee
     hip.stops = (-80.0 * DEG, 40.0 * DEG)
@@ -2033,14 +2035,15 @@ def _press_stop(stop_at, again_s, tag, seen, clock, joint):
 
 
 def leg_walk6(hand=None, record_first=True, rate=None, cycles=1, seed=1, drop=0.0, ids=(1, 6, 2, 3, 4, 5), can=None,
-              roll_push_nm=None, prop_release_s=None, stop_at=None, stop_again_s=None, ladder="", **kw):
+              roll_push_nm=None, prop_release_s=None, stop_at=None, stop_again_s=None, ladder="", hip_wall_at=None, **kw):
   """leg-walk6 through the real Motor class on the simulated candleLight adapter (SimCan). record_first: the ankle
   calibrated from a foot-record recording first (read only, the hand circling), as the bench does it, then hands off.
   roll_push_nm: once the walk starts, someone pushes the leg out sideways this hard (N*m about the roll axis).
   prop_release_s (with prop_deg): the prop under the thigh goes away this long after the foot starts to level (run 233:
   the motors had just come on); None: it stays.
   stop_at (step name prefix, seconds[, which time it starts]): STOP pressed (SIGTERM, as Robot Lab's button) that long
-  into that step; stop_again_s: pressed again that much later."""
+  into that step; stop_again_s: pressed again that much later. hip_wall_at (n, deg): as the n-th speed of the walk
+  starts, a wall appears that far forward of where the leg rests (in the stride's way)."""
   rig = Leg6Rig(hand=circle(laps=2) if hand is None else hand, seed=seed, **kw)
   clock = Clock(rig)
   rm.STOP.update(pressed=0, braking=False)
@@ -2066,6 +2069,10 @@ def leg_walk6(hand=None, record_first=True, rate=None, cycles=1, seed=1, drop=0.
   def run2(legs, dur, rows, tag, *a_, **k):  # the push on the leg begins with the walk
     if roll_push_nm is not None and tag == "walk":
       rig.roll.ext = lambda: roll_push_nm
+    if tag == "walk":
+      seen["walks"] = seen.get("walks", 0) + 1
+      if hip_wall_at is not None and seen["walks"] == hip_wall_at[0]:
+        rig.leg.hip.stops = (rig.rest - hip_wall_at[1] * DEG, rig.leg.hip.stops[1])
     if prop_release_s is not None and tag == "a-level":
       clock.events.append((clock.t + prop_release_s, rig.release_prop))
     if tag == "brake":  # w_peak from here: how fast the brake lets the leg go (not the prop vanishing at once, before)
@@ -2219,17 +2226,114 @@ class LegWalk6Test(unittest.TestCase):
   def test_ladder_climbs_then_stops_itself_short_of_the_limits(self):  # 2026-12-12, after run 238
     r = leg_walk6(cycles=3, ladder="8,6,4,3,2,1.5,1")
     self.assertEqual(r.rc, 0, r.err or r.out[-2000:])
-    self.assertIn("not going faster: the next speed would have the hip", r.out)
-    self.assertEqual(r.result["top_slow"], 1.5)
-    self.assertEqual([g["slow"] for g in r.result["rungs"]], [8.0, 6.0, 4.0, 3.0, 2.0, 1.5])
+    top = r.result["top_slow"]
+    # the speed-aware check (B, 2026-12-13; learning off since run 245): the sim's leg climbs to 1.5x; 1x would put the
+    # knee near its 4 N*m (3.87 when it went there, before the peaks were guessed from the planned speed push)
+    self.assertEqual(top, 1.5)
+    self.assertIn("the next speed would have the knee peaking", r.result["stopped_because"])
+    self.assertNotIn("learned for the next speed", r.out)
+    for g in r.result["rungs"]:
+      for n in ("hip", "knee", "roll", "yaw"):
+        self.assertLess(g[f"{n}_share_p99"], rm.LADDER6_SHARE, (g["slow"], n))
     for g in r.result["rungs"]:  # every speed well inside the aborts
       self.assertLess(g["hip_peak_torque"], rm.LEGD_ABS["hip"] - rm.LADDER_PEAK_MARGIN["hip"])
       self.assertLess(g["knee_peak_torque"], rm.LEGD_ABS["knee"] - rm.LADDER_PEAK_MARGIN["knee"])
-      self.assertLess(max(g["hip_p99_torque"], g["knee_p99_torque"]), rm.LADDER_TQ)
+      self.assertLess(g["knee_p99_torque"], rm.LADDER6_LINK_TQ)
       self.assertLess(max(g["roll_worst_err_deg"], g["yaw_worst_err_deg"], g["foot_worst_err_deg"]), 3.5)
       self.assertEqual(g["late_pct"], 0.0)
     self.assertFalse(any(r.on_after))
     self.assertLess(abs(r.q_off["hip"] - 2.5), 4.0)  # set down where it hangs
+
+  def test_ladder_stops_where_run_240_should_have(self):  # 2026-12-13: run 240's numbers, speed by speed
+    def rung(slow, hip, knee, roll, yaw):
+      return {"slow": slow, "hip_p99_torque": hip, "knee_p99_torque": knee, "roll_p99_torque": roll, "yaw_p99_torque": yaw,
+              "hip_worst_err_deg": 0.7, "knee_worst_err_deg": 0.8, "roll_worst_err_deg": 0.4, "yaw_worst_err_deg": 0.5,
+              "foot_worst_err_deg": 1.1, "hip_peak_torque": 2.0, "knee_peak_torque": 2.2, "roll_peak_torque": 1.0,
+              "yaw_peak_torque": 0.6, "M04_peak_torque": 0.65, "M05_peak_torque": 0.62, "late_pct": 0.0}
+    bench = [rung(8.0, 0.40, 0.35, 0.40, 0.34), rung(6.0, 0.44, 0.38, 0.41, 0.36), rung(4.0, 0.42, 0.38, 0.42, 0.31),
+             rung(3.0, 0.46, 0.38, 0.45, 0.35), rung(2.0, 0.84, 0.43, 0.74, 0.36)]
+    rungs = [8.0, 6.0, 4.0, 3.0, 2.0, 1.5, 1.0]
+    for i in range(4):  # 8 .. 3x: climb on
+      self.assertEqual(rm._walk6_climb(bench[:i + 1], rungs), [], bench[i]["slow"])
+    why = rm._walk6_climb(bench, rungs)  # after 2x: stop (1.5x tripped the hip's 1.5 N*m abort)
+    self.assertTrue(any(w.startswith("the next speed would have the hip") for w in why), why)
+    self.assertAlmostEqual(bench[-1]["next"]["hip_p99_torque"], 1.44, delta=0.02)  # 1.5x measured ~1.45
+
+  def test_with_the_speed_aware_check_run_240_climbs_to_1_5x(self):  # run 240's log replayed with B's shares
+    rungs = [8.0, 6.0, 4.0, 3.0, 2.0, 1.5, 1.0]
+    shares = [0.183, 0.178, 0.162, 0.193, 0.402, 0.599]  # the hip's, 99% of ticks
+    bench = []
+    for x, sh in zip(rungs, shares):
+      g = {"slow": x, "late_pct": 0.0, "foot_worst_err_deg": 1.1, "hip_worst_err_deg": 0.9, "knee_worst_err_deg": 1.0,
+           "roll_worst_err_deg": 0.5, "yaw_worst_err_deg": 0.5, "hip_peak_torque": 2.0, "knee_peak_torque": 2.2,
+           "roll_peak_torque": 1.2, "yaw_peak_torque": 0.6, "M04_peak_torque": 0.65, "M05_peak_torque": 0.62}
+      g.update({f"{n}_share_p99": 0.2 for n in ("knee", "roll", "yaw")}, hip_share_p99=sh)
+      bench.append(g)
+    for i in range(5):  # 8 .. 2x: climb on (after 2x the guess for 1.5x is ~0.63, under 2/3; it measured 0.60)
+      self.assertEqual(rm._walk6_climb(bench[:i + 1], rungs), [], bench[i]["slow"])
+    self.assertAlmostEqual(bench[4]["next"]["hip_share_p99"], 0.63, delta=0.01)
+    why = rm._walk6_climb(bench, rungs)  # after 1.5x: not 1x
+    self.assertTrue(any(w.startswith("the next speed would have the hip using") for w in why), why)
+
+  def test_a_wall_in_the_stride_still_stops_it_at_speed(self):  # B allows for the speed terms, not for a wall
+    r = leg_walk6(cycles=3, ladder="3,2", hip_wall_at=(2, 15.0))
+    self.assertIn("  2 x slower", r.out)
+    self.assertTrue(r.err and r.err.startswith("hip: ") and "beyond" in r.err, r.err)
+    self.assertNotIn("hip_weight_level_nm", r.err)
+    self.assertFalse(any(r.on_after))
+    self.assertLess(abs(r.q_off["hip"] - 2.5), 8.0)  # set down near where it hangs
+
+  def test_learning_the_speed_terms_when_switched_on(self):  # A, off on the bench since run 245
+    with mock.patch.object(rm, "WALK6_LEARN", True):
+      r = leg_walk6(cycles=3, ladder="8,6,4,3,2")
+    self.assertEqual(r.rc, 0, r.err)
+    self.assertIn("learned for the next speed: hip inertia", r.out)
+    hip = r.result["rungs"][-2]["learned"]["hip"]
+    self.assertGreater(hip[0], 1.0)  # the sim's leg is heavier to swing than the tool's 0.175 (run 245's bench: x0.5)
+    for lo_hi, f in zip(rm.LADDER6_SCALE, hip):
+      self.assertTrue(lo_hi[0] <= f <= lo_hi[1])
+
+  def test_stride_learning_finds_a_pattern_that_repeats_every_stride(self):  # the learner alone, made-up rows
+    B, total_strides = rm.STRIDE_BINS, 3
+    c_true = [0.3 * math.sin(2 * math.pi * b / B) for b in range(B)]  # the same at every speed
+    d_true = [2.0 * math.cos(4 * math.pi * b / B) for b in range(B)]  # grows with speed^2
+    tab = rm.StrideTable("hip")
+    rng = random.Random(3)
+    for x in (8.0, 6.0, 4.0, 3.0, 2.0):
+      Tr = rm.WALK_D["period"] * x
+      ramp = min(rm.WALK_RAMP, max(0.5, Tr))
+      total, u = total_strides * Tr, 1.0 / x ** 2
+      sent = tab.at_bins(u)
+      rows, t, dt = [], 0.0, 1.0 / 167
+      while t < total + ramp:
+        tt = t + rm._lead()
+        tau = rm._warp(tt, total, ramp)[0]
+        b = int((tau % Tr) / Tr * B) % B
+        missed = c_true[b] + d_true[b] * u - sent[b]  # what the spring + damper still had to add
+        rows.append(("walk:hip", t, 0.0, 0.0, 20.0, 1.0, 1.0, t, 0.0, 0.0, 1.0 + missed + rng.gauss(0, 0.13), 30.0))
+        t += dt
+      cnt, fb, er = rm._stride_bins(rows, "hip", 0.0, total, ramp, Tr)
+      self.assertEqual(sum(cnt), sum(1 for r in rows if ramp <= r[1] + rm._lead() <= total))  # full speed only
+      tab.add(cnt, rm._stride_missed(cnt, fb, er, 0.17, Tr, sent), u)
+      tab.fit(1.0 / 1.5 ** 2)
+    want = [c + d / 1.5 ** 2 for c, d in zip(c_true, d_true)]
+    got = tab.at_bins(1.0 / 1.5 ** 2)
+    err = math.sqrt(sum((g - w) ** 2 for g, w in zip(got, want)) / B)
+    self.assertLess(err, 0.12, err)  # of a pattern up to ~1.2 N*m (smoothing + noise)
+    self.assertLessEqual(max(abs(v) for v in got), rm.STRIDE_CAP["hip"] + 1e-9)  # never past the cap
+    self.assertLessEqual(max(abs(tab.value(k / 997, 1.0)) for k in range(997)), rm.STRIDE_CAP["hip"] + 1e-9)
+
+  def test_stride_learning_halves_what_the_hip_uses_at_speed(self):  # sim: the same ladder, learning off and on
+    got = {}
+    for on in (False, True):
+      with mock.patch.object(rm, "STRIDE_LEARN", on):
+        r = leg_walk6(cycles=3, ladder="8,6,4,3,2")
+      self.assertEqual(r.rc, 0, r.err)
+      got[on] = r.result["rungs"][-1]
+      self.assertEqual(got[on]["slow"], 2.0)
+    self.assertLess(got[True]["hip_share_p99"], 0.6 * got[False]["hip_share_p99"], (got[True]["hip_share_p99"], got[False]["hip_share_p99"]))
+    self.assertLess(got[True]["hip_worst_err_deg"], got[False]["hip_worst_err_deg"])
+    self.assertIn("stride_learned_nm", r.result["rungs"][0])
 
   def test_ladder_refuses_a_bad_list(self):
     for bad in ("4,8", "8,0.5", "8,fast"):

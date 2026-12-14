@@ -49,7 +49,7 @@ Status 2026-11-23: **first light.** The motor is wired, powered and talking to t
 | candleLight USB-CAN adapter (Jhoinrch RH02, from 2026-12-09) | Native Linux CAN (gs_usb, USB id 1d50:606f, `can0`). **Terminal order CANL / GND / CANH** (GND in the middle; the old adapter's was GND / CAN_L / CAN_H, so move the wires by label, not by position). DIP switch on the side: **1 = BOOT** (firmware update only: keep off, or it won't show up as a CAN port), **2 = R120** (the 120 Ω terminator: on). TX blinks only when frames are sent. **Comes up by itself** at boot and on replug (1 Mbps; the Pi's udev rule `/etc/udev/rules.d/80-can.rules`, 2026-12-09): no sudo lines needed. |
 | 24 V 600 W PSU (VAYALT) | Set to **24.0 V**. A switching PSU can't absorb energy pushed back by a backdriven motor, so only backdrive gently by hand. |
 | 50 kg hook scale | Lever-arm torque check: torque (N·m) = reading (kg) × 9.81 × lever length (m). Static holding torque only. |
-| Raspberry Pi 3 Model B | Bench computer. Kali Rolling, aarch64. See *Pi access*. |
+| Raspberry Pi 3 Model B | Bench computer. Kali Rolling, aarch64. See *Pi access*. **CPU at full speed** (1.2 GHz, the performance governor) from boot: the Pi's service `/etc/systemd/system/cpu-performance.service` (2026-12-13). Late replies (runs 245 / 249 / 250: the last motors of each tick 1-4 ms late, run 249 stopped on "yaw: no feedback for 0.1 s", run 250 with over half the roll's and yaw's replies missing) were first put down to the CPU idling at 600 MHz, but run 250 at full speed was the worst: the Pi's kernel logged **Undervoltage detected** during each of those runs (none in runs 230-240). The CAN adapter is powered from the Pi's USB, so a sagging Pi supply slows the bus too: check `dmesg -T | grep -i undervoltage` after a bad run. **Since 2026-12-13 the Pi runs off its own powered 5 V USB adapter** (it was on a workbench USB port, which sagged under load): run 251 after the change had 0 missed replies at 167 Hz. Check: `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor` says performance. `vcgencmd get_throttled` showed 0x50000 (under-voltage and throttling at some time since boot): a weak supply slows it whatever the governor. |
 | Ordered | Insulated spade connector kit (blue = 16–14 AWG, red = 22–18 AWG) and a haisstronica ratcheting crimper + stripper. The motor's XT30(2+2) lead is probably **18 AWG power / 24 AWG CAN** (same plug as the CyberGear, unconfirmed for the RS01: read the print on the insulation). So **red** spades for 18 AWG power; 24 AWG CAN is too thin for red, so fold the bare end back on itself before crimping, or put it straight into the adapter's screw terminal. |
 
 ## Wiring
@@ -199,8 +199,55 @@ bench's (hip 1.95 / 2.03, knee 2.25 / 2.18; the CAD's 1.15 shin left them 15-35%
 after each `_walk6_climb` stops climbing if a joint came near its aborts or would at the next speed (each number's
 growth past the first speed x the square of the speed-up, leg-walk4's rule): hip pitch and knee as leg-walk4's, the roll
 and yaw 3.5 deg off their path (abort 5) or 1.0 / 1.3 N*m beyond the model (aborts 1.5 / 2.0) or peaking within 1.5 /
-0.7 of 7.5 / 2.0, the foot 3.5 deg, an ankle motor 1.1 N*m. Sim with run 238's weights: 8, 6, 4, 3, 2, 1.5 x slower, then
-it stops itself (1x would need the hip ~1.6 N*m beyond its model, limit 1.2); STOP at 1.5x brakes it down at 0.2 rad/s.
+0.7 of 7.5 / 2.0, the foot 3.5 deg, an ankle motor 1.1 N*m; STOP at 1.5x in the sim brakes it down at 0.2 rad/s.
+**Run 240 (2026-12-12): clean through 8, 6, 4, 3, 2 x slower, then the hip tripped its 1.5 N*m check 1.9 s into 1.5x**,
+at the stride's turnaround (the hip reversing as the knee whips through its turn). The hip's p99 beyond the model went
+0.46 / 0.84 / ~1.45 at 3x / 2x / 1.5x: the old rule (square growth, limit 1.2) guessed 1.18. Now the limits are 2/3 of
+each abort (hip, knee, roll 1.0) and the guess uses the cube (1.44): it stops after 2x (`test_ladder_stops_where_run_240_should_have`).
+Run 240's log fitted against the tool's own terms: the hip needed ~0.75 of its inertia push (0.175 -> ~0.13), ~0.85 of
+the knee's cross-pull, ~1.3 of its friction push; the motor's torque reading keeps up (no lag), the knee follows its
+plan 12 ms late. Correcting those only takes the worst moment at 1.5x from ~2.0 to ~1.5: past 2x needs more than that.
+**The ladder learns and allows (2026-12-13, the builder: "try both"):** A: after each speed whose inertia push peaks over
+0.5 N*m, the hip's and knee's inertia / cross-pull / friction factors are fitted from that speed's ticks (all such speeds
+so far, a little ridge toward 1, within 0.5..1.2 / 0.5..1.2 / 0.5..2.0: `_walk6_learn`) and used from the next speed on.
+B: each of the hip, knee, roll and yaw torque checks also allows 30% of its speed terms (inertia + cross-pull), averaged
+over the same 30 ms (`allow` in run2); the ladder judges each joint by the share of that limit it used, at most 2/3, the
+next speed's guessed with the speed-up to the 2.5, and each joint's torque peak also as this speed's peak plus the
+growth of its planned speed push (x speed^2: the knee's peak is mostly the shin's weight until it jumps). Run 240's log
+replayed (factors fitted on 3x + 2x only): at 1.5x the hip used 62% of its limit at worst (it tripped at 100%). Sim:
+learning brings the hip's extra torque at 1.5x from 0.91 to 0.68 N*m (the sim's leg is heavier to swing than the tool's
+0.175; the bench's looked lighter, x0.78); it climbs to 1.5x and stops (1x would put the knee near its 4 N*m); a wall in
+the stride at 2x is still caught (the allowance at that moment 0.04 N*m).
+**Run 245 (2026-12-13, the first with A + B):** clean to 2x slower, then stopped itself (no abort): the roll would use
+~73% of its torque check at 1.5x (shares at 2x: hip 45, knee 30, roll 45, yaw 12%). A misfit on the bench: the hip's
+inertia factor sat on its 0.5 floor from 4x (run 240's log says ~0.78) and the hip followed worse at 2x (1.6 deg vs run
+240's 0.9); its per-tick records also cost the Pi 3B's loop (142 Hz at 2x vs ~167). So A is off (`WALK6_LEARN`, its test
+switches it on) and B's allowance is worked out once per tick. The walk's roll damping went 2.5 -> 4.0 (`HIP6_WALK_KD`; holding, weighing and the STOP brake keep 2.5) for what looked
+like a ~2 Hz sideways sway. **Correction (2026-12-13, after runs 251 and 253):** there is no sway. The walk speeds up over
+`WALK_RAMP` at the start and slows at the end; lining strides up by clock time put the first and last strides out of step
+with the middle one, which looked like a rhythm at 3 beats per stride (1.75 Hz at 2x). Using only the full-speed part,
+lined up by the walk's own clock, the part of each joint's error that doesn't repeat stride to stride stays ~0.03-0.07 deg
+/ ~0.13 N*m RMS at every speed (noise + friction). What grows with speed is the part that **repeats every stride**: hip
+torque 0.10 -> 0.28 N*m RMS and roll 0.09 -> 0.31 from 8x to 2x. That's what fills the torque checks and stops the
+ladder after 2x (runs 251, 253: roll 43% / 57% at 2x, 1.5x guessed at 68% / 93%). Tightening H12's screws and the
+roll damping changed nothing measurable. A joint held still doesn't ring either (tried in the sim, then dropped): friction
+(~0.2 N*m) stops a ~1 deg swing within one bounce, and a bigger push trips the torque checks.
+**Stride learning (2026-12-13, walk6-ladder v2, `StrideTable`):** since what grows with speed repeats every stride, the
+ladder learns it. After each speed, per 1/50 of the stride (full-speed strides only, on the walk's own clock), the torque
+the model missed (torque - sent, i.e. what the spring + damper added, plus J x the tracking error's acceleration, plus
+what the learning already sent) is fitted over all speeds so far as c + d * u, u = (1 / times slower)^2 (c: the same at
+every speed; d: grows with speed^2; a little ridge on d so 8x + 6x alone leave it ~0), smoothed over 3 bins and capped
+(`STRIDE_CAP`: hip, roll 1.0, knee 0.8, yaw 0.6 N*m). The next speed sends c + d * u (u from the walk's speed each tick,
+so the speed-up and slow-down get less) and the torque checks expect it. Not the earlier A (fitting the model's own
+terms): nothing assumed about the shape. Sim, 8x..1.5x: the hip's share of its check at 2x 14% (34% without), at 1.5x
+16% (44%), the hip within 0.7 deg at 1.5x (1.8); the ladder then stops at 1.5x for the knee's peak (3.9 N*m guessed at
+1x). A wall in the stride is still caught, STOP still brakes (sim).
+**Run 255 (v2, 2026-12-13):** clean to 2x, then stopped (roll guessed at 79% at 1.5x). Against run 253 (no learning)
+the hip's / roll's share of their checks: 6x 15 / 12% (31 / 28), 4x 14 / 12% (19 / 32), 3x 17 / 19% (22 / 37), 2x 37 /
+50% (43 / 57); the hip within 0.4 deg at 6x and 4x (1.2, 0.7). Lined up by the walk's clock, the repeating torque the
+spring still had to add fell to ~0.05 N*m at 6x and 4x (0.08-0.10 without), but at 2x only 0.26 -> 0.22 (hip) and 0.31
+-> 0.28 (roll): it grows ~5x from 3x to 2x, faster than speed^2, so 8x-3x undershoots 2x; and the ladder's guess for
+1.5x assumes nothing more is learned. A version that runs a speed once more before stopping was built and sim-tested but not used: the builder called the leg in the air good at 2x (2026-12-13).
 Sim: `LegWalk6Test` (18 tests; run 233 replayed both ways, run 236's sticky spot, the ladder, STOP at speed).
 
 **Results 2026-11-23 (motor in a vice, nothing on the output):**
