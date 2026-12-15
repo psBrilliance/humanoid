@@ -22,10 +22,13 @@ everything on the Jetson above it. The firmware and wheels stay here.
   when the port opened, and the checksums dropped them.
 - Bench steps 1 and 2 passed on 2026-12-13: the watchdog (512 ms), the stall fault, and the Mega counting the Uno
   jig's fake encoder pulses on both sides, both directions, within 0.2%.
-- Ordered on 2026-12-13: 2 × 12 V 130 RPM encoder gearmotor kits (65 mm wheel, bracket, coupling) and 2 × BTS7960
-  drivers. Still to get: a ball caster, a 12 V 3 A adapter and a barrel-jack-to-screw-terminal adapter. Next is
-  bench step 3, the motors with the wheels off the ground, once the motors arrive. Then the motors are chosen and measured, and the chassis is drawn
-  (R4). Each hardware step waits for the builder's go.
+- Ordered on 2026-12-13: 2 × 12 V 130 RPM encoder gearmotor kits (65 mm wheel, bracket, coupling), 2 × BTS7960
+  drivers, a 12 V 3 A adapter and a 4-pack of 65 mm wheels (spares). The caster is chosen: a 1" ball transfer.
+- R4 started 2026-12-13: the chassis is drawn (`./cad/run build rover` → `prints/rover/`, parts `V1`-`V4`, picture
+  `V_rover_assembly.png`; `DESIGN.md`, "Chassis"). It carries the lidar, the stereo camera (on V4), the reSpeaker
+  XVF3800 mic array, the IMU (a Yahboom USB board) and room for a speaker. It is built on nominal motor, wheel and driver sizes, so it
+  gets printed once those are measured. Next is bench step 3, the motors with the wheels off the ground, when the motors
+  arrive. Each hardware step waits for the builder's go.
 
 ## Folders and files
 
@@ -42,7 +45,8 @@ everything on the Jetson above it. The firmware and wheels stay here.
 Still to come:
 
 - `ros/` (R6): the ROS 2 node, URDF and launch files.
-- The chassis (R4): `cad/src/humanoid_cad/rover/`, parts `V1`, `V2`, …, printed into `prints/rover/`.
+- V1's final numbers once the motors, wheels and drivers are measured (the chassis is
+  `cad/src/humanoid_cad/rover/`).
 
 ## Commands
 

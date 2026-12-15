@@ -55,7 +55,7 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
 | [lidarbot](https://github.com/TheNoobInventor/lidarbot) | BSD-3-Clause | Fuse wheel odometry with an IMU in an EKF (`robot_localization`) for better odometry. One robot description used in the simulator and on the robot. Gamepad teleop. |
 | [andino](https://github.com/Ekumen-OS/andino) | BSD 3-Clause (per its packages) | A small computer plus an Arduino over USB serial, wrapped in a `ros2_control` hardware interface with `diff_drive_controller` (an option for R6). Lidar and camera on a small printed base. Sim twin in Gazebo. |
 
-## Parts (on paper; nothing bought yet)
+## Parts
 
 | Part | Choice | Notes |
 |---|---|---|
@@ -63,29 +63,91 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
 | Bench jig | Arduino Uno R3 (on hand) | `firmware/encoder_jig` |
 | Motors | **Ordered 2026-12-13:** 2× "Encoder Gear Motor 12V 130 RPM Full Metal with Wheel Kit" (25 mm gearmotor, hall encoder, 6 wires, 65 mm wheel, bracket, brass coupling). About 0.44 m/s with no load, so `max_speed_m_s` drops to about 0.3 once measured. | Before buying, check: rated and stall current, encoder pulses per motor turn, the gear ratio, and how the shaft and mount fit the wheel. Measure the real counts with `calibrate motors`. |
 | Motor driver | **Ordered 2026-12-13:** 2× BTS7960 (one per motor; `driver.type = "two_pwm"`, the default) | Pick once the motors' stall current is known. A BTS7960 pair (`two_pwm`) or a Cytron MDD10A (`pwm_dir`) are safe choices; a TB6612 (1.2 A) only suits small motors. |
-| Wheels | 65-100 mm, matched to the motor shaft | Bigger wheels climb door sills; softer tyres grip better. |
-| Caster | 1 ball caster (or 2, front and back) | |
+| Wheels | The motor kit's 65 mm wheels. A 4-pack of 65 mm RC wheels (12 mm hex) is ordered as spares. | Bigger wheels climb door sills; softer tyres grip better. |
+| Caster | **Chosen 2026-12-13:** XiKe 1" ball transfer unit, flange mount (4-pack; one used, at the back). From the maker's drawing: 1" ball, 29 mm overall; flange 72 mm × 3 mm with 2 × 5.5 mm holes at 56 mm; cup 38 mm across × 15 mm deep; ball 11 mm past the flange. | Mounted ball-down under V1, the cup up through the deck into a ring, with 2 × M5 × 10 into heat-set inserts. The floor contact is 14 mm below the mounting face, and V1's underside is drawn at exactly 14 mm, so it needs no riser. On hard floors it's fine; wipe out hair and dust now and then. |
 | Battery | 3S Li-ion/LiPo (11.1 V nominal) or a 12 V pack, sized after measuring | One pack, with a main switch and a fuse. |
 | Jetson power | A DC-DC converter from the battery to the Jetson's DC input | **Check the input range on the Jetson's own carrier board first.** Measure its draw under load (`tegrastats` while the models run) before sizing the battery and converter. |
 | Motor-power switch | A switch that cuts the driver's supply only | This is the real stop; the Arduino and Jetson stay on. |
-| Stop button (optional) | Any push button, A0 to GND | The software stop. |
-| Sensors | RPLIDAR C1, the 60 mm stereo camera, an IMU later | Already on hand (`../jetson/README.md`, `../vision/README.md`) |
+| Stop button (optional) | A 16 mm panel push button, A0 to GND | The software stop. Its hole is in V2, at the rear right. |
+| Sensors | RPLIDAR C1, the 60 mm stereo camera (MMlove), a Yahboom 10-axis IMU (**ordered 2026-12-13, due about Jan 4**: about 32 × 25, USB-C) | The lidar and camera are on hand (`../jetson/README.md`, `../vision/README.md`). The IMU plugs into the Jetson by USB (no soldering, no Mega wiring) and works out its own angles (Kalman filter: Euler angles, quaternion, rates; 921600 baud). Yahboom has a ROS 2 example (`YahboomTechnology/10-axis_IMU_Module`). A GY-BNO085 was tried first and returned: loose pins and 3.3 V only. |
+| USB hub | **To get:** a small USB hub | The Jetson's 4 USB-A ports go to the lidar, the camera, the Mega and the mic array, so the IMU needs a hub (the Mega and the IMU send very little; they can share it). |
+| Mic array | Seeed reSpeaker XVF3800 USB 4-mic array, cased version (102 × 10) | USB to the Jetson. It is the rover's sound card too: mics in, the robot's voice out. |
+| Speaker | **Chosen 2026-12-13:** Anker Soundcore 2 (165 × 45 × 54, about 400 g, AUX in) | A 3.5 mm cable from the mic array's headphone jack; its Bluetooth isn't used. It charges over USB from the rover while it plays. Wired, not Bluetooth, so the mic array's echo canceller hears what the robot says. If it hums, a ground-loop isolator on the 3.5 mm cable. |
 
-## Chassis (R4, after the motors are chosen and measured)
+## Chassis (R4: drawn 2026-12-13, on nominal sizes)
 
-- Drawn in the CAD like everything else:
-  - code goes in `cad/src/humanoid_cad/rover/`;
-  - parts are coded `V1`, `V2`, … and engraved with that code;
-  - the build target is `rover`;
-  - files go to `prints/rover/`.
-- Motor mounts are drawn **only after the real motors are measured**.
-- It is a stack of decks:
-  - the bottom deck holds the motors, battery, motor driver and Mega;
-  - the middle deck holds the Jetson (its existing case bolts on);
-  - the top holds the lidar, above everything else, with a clear 360° view.
+`./cad/run build rover` makes four PETG parts into `prints/rover/`, each with its code engraved, plus a picture,
+`V_rover_assembly.png`. The folder's README lists the inserts and screws for each part. The code is in
+`cad/src/humanoid_cad/rover/chassis.py`.
 
-  The stereo camera sits on a rigid bracket at the front, pitched down about 15°.
-- The parts have built-in wire channels and service loops, the same rule as the humanoid parts.
+- **Round, 260 mm across and about 239 mm tall, with the wheels on a diameter (track 200 mm).** It turns in place
+  inside its own outline, the simplest footprint for Nav2. Nothing sticks out past the decks' edge.
+- **V1, the drive deck, sits 14 mm off the floor.**
+  - The motors lie on it. A face plate (2 × M3 into the gearbox face) and a cradle are built in, so the kit's metal
+    brackets aren't used.
+  - The wheels turn in wells inside the outline.
+  - The two BTS7960s sit on a built-in shelf over the motors: 4 posts per board (M3 inserts on top), joined by rails,
+    the boards 2 mm over the motors' tops. That frees the front for the speaker.
+  - The battery bay, with two strap slots, is behind the motors.
+  - The speaker (the Soundcore 2 bar) stands across the front, grille forward, its corners 14 mm inside the round
+    edge. A lip in front and 2 posts behind keep it in place, and 2 hook-and-loop straps (20 mm) go over it through
+    slots in V1. The front pillars stand out to the sides, clear of its ends.
+  - The ball caster is at the back. The deck's underside is exactly the caster's mounting height (its ball reaches
+    14 mm below its flange), so there is no riser.
+  - Four pillars carry V2.
+  - A trough between the motors' back ends takes their cables.
+- **V2, the compute deck, sits 96 mm up, 6 mm over the drivers' heatsinks on their shelf.** (That assumes the
+  drivers are 43 mm tall, the heatsink version. If they're lower, V2 and everything above it drop to match.)
+  - The Jetson sits on top in its existing case, ports to the rear. It is held by 4 × M3 × 40 screws up into the
+    case's own inserts, in place of the case's M3 × 20s.
+  - The Mega hangs underneath, component side down, over the battery. Its wires to the drivers and encoders are short,
+    and its USB cable goes up through a slot to the Jetson.
+  - The IMU hangs under its middle on 4 standoffs (M2.5 inserts), right over the axle midpoint, the point the
+    rover turns about, between the two drivers. Its parts face V2, its USB-C points forward (clear of the drivers),
+    and the cable loops back between the drivers to the slot at the rear right. The standoffs are 8 mm, so the plug
+    fits between the board and V2.
+  - There is a slot for the Jetson's power lead and a 16 mm hole for the STOP button.
+- **V3, the lidar mast.**
+  - The RPLIDAR C1 sits on top, 35 mm forward of the middle, its laser at 227 mm. Nothing else comes within 10 mm of
+    the laser's plane.
+  - The reSpeaker XVF3800 mic array (the 102 × 10 cased puck) sits behind it in a shallow cup, its top about 20 mm
+    under the laser. The cup is open at the back for its USB-C and 3.5 mm plugs, and a few dots of double-sided tape
+    hold it.
+  - It stands on four legs around the Jetson case, with 18 mm of air over the case's fan opening.
+  - A tab under its front bar is angled 15° and has 2 × M3 inserts for V4.
+- **V4, the camera bracket.** It holds the stereo camera pitched 15° down, in front of the Jetson:
+  - the board sits on 4 standoffs; M2 self-tapping screws go through its top 2 holes from the front, and its bottom
+    2 holes (the lenses cover them) slip over pins;
+  - 2 × M3 × 8 into V3's tab;
+  - the camera's USB-C is on its front, between the lenses, so use a right-angle plug: a straight one can show at the
+    edge of the pictures.
+- **Sound.** The mic array is also the rover's sound card. The robot's voice plays through its 3.5 mm jack into a
+  small powered speaker, so its echo canceller knows what the robot is saying and can take it back out of what the
+  mics hear. (Its speaker socket isn't used: Seeed doesn't say whether the case leaves it reachable or which plug
+  fits.)
+- If the rover nods forward on a hard stop, the front rim (14 mm up) acts as the skid. The caster 4-pack's second
+  ball can go there later.
+- What the build checks:
+  - each part prints with no supports and fits the bed;
+  - the whole rover has nothing overlapping. The check uses the decks plus a block for every bought part, and the real
+    Jetson case STEP;
+  - the wheels and the ball touch the same floor;
+  - nothing comes within 10 mm of the lidar's laser plane.
+- **Built on unmeasured numbers.** The build lists them:
+  - the motor: diameter, length, face holes, boss;
+  - the wheel: diameter, width, offset from the gearbox face;
+  - the BTS7960: board, hole spacing, height;
+  - the camera: the corner holes' size (their spacing, 74.5 × 11.5, and the board's 80 × 16.3 × 28 are measured);
+  - the mic array: 102 × 10 (Seeed's page);
+  - the IMU: its board and corner holes (Yahboom publishes no drawing; read off the listing's photo).
+
+  They are nominal values from the sellers' listings, so **don't print a part until its numbers are measured** (V1:
+  the motor, wheel and BTS7960; V2: only the IMU's holes; V3: the mic array; V4: the camera's hole size). Fill in
+  `rover.*` in `cad/src/humanoid_cad/measured.py` and rebuild, and the decks follow. `robot.toml`'s track and sensor
+  poses are the CAD's numbers until calibrated; `cad/tests/test_rover.py` keeps them equal.
+- Directions still to check once it runs: the lidar's 0° (a box straight ahead must show up at 0°), the mic
+  array's (a clap straight ahead) and the IMU's axes (it reads 0° heading when facing forward, after its own
+  orientation setting).
 - The material is PETG. The project's ABS rule is about heat next to the RS01 motors, and these small gearmotors
   don't need it. Use ABS only if a motor mount gets warm in use.
 
@@ -97,7 +159,7 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
 | R1 | The bridge on the Jetson side (`bridge/`) plus tests against the simulated firmware | done 2026-12-13 |
 | R2 | The firmware (`firmware/`) builds for the Mega and the Uno, and its logic passes on the PC | done 2026-12-13 |
 | R3 | Bench bring-up with no motors: flash the Mega, check `status`, try the Uno jig and the watchdog (`bench/README.md`) | the builder's go |
-| R4 | Buy the motors and driver, measure them, draw the chassis | the builder picks the parts |
+| R4 | Buy the motors and driver, measure them, draw the chassis | parts ordered and chassis drawn 2026-12-13; measure, rebuild, print |
 | R5 | Assemble; `calibrate motors`, then `straight` and `spin`; first drive with the stop proven | the builder's go, each step |
 | R6 | ROS 2 node (`cmd_vel` in, `odom` and TF out), gamepad teleop, URDF with the sensor poses | `../docs/LAYER3_PLAN.md` P0/P1 first |
 | R7 | Mapping and navigation, then the camera work (LAYER3_PLAN P3-P6) | R6 |

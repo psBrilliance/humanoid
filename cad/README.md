@@ -16,7 +16,7 @@ Every part must pass every check, every build:
 - clear of the motor (its real 3D model), keeping its designed clearance;
 - holes that line up with the motor's own to within 0.05 mm;
 - the STL and STEP read back from disk and match the solid;
-- the whole assembly (hip, leg, knee test, motor module) swept through every joint's range with nothing hitting
+- the whole assembly (hip, leg, knee test, motor module, rover) swept through every joint's range with nothing hitting
   before the stops do, and the cables' free loops long enough at both ends of each range.
 
 ```bash
@@ -34,12 +34,14 @@ Every part must pass every check, every build:
 | `knee-test` | the first knee (L4a-L4f) → `prints/test-rigs/knee-test` |
 | `motor-module` | one motor on the bench (S1 seat, A1 arm, anchor, stops, tile) → `prints/test-rigs/motor-module` |
 | `electronics` | Jetson case X1/X2, fan shroud F1 → `prints/electronics` |
+| `rover` | the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket → `prints/rover` (`../rover/DESIGN.md`) |
 | `test-pieces` | fit coupons C1-C5 → `prints/test-pieces` |
 
 | Folder | What |
 |---|---|
 | `src/humanoid_cad/leg/` | the leg and hip: `hip.py`, `thigh.py` + `link.py` (the thigh's plates), `shin_pr.py` (leg D's shin), `ankle.py` + `calf.py` + `pushrod.py` (push-rod ankle), `right.py` (mirroring), `assembly_d.py` / `overview.py` (pictures) |
 | `src/humanoid_cad/bench/` | bench parts: motor module, tile, coupons, Jetson case |
+| `src/humanoid_cad/rover/` | the rover's chassis (`chassis.py`): decks, stand-ins for its bought parts, the assembly check and picture |
 | `src/humanoid_cad/` | the shared pieces: `rs01.py` (motor model), `checks.py`, `features.py` (holes, inserts, labels), `tolerances.py` (fits, shrink per material), `measured.py` (caliper numbers), `build.py`, `folders.py` |
 | `tests/` | the tests (pytest) |
 | `studies/` | one-off design studies and their pictures (cable routes, crank options, ankle poses) |

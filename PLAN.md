@@ -16,8 +16,10 @@ The builder's Mega 2560 drives the wheels over USB serial, and the Uno is the be
   and a clamp and ramp. It compiles for the Mega and the Uno (arduino-cli installed at user level) and is tested on
   the PC against simulated motors through a pseudo-terminal (`./check rover`).
 
-Next: bench bring-up (`rover/bench/README.md`, on the builder's go), then pick and measure the motors and draw the
-chassis (`V` parts).
+Bench steps 1-2 passed the same day (watchdog, stall fault, the Uno jig's pulses counted within 0.2%); the motors
+and BTS7960 drivers are ordered. The chassis is drawn (`./cad/run build rover`: V1 drive deck, V2 compute deck, V3
+lidar mast with the mic array, V4 camera bracket, `prints/rover/V_rover_assembly.png`) on nominal motor, wheel and
+driver sizes: measure those, rebuild, then print. Next: bench step 3 when the motors arrive (on the builder's go).
 
 **2026-12-12: capability layers + Layer 3 plan (docs only, nothing run).** The builder learned the stack above walking and had it written down: `docs/CAPABILITY_LAYERS.md` (L1 walking reflexes, L2 whole-body control once there are arms, L3 navigation + perception, L4a voice + task steps, L4b manipulation brain = GR00T; the contracts between layers; what ZEST, BeyondMimic, SONIC and GR00T are and are not; ready-made vs ours) and `docs/LAYER3_PLAN.md` (P0-P7: Nav2 in a simulator, ROS 2 Jazzy + lidar on the Jetson, a from-scratch wheeled rover, lidar mapping, stereo depth, object detection, fully local voice commands, port to the biped). Decisions: the walking policy stays the focus until the legs stand; Layer 3 is built and proven on a rover in parallel (the Jetson runs no ROS yet); voice-to-action stays local (no API; a small Qwen-family model on the PC as the fallback, the Jetson tried by test); GR00T waits for arms; the skill-learning experiment (BeyondMimic via mjlab's tracking task, then wbc-mjlab) comes after the legs stand and the sim masses are fixed (the training leg is ~1.2 kg light). Robot Lab was not changed. "Layers" in `ARCHITECTURE.md` are compute tiers; the capability layers are separate.
 

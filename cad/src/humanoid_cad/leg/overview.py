@@ -129,18 +129,26 @@ def view_dir(elev: float, azim: float) -> np.ndarray:
 _MESHES: dict[tuple, object] = {}
 
 
-def _mesh(key: str, shape: cq.Shape, tol: float):
+def _mesh(key: str, shape: cq.Shape, tol: float, max_edge: float | None = None):
   from humanoid_cad import preview
 
-  k = (key, id(shape), tol)
+  k = (key, id(shape), tol, max_edge)
   if k not in _MESHES:
-    _MESHES[k] = preview.mesh(shape, tol)
+    m = preview.mesh(shape, tol)
+    if max_edge:  # big flat triangles sort wrongly in the painter's algorithm below: cut them small
+      import trimesh
+
+      v, f = trimesh.remesh.subdivide_to_size(m.vertices, m.faces, max_edge)
+      m = trimesh.Trimesh(v, f, process=False)
+    _MESHES[k] = m
   return _MESHES[k]
 
 
-def raster(parts: dict[str, cq.Shape], colours: dict[str, str], d, px: float, shaded: bool, tol: float = 0.4, ss: int = 2):
+def raster(parts: dict[str, cq.Shape], colours: dict[str, str], d, px: float, shaded: bool, tol: float = 0.4, ss: int = 2,
+           max_edge: float | None = None):
   """Orthographic picture along d (toward the viewer). Returns (rgb image, id image (index into keys, -1 = nothing),
-  keys, extent (u0, u1, w0, w1) in mm, mm per pixel of the returned images)."""
+  keys, extent (u0, u1, w0, w1) in mm, mm per pixel of the returned images). max_edge (mm): split bigger triangles
+  first, for parts whose big flat faces sit close over others (the rover's decks)."""
   import matplotlib.colors as mc
   from PIL import Image, ImageDraw
 
@@ -148,7 +156,7 @@ def raster(parts: dict[str, cq.Shape], colours: dict[str, str], d, px: float, sh
   keys = list(parts)
   uv, dep, nrm, ids = [], [], [], []
   for i, k in enumerate(keys):
-    m = _mesh(k, parts[k], tol)
+    m = _mesh(k, parts[k], tol, max_edge)
     t = m.vertices[m.faces]
     n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12

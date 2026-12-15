@@ -28,6 +28,7 @@ from humanoid_cad import checks, features, folders, measured, preview, rs01
 from humanoid_cad.bench import coupons, jetson_case, motor_module
 from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, printed_bolt, right, shin_pr, thigh
 from humanoid_cad.paths import CAD, PRINTS
+from humanoid_cad.rover import chassis
 from humanoid_cad.tolerances import DENSITY
 
 CHECKS = PRINTS / "checks"
@@ -53,6 +54,7 @@ TARGETS = {
                 "(+ T4 -> test-rigs/leg-rig, D12-D14 / D17-D20 -> test-pieces)"),
   "hip": (_hip, "hip H1-H7 + H11, left and right -> hip/left, hip/right (+ H8-H10, H12 -> test-rigs/hip-stand, "
                 "C6a/C6b -> test-pieces)"),
+  "rover": (chassis.build, "the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket -> rover/"),
 }
 
 
@@ -106,6 +108,12 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[list[str], li
     return problems, lines, ("Hip assembly (no overlaps at neutral, XT30s free; thigh swept in pitch, the roll link (+ thigh "
                              "at pitch -80 / 0 / +40) in roll, everything below the yaw in yaw, each between its stops with "
                              "the stops hit first)")
+  if target == "rover":
+    problems, lines = chassis.report()
+    if pictures:
+      chassis.render(staging / "V_rover_assembly.png")
+    return problems, lines, ("Rover assembly (decks + bought parts: nothing overlaps, wheels and caster on the floor, "
+                             "nothing above the lidar)")
   return [], [], ""
 
 
@@ -138,7 +146,11 @@ def build_target(target: str, motor, feat, motor_mesh, stamp: str, pictures: boo
     out.mkdir(parents=True, exist_ok=True)
     problems = checks.solid_problems(p.print_solid) + checks.bed_problems(p.print_solid) + checks.island_problems(p)
     stl, step = out / f"{p.name}.stl", out / f"{p.name}.step"
-    cq.exporters.export(p.print_solid, str(stl))
+    if p.extra.get("stl_tolerance"):  # big round parts (the rover's 260 mm decks): an absolute chord error; CadQuery's
+      # default is relative to each edge's size, so a 260 mm circle came out 0.08 mm small and failed the size check
+      p.print_solid.exportStl(str(stl), tolerance=p.extra["stl_tolerance"], angularTolerance=0.1, relative=False)
+    else:
+      cq.exporters.export(p.print_solid, str(stl))
     if p.extra.get("repair_stl"):
       checks.repair_stl(stl)
     cq.exporters.export(p.print_solid, str(step))

@@ -20,6 +20,7 @@ CASES = {
   "A1_lever_arm": "test-rigs/motor-module",
   "L4a_thigh_outer": "test-rigs/knee-test", "L4_knee_assembly": "test-rigs/knee-test", "L4f_printed_nut_snug": "test-rigs/knee-test",
   "X1_jetson_case_top": "electronics", "F1_fan_shroud": "electronics", "F1_on_knee": "electronics",
+  "V1_rover_drive_deck": "rover", "V3_rover_lidar_mast": "rover", "V_rover_assembly": "rover",
 }
 
 

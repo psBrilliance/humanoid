@@ -23,6 +23,7 @@ RULES: list[tuple[str, str]] = [
   (r"(T\d+D?_|D\d+[ab]?_|S\d_shin|L2_leg_brackets)", "leg/left"),
   (r"(L2_|L_)", "leg"),  # pictures of the whole leg
   (r"L4", "test-rigs/knee-test"),  # knee test pieces + pictures
+  (r"V\d*_", "rover"),  # the wheeled rover's chassis (rover/, Layer 3) and its pictures
 ]
 RIGHT = re.compile(r"([A-Z]\d+[A-Za-z]*?)R_")  # H1R_..., T4DR_..., D9aR_...
 
@@ -38,6 +39,7 @@ TITLES = {  # folder -> heading of its README
   "test-rigs/hip-stand": "Hip stand (holds one hip in the vise)",
   "test-rigs/leg-rig": "Leg rig (the first thigh on the vise rig)",
   "electronics": "Electronics (Jetson case, fan shroud)",
+  "rover": "Rover (the wheeled base for the Layer 3 work: rover/)",
   "checks": "Build check reports",
 }
 
