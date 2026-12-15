@@ -1,0 +1,29 @@
+{
+    "base_id": "GFSA04",
+    "fan_max_speed": [
+        "60"
+    ],
+    "fan_min_speed": [
+        "20"
+    ],
+    "filament_cost": [
+        "15"
+    ],
+    "filament_max_volumetric_speed": [
+        "18"
+    ],
+    "filament_settings_id": [
+        "Poly PETG"
+    ],
+    "filament_vendor": [
+        "Polymaker"
+    ],
+    "from": "User",
+    "inherits": "Hyper PETG @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "Poly PETG",
+    "slow_down_layer_time": [
+        "10"
+    ],
+    "version": "26.11.25.20"
+}

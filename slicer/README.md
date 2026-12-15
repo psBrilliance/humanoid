@@ -27,6 +27,8 @@ User presets only store what differs from the system preset they inherit; the sy
 | Preset | Based on | Changes | Used for |
 |---|---|---|---|
 | Fibernon PA6-CF | Generic PA6-CF @Creality K1 Max 0.4 nozzle (290 C, Smooth PEI 50 C, flow 0.926) | max volumetric speed 12 -> 8, model fan min/max 30/80 -> 10/20 % | C4/C5 PA6-CF test pieces, cranks D15/D16, yokes D11, heel posts D10 |
+| Poly PETG | Hyper PETG @Creality K1 Max 0.4 nozzle (250 C, bed 70 C, flow 0.97, retraction 1.5 mm) | max volumetric speed 23 -> 18, model fan min/max 40/80 -> 20/60 % at layer time 30/10 s (Polymaker's numbers), price 15 | Polymaker PETG, SKU PB05001 (the high-speed one, 2026-12): the Layer 3 rover's parts. Dry at 60 C for 6 h if it strings or pops; glue stick on smooth PEI, let the plate cool before removing |
+| Hot PETG | Generic PETG @Creality K1 Max 0.4 nozzle | nozzle 253 C, first-layer bed 80 C | the humanoid's PETG parts |
 
 PA6-CF rules (2026-12-05): hardened 0.4 nozzle, glue stick on the plate, lid closed, spool dried, shrinkage left at 100 %
 (the CAD files already carry the PA6-CF shrink). Walls / infill per part: C4, D15, D16, D11 = 5 walls, 100 %;

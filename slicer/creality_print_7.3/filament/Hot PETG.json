@@ -10,5 +10,11 @@
     "inherits": "Generic PETG @Creality K1 Max 0.4 nozzle",
     "is_custom_defined": "0",
     "name": "Hot PETG",
+    "nozzle_temperature": [
+        "253"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "253"
+    ],
     "version": "26.11.25.20"
 }
