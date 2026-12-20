@@ -22,6 +22,10 @@ tools and the website that runs them. You'll need:
 
 Getting started:
 
+**From a bare Windows PC:** `tools/setup/setup-windows.ps1` does steps 1-2 for you inside WSL, with nothing but the repo's
+URL (`tools/setup/README.md`). To see how the parts are made from a text description first, try
+`./cad/run python -m humanoid_cad.showcase` (`cad/SHOWCASE.md`).
+
 1. Install [uv](https://docs.astral.sh/uv/). The CAD and the simulator each set up their own environment on first run.
 2. `./cad/run python -m humanoid_cad.fetch` downloads RobStride's RS01 3D model (not included; their terms).
 3. `./cad/run build all` builds every part into `prints/` (about an hour; the STLs aren't in git). Each folder's

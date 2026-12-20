@@ -25,6 +25,7 @@ Every part must pass every check, every build:
 ./cad/run build --list             # targets and where their parts go
 ./cad/run test                     # the tests; ./cad/run test tests/test_hip.py for one file
 ./cad/run python -m humanoid_cad.fetch     # download + verify RobStride's RS01 model into vendor/ (once)
+./cad/run python -m humanoid_cad.showcase  # text -> part: three small examples built from their descriptions (SHOWCASE.md)
 ```
 
 | Target | Makes |
