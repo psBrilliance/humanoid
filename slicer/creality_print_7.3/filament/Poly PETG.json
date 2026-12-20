@@ -1,4 +1,7 @@
 {
+    "activate_air_filtration": [
+        "1"
+    ],
     "base_id": "GFSA04",
     "fan_max_speed": [
         "60"
@@ -10,7 +13,7 @@
         "15"
     ],
     "filament_max_volumetric_speed": [
-        "18"
+        "15"
     ],
     "filament_settings_id": [
         "Poly PETG"

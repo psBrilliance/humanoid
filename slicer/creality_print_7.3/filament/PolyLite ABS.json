@@ -1,0 +1,47 @@
+{
+    "base_id": "GFSA04",
+    "enable_overhang_bridge_fan": [
+        "0"
+    ],
+    "fan_max_speed": [
+        "0"
+    ],
+    "fan_min_speed": [
+        "0"
+    ],
+    "filament_notes": [
+        "Polymaker PolyLite ABS, SKU PE01028. Polymaker TDS V5.6: nozzle 245-265 C (their test parts 260 C), bed 90-100 C, fan OFF, enclosure needed, up to 16 mm3/s, PC or textured PEI (glue stick when needed), dry 70 C for 6 h. Preheat the bed 10+ min with the lid closed before starting."
+    ],
+    "filament_settings_id": [
+        "PolyLite ABS"
+    ],
+    "filament_start_gcode": [
+        ";filament start gcode\n{if (position[2] > first_layer_height) }\nM104 S[nozzle_temperature]\n{else} \nM104 S[first_layer_temperature]\n{endif}\nM106 P1 S38 ; case (chamber) fan to 15% for ABS: the printer's start routine leaves it at 100%"
+    ],
+    "filament_vendor": [
+        "Polymaker"
+    ],
+    "from": "User",
+    "hot_plate_temp": [
+        "100"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "100"
+    ],
+    "inherits": "Generic ABS @Creality K1 Max 0.4 nozzle",
+    "is_custom_defined": "0",
+    "name": "PolyLite ABS",
+    "nozzle_temperature": [
+        "260"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "260"
+    ],
+    "textured_plate_temp": [
+        "100"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "100"
+    ],
+    "version": "26.11.25.20"
+}
