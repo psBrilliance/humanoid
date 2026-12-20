@@ -45,7 +45,7 @@ def test_jetson_case_constants_match_its_step():
   assert (min(a.ymin, b.ymin), max(a.ymax, b.ymax)) == pytest.approx(c.CASE_Y, abs=0.06)
   assert (min(a.zmin, b.zmin), max(a.zmax, b.zmax)) == pytest.approx(c.CASE_Z, abs=0.06)
   assert set(jetson_case.SCREW_XY) == set(c.CASE_SCREWS)
-  assert jetson_case.SPLIT_Z == c.CASE_INSERT_TOP
+  assert jetson_case.SPLIT_Z == c.CASE_SPLIT
 
 
 def test_mega_sits_under_v2_clear_of_the_case_screws():
@@ -58,14 +58,34 @@ def test_mega_sits_under_v2_clear_of_the_case_screws():
     assert abs(y) - 6.3 / 2 > 50.8  # the counterbores miss the board's edge
 
 
-def test_jetson_screws_reach_4mm_into_the_case_inserts():
+def test_jetson_case_screws_are_all_m3x16():
+  from humanoid_cad.bench import jetson_case as j
+
   L = c.layout()
-  head = L.z2_under + L.case_screw_cb
-  insert = L.z2_top + (c.CASE_INSERT_TOP - c.CASE_Z[0])
-  assert head + 40.0 - insert == pytest.approx(4.0)
-  assert c.T2 - L.case_screw_cb >= 2.5  # deck left under the head
+  deck = c.T2 - L.case_screw_cb  # V2 left under the mounting screws' heads
+  assert deck == pytest.approx(3.0)
+  assert 6.0 < 16.0 - deck < j.MOUNT_DEPTH - 1.0  # through the whole 6 mm insert, and short of the hole's end
+  assert 16.0 - (j.SPLIT_Z - j.HEAD_SEAT_Z) == pytest.approx(4.0)  # closing screws: 4 mm into X1's inserts
+  for x, y in j.CLOSE_XY + j.SCREW_XY:
+    r = (j.HEAD_BORE if (x, y) in j.CLOSE_XY else j.INSERT_D) / 2
+    assert j.PAD_X + j.PAD_R - abs(x) - r >= 2.8  # plastic outside every hole
+    assert any(y0 <= y <= y1 for y0, y1 in j.PAD_Y)
 
 
 def test_the_whole_rover_fits():
   problems, lines = c.report()
   assert problems == [], problems
+
+
+def test_jetson_case_pads_clear_the_rover():
+  """The case's corner pads (2026-12-15) stick 2.5 mm out of its sides: nothing on the rover may touch them."""
+  import cadquery as cq
+
+  from humanoid_cad.bench import jetson_case
+
+  L = c.layout()
+  mast, deck = c.lidar_mast(L), c.compute_deck(L)
+  for pad in jetson_case.pads(True) + jetson_case.pads(False):
+    s = pad.rotate(cq.Vector(), cq.Vector(0, 0, 1), -90).translate(cq.Vector(L.case_dx, 0, L.case_dz))
+    assert s.distance(mast) > 3.0
+    assert s.intersect(deck).Volume() < 1.0

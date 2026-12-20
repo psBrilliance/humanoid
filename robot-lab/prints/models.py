@@ -12,7 +12,7 @@ FOLDERS = [
   ("test-pieces", "Test pieces"),
   ("test-rigs/motor-module", "Test rig · motor module"), ("test-rigs/knee-test", "Test rig · knee test"),
   ("test-rigs/hip-stand", "Test rig · hip stand"), ("test-rigs/leg-rig", "Test rig · leg rig"),
-  ("electronics", "Electronics"),
+  ("electronics", "Electronics"), ("rover", "Rover (Layer 3)"),
 ]
 STAGES = FOLDERS  # the field is still called stage
 

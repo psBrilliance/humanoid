@@ -239,6 +239,19 @@ the leg hangs 46.5 mm lower under the torso (standing torso 0.593 m, was 0.546),
 and stand checks pass. Check-retrain `Humanoid-V3-RS01-Gait4-Dh` (fine-tune of Gait4-Dp, 1500 iterations,
 `sim/logs/console/run_v3_Dh.sh`, 36 min, `sim/logs/rsl_rl/v3_rs01_gait_D/2026-12-06_22-07-15_rs01_v3_gait4_Dh/model_7496.pt`): **walks as well as on the old hip.** At 0.4 m/s (Dh vs Dp): speed 0.393 / 0.386, stride 33.3 / 32.7 cm, lift 38 / 39 mm, evenness 100/98/100 vs 100/99/100 %, bounces 2 / 3 %; worst peak 85 / 84 % of 17 N*m (ankle pitch), hottest RMS 61 / 59 %; hip roll RMS 55 / 52 % (the longer lever and heavier hip); push test about the same (100 N punch: 2 / 8 % fell, 150 N: 45 / 52 %, 25 N shove: 19 / 22 %). `sim/logs/console/compare_gait4_Dh.txt`, `hits_gait4_Dh.txt`, video `sim/videos/v3_gait4_Dh_side.mp4`. Joint use with shoves (`sim/logs/console/envelope_gait4_Dh.txt`): yaw -24..+24, roll -18 (in)..+26 (out), pitch -33..+39.5: inside every hip stop; the worst shove brings the thigh back to 39.5, at the +40 stop (99% of the time under +3). The sim's own limits are wider than the stops (roll 40 out, pitch -92/+57): set them to the stops at the next retrain.
 
+**Sim masses weighed (2026-12-15).** The per-part estimates above left the sim's leg light against the bench: the knee's
+load (shin + foot, level) 1.87 N*m vs 2.16, the whole leg on the hip pitch 5.62 vs 6.04, sideways on the roll 6.54 vs
+7.40, the leg + yaw motor 3.31 kg (the builder's scale: 4.39 with the bench stand and the leads' free ends).
+`cad leg/leg_mass.py` now adds leg D up from the CAD (every placed part with its material and fill, the steel hardware,
+the XT30s, and what isn't drawn: screws, inserts, the leads at ~62 g/m), the motors at 380 g (datasheet), and writes
+`sim/data/leg_D_masses.json`; `v3_spec(weighed=True)` puts each body's non-motor mass in one box with the same centre and
+spread. One number is fitted, the prints at ~68% of solid on average: knee 2.14 (-1%), roll 7.58 (+2%), hip pitch 6.51
+(+8%), leg + yaw motor 3.80 kg, robot 8.64 kg (was 7.68). The hip pitch is the one that disagrees: its weighing and the
+ladder's swing fits (~0.13 kg m^2 vs the model's 0.19 with the knee bent) both read light, both through M02's torque
+reading; the knee and roll agree with the CAD within 2%. Until a hook-scale check of M02 (or the right leg's parts on a
+kitchen scale) settles it, the training task `Humanoid-V3-RS01-Gait4-Dw` randomises every leg body's mass and inertia
++-10% per robot (`mass_dr`). Check: `./sim/run python scripts/leg_weight_check.py` (in `./check sim`).
+
 **Before printing:** print C6a/C6b (the 6808s are in hand: HARFINGTON 4-pack); confirm the vise post fits the bench vise;
 M4 x 16: 35 per hip, M4 inserts: 23, M3 x 12: 16. **Before powering on the rig:** the hip tools' constants (rig hip
 stops -5 / +110, the L4a/L4b "hip") change: the new pitch stops are -80 / +40 and gravity now acts on roll and yaw too.

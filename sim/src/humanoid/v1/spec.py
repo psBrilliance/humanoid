@@ -152,6 +152,10 @@ class V1Spec:
   hip_yaw_link_mass: float | None = None  # the designed hip's links (None: bracket_mass), leg/hip.py
   hip_roll_link_mass: float | None = None
   shin_mass: float | None = None
+  # The weighed leg (real layouts only, leg_mass.py): per leg body ("yaw", "roll", "thigh", "shin", "ankle", "foot"),
+  # everything on it that is not a motor as one box: (mass kg, centre (x, y, z) m, half-size (x, y, z) m) in the
+  # body's frame, LEFT leg (the right is mirrored). Replaces the per-part structure masses above; the motors stay.
+  leg_masses: dict | None = None
 
   # Legs.
   hip_spacing: float = 0.090  # distance between left and right hip yaw axes
@@ -264,13 +268,21 @@ def pushrod_servo(base: ServoSpec, ratio: float, effort_limit: float) -> ServoSp
 PUSHROD_EFFORT = {"ankle_pitch": 25.0, "ankle_roll": 12.0}
 
 
-def v3_spec(layout: LegLayout, servo: ServoSpec | None = None) -> "V1Spec":
+def v3_spec(layout: LegLayout, servo: ServoSpec | None = None, weighed: bool = False) -> "V1Spec":
   """V2 body (ROBSTRIDE 01) on a real-size leg layout. Leg structure masses are
   pre-CAD estimates (PLA/PETG plates and brackets) until the brackets exist.
-  `servo` defaults to the datasheet ROBSTRIDE_01 (ROBSTRIDE_01_MEASURED: bench values)."""
+  `servo` defaults to the datasheet ROBSTRIDE_01 (ROBSTRIDE_01_MEASURED: bench values).
+  `weighed`: leg D's structure as the CAD adds it up and the bench weighed it (leg_mass.py, 2026-12-15), not the
+  per-part estimates below (which left the leg ~0.5 kg and the knee's load 13% light)."""
   from dataclasses import replace
 
   mm = 0.001
+  if weighed:
+    from humanoid.v1.leg_mass import weighed_leg_d
+
+    # the table is in leg D's body frames on the designed hip (yaw link 92.75 above H, roll axis 40 above it)
+    assert layout.pushrod_ankle and layout.hip_roll_rise == 40.0 and layout.yaw_out_z == 102.5, layout.name
+    return replace(v3_spec(layout, servo), leg_masses=weighed_leg_d())
   return replace(
     v2_qdd_spec(servo or ROBSTRIDE_01),
     layout=layout,

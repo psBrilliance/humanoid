@@ -380,31 +380,7 @@ def build() -> list[Part]:
   ]
 
 
-if __name__ == "__main__":
-  import sys
-  from pathlib import Path
-
-  from humanoid_cad import checks
-  from humanoid_cad.paths import PRINTS
-
-  out_dir = PRINTS / "pelvis"
-  out_dir.mkdir(parents=True, exist_ok=True)
+if __name__ == "__main__":  # the clearance report alone; the parts are built by `./cad/run build pelvis`
   problems, lines = report()
   print("\n".join(lines))
   print("pelvis assembly:", "OK" if not problems else "FAIL: " + "; ".join(problems))
-  if "--parts" in sys.argv:
-    from humanoid_cad import features
-    from humanoid_cad.tolerances import DENSITY
-    for p in build():
-      code = p.name.split("_")[0]
-      p.print_solid, where = features.label_part(p.print_solid, code)
-      probs = checks.solid_problems(p.print_solid) + checks.bed_problems(p.print_solid) + checks.island_problems(p)
-      stl = out_dir / f"{p.name}.stl"
-      cq.exporters.export(p.print_solid, str(stl))
-      if checks.stl_problems(stl, p.print_solid):  # the halves' slots and cones mesh with tiny gaps: the build's repair
-        checks.repair_stl(stl)
-      probs += checks.stl_problems(stl, p.print_solid)
-      bb = p.print_solid.BoundingBox()
-      g = p.print_solid.Volume() / 1000 * DENSITY[p.material]
-      print(f"{p.name:30s} {p.material:5s} {bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:5.1f}  {g:6.1f} g  label: {where or '-'}  "
-            + ("OK" if not probs else "FAIL: " + "; ".join(probs)))

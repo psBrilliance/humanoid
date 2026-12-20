@@ -68,12 +68,13 @@ MEGA_STANDOFF = 6.0  # its solder side to V2's underside
 # ports on its -y side, the fan opening in the roof at (0, 15). On the rover its ports face the rear.
 CASE_X, CASE_Y, CASE_Z = (-59.5, 59.5), (-45.3, 68.3), (-35.4, 37.9)
 CASE_SCREWS = ((55.6, -36.0), (55.6, 59.0), (-55.6, -36.0), (-55.6, 59.0))
-CASE_INSERT_TOP = -2.4  # its inserts start at the split, going up
+CASE_SPLIT = -2.4  # its two halves meet here
 CASE_FAN = (0.0, 15.0)
 FAN_GAP = 18.0  # air over the case's fan opening, under V3
 
 # --- the layout's own sizes
-CENTRE_GAP = 24.0  # between the two motors' back ends: encoder plugs and the cables' bends
+CENTRE_GAP = 38.8  # between the two encoder boards: the plugs (about 3.5 each) and the cables' bends. The motors came
+# 7.4 shorter than the listing: the gap took it up (was 24), so the gearbox faces stay 156 apart as on the first V1
 PLATE_T, PLATE_W, PLATE_ABOVE = 4.0, 34.0, 14.0  # motor face plate: thickness, width, top above the axle
 CRADLE_W, CRADLE_LEN = 34.0, 48.0  # cradle under the gearbox + motor can (the encoder end stays free)
 WELL_CLEAR = 3.0
@@ -140,8 +141,9 @@ def layout() -> SimpleNamespace:
   half_x, half_y = (CASE_Y[1] - CASE_Y[0]) / 2, (CASE_X[1] - CASE_X[0]) / 2  # case footprint on the rover
   L.case_half = (half_x, half_y)
   L.leg_xy = tuple((sx * (half_x + LEG_CLEAR), sy * (half_y + LEG_CLEAR)) for sx in (1, -1) for sy in (1, -1))
-  # Jetson case screws: M3 x 40 from under V2, the heads 2 mm up in a counterbore, 4 mm into the case's inserts.
-  L.case_screw_cb = T2 - (40.0 - 4.0 - (CASE_INSERT_TOP - CASE_Z[0]))
+  # Jetson case screws: M3 x 16 from under V2 into the inserts in the case's underside, the heads 2 mm up in a
+  # counterbore (V2 was printed for M3 x 40 through the old case, 2026-12-14: the same holes).
+  L.case_screw_cb = 2.0
   L.cam_w, L.cam_h, L.cam_depth = value("rover.camera_w"), value("rover.camera_h"), value("rover.camera_depth")
   L.cam_hx, L.cam_hy, L.cam_hole_d = value("rover.camera_holes_x"), value("rover.camera_holes_y"), value("rover.camera_hole_d")
   L.mic_d, L.mic_h = value("rover.mic_d"), value("rover.mic_h")
@@ -271,7 +273,7 @@ def compute_deck(L) -> cq.Shape:
     adds.append(disc(7.0, board, L.z2_under + 0.01, x, y))
     if i in MEGA_SCREWED:
       cuts.append(disc(INSERT_HOLE["M3"], board - 1, board + 6.5, x, y))
-  for cx, cy in CASE_SCREWS:  # Jetson case: M3 x 40 up from below, the head in a counterbore
+  for cx, cy in CASE_SCREWS:  # Jetson case: M3 x 16 up from below, the head in a counterbore
     x, y = case_to_rover(L, cx, cy)
     cuts.append(disc(CLEAR["M3"], L.z2_under - 1, L.z2_top + 1, x, y))
     cuts.append(disc(COUNTERBORE["M3"], L.z2_under - 1, L.z2_under + L.case_screw_cb, x, y))
@@ -439,8 +441,8 @@ def build() -> list[Part]:
     Part("V2_rover_compute_deck", "Rover compute deck (Jetson on top, Arduino Mega underneath)", MATERIAL, 1,
          to_print(v["V2"], flip=True, material=MATERIAL),
          notes=("Prints upside down (the Jetson's face on the bed, the Mega standoffs up), no supports; 4 walls, 20% "
-                "gyroid. Inserts: M3 in the 4 corner Mega standoffs. Screws: M3 x 40 x 4 up into the Jetson case's own "
-                "inserts (in place of its M3 x 20s; the heads sit in counterbores, 4 mm of thread in the insert), "
+                "gyroid. Inserts: M3 in the 4 corner Mega standoffs. Screws: M3 x 16 x 4 up into the inserts in the "
+                "underside of the Jetson case (X1 + X2 of 2026-12-15 or later; the heads sit in counterbores), "
                 "M3 x 6 x 4 (Mega, component side down, USB end to the right), M3 x 10 x 4 down into V1's pillars, "
                 "M3 x 10 x 4 up into V3's legs, M2.5 x 6 x 4 up through the IMU into its 4 standoffs (M2.5 inserts; "
                 "its parts face V2, its USB-C to the front, the cable looped back between the drivers to the slot "
@@ -448,8 +450,9 @@ def build() -> list[Part]:
          extra=dict(FINE)),
     Part("V3_rover_lidar_mast", "Rover lidar mast (RPLIDAR C1 and the mic array on four legs over the Jetson)",
          MATERIAL, 1, to_print(v["V3"], flip=True, material=MATERIAL),
-         notes=("Prints upside down (the lidar's face on the bed, the legs and the camera tab up), no supports; 4 walls, "
-                "20% gyroid. Inserts: M3 in the 4 leg ends and 2 in the camera tab's angled face. Screws: M2.5 x 6 x 4 up "
+         notes=("Prints upside down (the legs and the camera tab up) WITH SUPPORTS: the mic cup's rim is what touches the bed, "
+                "so the plate is 5 mm up and needs supports under it (the builder 2026-12-14 kept the rim: normal supports, "
+                "on the build plate only, top Z distance ~0.25 mm so the PETG supports come off); 4 walls, 20% gyroid. Inserts: M3 in the 4 leg ends and 2 in the camera tab's angled face. Screws: M2.5 x 6 x 4 up "
                 "into the lidar (its limit is 4 mm of thread; these go 3.5), its cable to the rear. The mic array sits "
                 "in the cup behind it, its plugs to the rear (a few dots of double-sided tape keep it put)."),
          extra=dict(FINE)),

@@ -61,12 +61,13 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
 |---|---|---|
 | Drive board | Arduino Mega 2560 R3 (on hand) | USB to the Jetson; it is powered from that USB |
 | Bench jig | Arduino Uno R3 (on hand) | `firmware/encoder_jig` |
-| Motors | **Ordered 2026-12-13:** 2× "Encoder Gear Motor 12V 130 RPM Full Metal with Wheel Kit" (25 mm gearmotor, hall encoder, 6 wires, 65 mm wheel, bracket, brass coupling). About 0.44 m/s with no load, so `max_speed_m_s` drops to about 0.3 once measured. | Before buying, check: rated and stall current, encoder pulses per motor turn, the gear ratio, and how the shaft and mount fit the wheel. Measure the real counts with `calibrate motors`. |
+| Motors | **Ordered 2026-12-13:** 2× "Encoder Gear Motor 12V 130 RPM Full Metal with Wheel Kit" (25 mm gearmotor, hall encoder, 6 wires, 65 mm wheel, bracket, brass coupling). The first one measured 2026-12-17: label JGA25-371 DC12V130RPM, 58.6 mm long without its plug, wheel 68 x 26.5 mm. About 0.44 m/s with no load, so `max_speed_m_s` drops to about 0.3 once measured. | Before buying, check: rated and stall current, encoder pulses per motor turn, the gear ratio, and how the shaft and mount fit the wheel. Measure the real counts with `calibrate motors`. |
 | Motor driver | **Ordered 2026-12-13:** 2× BTS7960 (one per motor; `driver.type = "two_pwm"`, the default) | Pick once the motors' stall current is known. A BTS7960 pair (`two_pwm`) or a Cytron MDD10A (`pwm_dir`) are safe choices; a TB6612 (1.2 A) only suits small motors. |
 | Wheels | The motor kit's 65 mm wheels. A 4-pack of 65 mm RC wheels (12 mm hex) is ordered as spares. | Bigger wheels climb door sills; softer tyres grip better. |
 | Caster | **Chosen 2026-12-13:** XiKe 1" ball transfer unit, flange mount (4-pack; one used, at the back). From the maker's drawing: 1" ball, 29 mm overall; flange 72 mm × 3 mm with 2 × 5.5 mm holes at 56 mm; cup 38 mm across × 15 mm deep; ball 11 mm past the flange. | Mounted ball-down under V1, the cup up through the deck into a ring, with 2 × M5 × 10 into heat-set inserts. The floor contact is 14 mm below the mounting face, and V1's underside is drawn at exactly 14 mm, so it needs no riser. On hard floors it's fine; wipe out hair and dust now and then. |
-| Battery | 3S Li-ion/LiPo (11.1 V nominal) or a 12 V pack, sized after measuring | One pack, with a main switch and a fuse. |
-| Jetson power | A DC-DC converter from the battery to the Jetson's DC input | **Check the input range on the Jetson's own carrier board first.** Measure its draw under load (`tegrastats` while the models run) before sizing the battery and converter. |
+| Battery | **Ordered 2026-12-15:** TalentCell YB1208300-USB (the current version: 11.1 V 9000 mAh, 99.9 Wh; 12 V output 12.6-9 V, 6 A max; charger and switch included; listed 138 x 80 x 39 mm) | Flat behind the motors, lying on the caster's ring, under the Mega (8 mm of air). Checked in the CAD: no clashes, but the listed length is exactly the 138 mm between the rear pillars, so the second V1 slims them and moves the straps (V2 unchanged). Measure the real pack first. Its ports are all on one short end (12 V, 9 V, USB, switch): find the 12 V jack with a multimeter before plugging anything in. Not the 11000 mAh model (2 A on its 12 V output) or the 6000 (3 A). Still needs a fuse and a switch on the motor branch. |
+| Jetson power | Straight from the pack's 12 V output into the 5.5 x 2.5 mm jack (9-20 V per NVIDIA's forum; the pack gives 12.6-9 V). A 12-to-19 V converter only if motor starts reset it. | Measured 2026-12-15 (`tegrastats` VDD_IN, MAXN_SUPER, the module only): idle 3.1 W; Gemma 4 E2B answering 17 W; the same with all 6 CPU cores busy 21.5 W (21.8 peak, 63 C). Add the carrier board and the USB devices (not measured, guess 5 W). Stop at about 10 V. |
+| First round (the builder, 2026-12-16) | On wall power, not mobile: the Jetson on its own adapter, the motors on the 12 V 3 A adapter. The battery comes later. | Grounds joined; the motor adapter on a switched outlet is the motor-power switch until the real one is mounted. |
 | Motor-power switch | A switch that cuts the driver's supply only | This is the real stop; the Arduino and Jetson stay on. |
 | Stop button (optional) | A 16 mm panel push button, A0 to GND | The software stop. Its hole is in V2, at the rear right. |
 | Sensors | RPLIDAR C1, the 60 mm stereo camera (MMlove), a Yahboom 10-axis IMU (**ordered 2026-12-13, due about Jan 4**: about 32 × 25, USB-C) | The lidar and camera are on hand (`../jetson/README.md`, `../vision/README.md`). The IMU plugs into the Jetson by USB (no soldering, no Mega wiring) and works out its own angles (Kalman filter: Euler angles, quaternion, rates; 921600 baud). Yahboom has a ROS 2 example (`YahboomTechnology/10-axis_IMU_Module`). A GY-BNO085 was tried first and returned: loose pins and 3.3 V only. |
@@ -80,7 +81,7 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
 `V_rover_assembly.png`. The folder's README lists the inserts and screws for each part. The code is in
 `cad/src/humanoid_cad/rover/chassis.py`.
 
-- **Round, 260 mm across and about 239 mm tall, with the wheels on a diameter (track 200 mm).** It turns in place
+- **Round, 260 mm across and about 239 mm tall, with the wheels on a diameter (track 198.5 mm).** It turns in place
   inside its own outline, the simplest footprint for Nav2. Nothing sticks out past the decks' edge.
 - **V1, the drive deck, sits 14 mm off the floor.**
   - The motors lie on it. A face plate (2 × M3 into the gearbox face) and a cradle are built in, so the kit's metal
@@ -98,8 +99,8 @@ Only ideas and concepts were taken; no code or files were copied. Licenses were 
   - A trough between the motors' back ends takes their cables.
 - **V2, the compute deck, sits 96 mm up, 6 mm over the drivers' heatsinks on their shelf.** (That assumes the
   drivers are 43 mm tall, the heatsink version. If they're lower, V2 and everything above it drop to match.)
-  - The Jetson sits on top in its existing case, ports to the rear. It is held by 4 × M3 × 40 screws up into the
-    case's own inserts, in place of the case's M3 × 20s.
+  - The Jetson sits on top in its existing case, ports to the rear. It is held by 4 × M3 × 16 screws up into
+    inserts in the case's underside (X1 + X2 redesigned 2026-12-15: no M3 × 40 needed, V2 unchanged).
   - The Mega hangs underneath, component side down, over the battery. Its wires to the drivers and encoders are short,
     and its USB cable goes up through a slot to the Jetson.
   - The IMU hangs under its middle on 4 standoffs (M2.5 inserts), right over the axle midpoint, the point the

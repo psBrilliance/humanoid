@@ -22,7 +22,7 @@ everything on the Jetson above it. The firmware and wheels stay here.
   when the port opened, and the checksums dropped them.
 - Bench steps 1 and 2 passed on 2026-12-13: the watchdog (512 ms), the stall fault, and the Mega counting the Uno
   jig's fake encoder pulses on both sides, both directions, within 0.2%.
-- Ordered on 2026-12-13: 2 × 12 V 130 RPM encoder gearmotor kits (65 mm wheel, bracket, coupling), 2 × BTS7960
+- Ordered on 2026-12-13: 2 × 12 V 130 RPM encoder gearmotor kits (wheel sold as 65 mm, 68 measured; bracket, coupling), 2 × BTS7960
   drivers, a 12 V 3 A adapter and a 4-pack of 65 mm wheels (spares). The caster is chosen: a 1" ball transfer.
 - R4 started 2026-12-13: the chassis is drawn (`./cad/run build rover` → `prints/rover/`, parts `V1`-`V4`, picture
   `V_rover_assembly.png`; `DESIGN.md`, "Chassis"). It carries the lidar, the stereo camera (on V4), the reSpeaker

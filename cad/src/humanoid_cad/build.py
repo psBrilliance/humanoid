@@ -26,7 +26,7 @@ import cadquery as cq
 
 from humanoid_cad import checks, features, folders, measured, preview, rs01
 from humanoid_cad.bench import coupons, jetson_case, motor_module
-from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, printed_bolt, right, shin_pr, thigh
+from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, pelvis, printed_bolt, right, shin_pr, thigh
 from humanoid_cad.paths import CAD, PRINTS
 from humanoid_cad.rover import chassis
 from humanoid_cad.tolerances import DENSITY
@@ -54,6 +54,7 @@ TARGETS = {
                 "(+ T4 -> test-rigs/leg-rig, D12-D14 / D17-D20 -> test-pieces)"),
   "hip": (_hip, "hip H1-H7 + H11, left and right -> hip/left, hip/right (+ H8-H10, H12 -> test-rigs/hip-stand, "
                 "C6a/C6b -> test-pieces)"),
+  "pelvis": (pelvis.build, "the pelvis: halves P1 / P1R, 6808 blocks with the yaw stops P2 / P2R, deck P3 -> pelvis/"),
   "rover": (chassis.build, "the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket -> rover/"),
 }
 
@@ -108,6 +109,10 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[list[str], li
     return problems, lines, ("Hip assembly (no overlaps at neutral, XT30s free; thigh swept in pitch, the roll link (+ thigh "
                              "at pitch -80 / 0 / +40) in roll, everything below the yaw in yaw, each between its stops with "
                              "the stops hit first)")
+  if target == "pelvis":
+    problems, lines = pelvis.report()
+    return problems, lines, ("Pelvis assembly (both hips turning -30..+42 under it: every piece clear, the yaw stops met "
+                             "by H5's tab only; the pieces, the seam and the deck clear of each other and the yaw motor)")
   if target == "rover":
     problems, lines = chassis.report()
     if pictures:

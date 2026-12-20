@@ -13,7 +13,7 @@ import re
 # go to the right-hand twin of their left part's folder.
 RULES: list[tuple[str, str]] = [
   # bench rig for one motor: seat, lever arm, scale anchor, stops, tile, strips, feet, clips (+ old rows)
-  (r"(S1_motor_seat|T1_motor_tile|A\d+_|K\d+_|P\d+_)", "test-rigs/motor-module"),
+  (r"(S1_motor_seat|T1_motor_tile|A\d+_|K\d+_|E\d+_)", "test-rigs/motor-module"),
   (r"(X\d+_|F1_)", "electronics"),  # Jetson case, fan shroud
   (r"H(8|9|10|12)_", "test-rigs/hip-stand"),  # the bench pelvis stub + vise arm that hold one hip
   (r"H\d+_", "hip/left"),
@@ -24,8 +24,10 @@ RULES: list[tuple[str, str]] = [
   (r"(L2_|L_)", "leg"),  # pictures of the whole leg
   (r"L4", "test-rigs/knee-test"),  # knee test pieces + pictures
   (r"V\d*_", "rover"),  # the wheeled rover's chassis (rover/, Layer 3) and its pictures
+  (r"P\d*R?_", "pelvis"),  # the pelvis: both sides in one folder (P1 / P1R are its two halves)
 ]
 RIGHT = re.compile(r"([A-Z]\d+[A-Za-z]*?)R_")  # H1R_..., T4DR_..., D9aR_...
+BOTH_SIDES = re.compile(r"P\d+R?_")  # parts whose left and right twins share one folder (the pelvis)
 
 TITLES = {  # folder -> heading of its README
   "": "Everything to print",
@@ -46,7 +48,7 @@ TITLES = {  # folder -> heading of its README
 
 def folder_for(name: str) -> str:
   """prints/ sub-folder for a file (its name without the extension)."""
-  m = RIGHT.match(name)
+  m = None if BOTH_SIDES.match(name) else RIGHT.match(name)
   if m:
     left = folder_for(m[1] + "_" + name[m.end():])
     if not left.endswith("/left"):

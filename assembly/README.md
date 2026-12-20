@@ -9,6 +9,7 @@ folder's README says what to print, and its pictures show each part on its own.
 | `LEGD_ASSEMBLY.md` | leg D: thigh, shin, push-rod ankle, foot, and how the wires run | `prints/leg/left` |
 | `RIG2_ASSEMBLY.md` | the first thigh on the vise rig (two joints) | `prints/test-rigs/leg-rig`, `prints/test-rigs/knee-test` |
 | `JETSON_CASE_ASSEMBLY.md` | the Jetson case | `prints/electronics` |
+| `ROVER_ASSEMBLY.md` | the Layer 3 rover, first round on wall power: the decks, one wheel motor on the bench, the V1 fit check | `prints/rover`, `prints/electronics` |
 
 | Folder | What |
 |---|---|

@@ -42,16 +42,17 @@ VALUES: dict[str, M] = {
   "mains_cord.diameter": M(None),
   # --- the rover (cad rover target, rover/DESIGN.md): the kit gear motors (JGA25-370 type, 12 V 130 rpm, hall
   # encoder) and their wheels arrive 2026-12-15..21, the BTS7960 drivers 2026-12-14. Nominals from seller listings.
-  "rover.wheel_d": M(65.0, note="the kit's wheel, outside of the tyre"),
-  "rover.wheel_w": M(27.0, note="the kit's wheel, tyre width"),
-  "rover.wheel_offset": M(22.0, note="gearbox front face to the middle of the wheel, with the kit's coupling on"),
-  "rover.motor_d": M(25.0, note="gearbox diameter (JGA25)"),
-  "rover.motor_len": M(66.0, note="gearbox front face to the back of the encoder board (its plug not counted)"),
+  # Motor and wheel: the first (used) kit, label "JGA25-371 DC12V130RPM", the builder's calipers 2026-12-17.
+  "rover.wheel_d": M(65.0, measured=68.0, note="the kit's wheel, outside of the tyre (no load on it)"),
+  "rover.wheel_w": M(27.0, measured=26.5, note="the kit's wheel, tyre width"),
+  "rover.wheel_offset": M(22.0, measured=21.25, note="gearbox front face to the middle of the wheel, with the kit's coupling on: 34.5 to the tyre's outer side less half the 26.5 tyre (coupling tight against the kit's bracket; it can slide out on the shaft)"),
+  "rover.motor_d": M(25.0, note="gearbox diameter (JGA25); the motor can behind it is 24.2 (2026-12-17), the gearbox itself not measured yet"),
+  "rover.motor_len": M(66.0, measured=58.6, note="gearbox front face to the back of the encoder board (its plug not counted; with the plug about 62: 64.1 measured from the front of the kit's bracket; gearbox 20 + motor can 30 = 50, so V1's 48 mm cradle ends short of the encoder)"),
   "rover.motor_face_holes": M(17.0, note="the 2 x M3 holes in the gearbox face, centre to centre (listing: 17, 4.5 deep)"),
   "rover.motor_boss_d": M(7.0, note="the round boss around the shaft on the gearbox face (listing: 7, 2.5 tall)"),
-  "rover.bts7960_board": M(50.0, note="BTS7960 board, side of the square"),
-  "rover.bts7960_holes": M(43.0, note="BTS7960 corner holes, centre to centre (assumed a square pattern)"),
-  "rover.bts7960_height": M(43.0, note="BTS7960 board underside to the top of its heatsink"),
+  "rover.bts7960_board": M(50.0, measured=50.0, note="BTS7960 board, side of the square (the builder 2026-12-15: 50 x 50)"),
+  "rover.bts7960_holes": M(43.0, measured=40.0, note="BTS7960 corner holes, centre to centre: the builder 2026-12-15, left edge to left edge of the holes, one direction; the other direction assumed the same (a square)"),
+  "rover.bts7960_height": M(43.0, measured=40.0, note="BTS7960 board underside to the top of its heatsink (the builder 2026-12-15: about 40)"),
   # MMlove 3D USB stereo camera: the builder's calipers 2026-12-13: 80 x 16.3 x 28 (board length x board height x lens
   # front to the back of the board; the listing says 80 x 17). The 4 corner holes: spacing measured 2026-12-14
   # (twice; the listing's photo said 77 x 12.8), their size not yet.

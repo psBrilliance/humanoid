@@ -87,6 +87,14 @@ def _leg_real(side: str, sign: float, s: V1Spec) -> str:
   aroll_c = (-(L.ankle_roll_x + MOTOR_CENTRE) * m, 0.0, 0.0)
   tm = s.thigh_mass if s.thigh_mass is not None else s.limb_mass
   sm = s.shin_mass if s.shin_mass is not None else s.limb_mass
+  am, fm = s.bracket_mass, s.foot_mass
+  lump = dict.fromkeys(("yaw", "roll", "thigh", "shin", "ankle", "foot"), "")
+  if s.leg_masses:
+    # the weighed leg: the visual pieces carry nothing, each body's non-motor mass sits in one invisible box
+    ym = rm = tm = sm = am = fm = 0.0
+    for b, (bm, c, h) in s.leg_masses.items():
+      lump[b] = (f'<geom name="{side}_{b}_mass" class="visual" type="box" size="{_fmt(*h)}" '
+                 f'pos="{_fmt(c[0], sign * c[1], c[2])}" mass="{bm}" rgba="0 0 0 0"/>')
   if L.pushrod_ankle:
     # Both ankle motors on the shin (axes along y), each body offset 4.75 mm in y from its crank side;
     # the rods as thin collision capsules (they swing a little with the cranks; fixed here).
@@ -109,27 +117,27 @@ def _leg_real(side: str, sign: float, s: V1Spec) -> str:
   return f"""
     <body name="{side}_hip_yaw_link" pos="{_fmt(0, sign * s.hip_spacing / 2, yaw_z)}">
       <joint name="{side}_hip_yaw_joint" axis="0 0 1" range="{_fmt(*yaw)}"/>
-      <geom name="{side}_hip_yaw_bracket" class="visual" type="box" size="0.03 0.03 0.006" pos="{_fmt(-0.02, 0, yaw_brk_z)}" mass="{ym}"/>
+      <geom name="{side}_hip_yaw_bracket" class="visual" type="box" size="0.03 0.03 0.006" pos="{_fmt(-0.02, 0, yaw_brk_z)}" mass="{ym}"/>{lump["yaw"]}
       {_motor(f"{side}_hip_roll", *_axis_cyl(roll_c, 0), mass)}
       <body name="{side}_hip_roll_link" pos="{_fmt(0, 0, zh + rise)}">
         <joint name="{side}_hip_roll_joint" axis="1 0 0" range="{_fmt(*roll)}"/>
-        <geom name="{side}_hip_roll_bracket" class="visual" type="box" size="0.03 0.02 0.006" pos="{_fmt(*roll_brk)}" mass="{rm}"/>
+        <geom name="{side}_hip_roll_bracket" class="visual" type="box" size="0.03 0.02 0.006" pos="{_fmt(*roll_brk)}" mass="{rm}"/>{lump["roll"]}
         {_motor(f"{side}_hip_pitch", *_axis_cyl((0, side_y, -rise), 1), mass)}
         <body name="{side}_thigh" pos="{_fmt(0, 0, -rise)}">
           <joint name="{side}_hip_pitch_joint" axis="0 1 0" range="{_fmt(*s.hip_pitch_range)}"/>
-          {plates("thigh", lt, tm)}
+          {plates("thigh", lt, tm)}{lump["thigh"]}
           {_motor(f"{side}_knee", *_axis_cyl((0, side_y, -lt), 1), mass)}
           <body name="{side}_shin" pos="{_fmt(0, 0, -lt)}">
             <joint name="{side}_knee_joint" axis="0 1 0" range="{_fmt(*s.knee_range)}"/>
-            {plates("shin", ls, sm)}
+            {plates("shin", ls, sm)}{lump["shin"]}
             {ankle_motor}
             <body name="{side}_ankle_pitch_link" pos="{_fmt(0, 0, -ls)}">
               <joint name="{side}_ankle_pitch_joint" axis="0 1 0" range="{_fmt(*s.ankle_pitch_range)}"/>
-              <geom name="{side}_ankle_bracket" class="visual" type="box" size="0.03 0.02 0.006" pos="{_fmt(-0.03, 0, 0.03)}" mass="{s.bracket_mass}"/>
+              <geom name="{side}_ankle_bracket" class="visual" type="box" size="0.03 0.02 0.006" pos="{_fmt(-0.03, 0, 0.03)}" mass="{am}"/>{lump["ankle"]}
               {aroll_motor}
               <body name="{side}_foot" pos="{_fmt(0, 0, -fe)}">
                 <joint name="{side}_ankle_roll_joint" axis="1 0 0" range="{_fmt(*aroll)}"/>
-                <geom name="{side}_foot_plate" class="visual" type="box" size="{_fmt(hx, hw, 0.003)}" pos="{_fmt(fx, 0, sole_z)}" mass="{s.foot_mass}"/>
+                <geom name="{side}_foot_plate" class="visual" type="box" size="{_fmt(hx, hw, 0.003)}" pos="{_fmt(fx, 0, sole_z)}" mass="{fm}"/>{lump["foot"]}
                 <geom name="{side}_sole_collision" class="collision" type="box" size="{_fmt(hx, hw, 0.003)}" pos="{_fmt(fx, 0, sole_z)}"/>
                 <site name="{side}_foot" pos="{_fmt(fx, 0, -af)}" size="0.005" rgba="1 0 0 1"/>
 {pads}

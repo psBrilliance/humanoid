@@ -14,9 +14,9 @@
 #define INVERT_LEFT_ENCODER 0
 #define INVERT_RIGHT_ENCODER 0
 
-// Speed backstop and ramp, in encoder ticks/s (0.55 m/s and 1.0 m/s^2 at 0.3094 mm/tick)
-#define MAX_TPS 1777L
-#define MAX_ACCEL_TPS_S 3232L
+// Speed backstop and ramp, in encoder ticks/s (0.55 m/s and 1.0 m/s^2 at 0.3237 mm/tick)
+#define MAX_TPS 1699L
+#define MAX_ACCEL_TPS_S 3089L
 
 // Wheel speed loop: pwm = KFF * target + KP * error + KI * integral (ticks/s)
 #define KP 0.1000f

@@ -48,9 +48,9 @@ PLANNED = [
    "608-2RS bearings and M6 shoulder bolts", "First real leg print: checks clevis clearance, idler alignment and XT30 cable room over the knee range."),
   ("L2_leg_brackets", "Leg brackets, size C (12 joints, both legs)", "leg/left", "ABS", 1, 25, "Knee test (L4)",
    "Detailed brackets for the chosen long-leg layout; one row per part once the CAD exists."),
-  ("P1_power_tile", "Power tile + PSU corner clamps", "test-rigs/motor-module", "PLA", 1, 80, "", "Bench rig, power module (CAD not built yet)."),
-  ("P2_mains_guard", "Mains terminal guard (clear)", "test-rigs/motor-module", "PETG", 1, 80, "", "Finger guard over L/N/earth."),
-  ("P3_strain_reliefs", "Mains cord + DC lead strain reliefs", "test-rigs/motor-module", "PETG", 2, 80, "", ""),
+  ("E1_power_tile", "Power tile + PSU corner clamps", "test-rigs/motor-module", "PLA", 1, 80, "", "Bench rig, power module (CAD not built yet)."),
+  ("E2_mains_guard", "Mains terminal guard (clear)", "test-rigs/motor-module", "PETG", 1, 80, "", "Finger guard over L/N/earth."),
+  ("E3_strain_reliefs", "Mains cord + DC lead strain reliefs", "test-rigs/motor-module", "PETG", 2, 80, "", ""),
   ("K1_control_tile", "Control tile (Pi standoffs)", "test-rigs/motor-module", "PLA", 1, 80, "", ""),
   ("K2_adapter_cradle", "USB-CAN adapter cradle", "test-rigs/motor-module", "PLA", 1, 80, "", "DIP window, terminals facing the motor tile."),
 ]

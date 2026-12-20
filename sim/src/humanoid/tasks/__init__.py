@@ -222,3 +222,16 @@ register_mjlab_task(
   rl_cfg=v1_ppo_runner_cfg("v3_rs01_gait_D"),
   runner_cls=SymmetricVelocityRunner,
 )
+
+# Gait4-Dw (2026-12-15): Gait4-Dh with leg D as weighed (spec.v3_spec(weighed=True), v1/leg_mass.py): the leg's
+# structure added up from the CAD (~0.5 kg more per leg than the old estimates, the shin's load 13% heavier) and
+# checked against the bench (scripts/leg_weight_check.py), with each leg body's mass +-10% per robot. Fine-tune from
+# the Gait4-Dh walk (same joints). Not trained yet: training needs the builder's OK.
+_V3_Dw = v3_spec(_LEG_LAYOUTS["Dh"], servo=ROBSTRIDE_01_MEASURED, weighed=True)
+register_mjlab_task(
+  task_id="Humanoid-V3-RS01-Gait4-Dw",
+  env_cfg=v1_flat_env_cfg(_V3_Dw, curriculum_step=200, actuator_dr=True, mass_dr=0.10, **_HUMAN),
+  play_env_cfg=v1_flat_env_cfg(_V3_Dw, play=True, actuator_dr=True, **_HUMAN),
+  rl_cfg=v1_ppo_runner_cfg("v3_rs01_gait_D"),
+  runner_cls=SymmetricVelocityRunner,
+)

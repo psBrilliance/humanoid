@@ -83,7 +83,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 PI_HOST = os.environ.get("ROBOTLAB_PI_HOST", "kali")  # ~/.ssh/config alias
 PI_DIR = os.environ.get("ROBOTLAB_PI_DIR", "robstride")  # tools live in ~/robstride on the Pi
 TOOLS_DIR = REPO_DIR / "pi"  # source of truth for the bench tools
-TOOL_FILES = ("robstride_at.py", "robstride_move.py", "robstride_can.py")
+TOOL_FILES = ("robstride_at.py", "robstride_move.py", "robstride_can.py", "battery.py")  # battery.py: the battery watchdog (2026-12-14)
 # The bench's USB-CAN adapter: an interface name (can0) = the candleLight / gs_usb adapter through SocketCAN
 # (robstride_can.py; bring it up on the Pi first, once per boot); "" = the old serial AT adapter. Every tool command
 # gets --can <it>. can0 since 2026-12-09 (the candleLight adapter replaced the serial one on the bench).

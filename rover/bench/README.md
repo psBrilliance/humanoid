@@ -73,7 +73,7 @@ If a side reads the wrong sign, the B wire is on the wrong pin. With real motors
 
 ## Step 3: the motor driver, wheels OFF the ground
 
-- **Wiring:** see the pin table for your `driver.type` in `../firmware/README.md`. Join the grounds: Arduino, driver
+- **Wiring:** the picture for one motor is `pictures/motor_wiring.png` (the steps: `../../assembly/ROVER_ASSEMBLY.md`, part C); the pin table for your `driver.type` is in `../firmware/README.md`. Join the grounds: Arduino, driver
   logic and encoders. Keep the motor supply on its own switch, and make sure it never reaches the Arduino's 5 V.
 - **Before power:**
   - the rover is up on a block, with the wheels free;

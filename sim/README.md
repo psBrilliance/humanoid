@@ -19,6 +19,7 @@ works inside `sim/`, so the paths below are relative to this folder.
 ./sim/run python scripts/torque_check.py <TASK> <ckpt> 0.4 17.0 6.0
 ./sim/run python scripts/render.py <TASK> <ckpt> [videos/out.mp4] 600 0.4     # side-view video
 ./sim/run python scripts/check_model_symmetry.py      # after any change to the robot's numbers
+./sim/run python scripts/leg_weight_check.py         # leg D's weight in the sim vs the bench's weighings
 ./sim/run python -m humanoid.v1.mjcf                   # mass/height summary, writes build/v1.xml
 ```
 
@@ -35,7 +36,7 @@ The current best walk and the full command list: `PLAN.md` → *STATUS* and *How
 | `videos/` | rendered walks |
 | `build/` | generated model (`v1.xml`) |
 
-**Tests:** none of its own yet; `scripts/check_model_symmetry.py` and `scripts/stand_check.py` are the sanity checks.
+**Tests:** none of its own yet; `scripts/check_model_symmetry.py`, `scripts/leg_weight_check.py --check` and `scripts/stand_check.py` are the sanity checks (`./check sim` runs the first two).
 
 **Connects to:** `cad/` reads `src/humanoid/v1/layout.py` + `spec.py` (stdlib only, never the torch side) and `data/`;
 the bench tools in `pi/` play strides exported by `scripts/export_stride.py`; `scripts/bench_fit.py` fits the motor

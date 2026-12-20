@@ -74,9 +74,10 @@ the per-skill reward design.
 
 **Experiment to run after the legs stand (sim only, needs the builder's go for any training):** retarget one human
 walking clip to leg C (legs only, GMR), train it with mjlab's tracking task, and compare with Gait4-C (evenness, motor
-heating, push robustness). If it matches, try wbc-mjlab for several clips and a stair clip. **Fix first:** the training
-sim's leg is ~1.2 kg lighter than the weighed leg (4.39 kg) and the shin is nearly half its real weight; tracking
-policies are sensitive to this.
+heating, push robustness). If it matches, try wbc-mjlab for several clips and a stair clip. **Fixed 2026-12-15:** the
+training sim's leg was ~0.5 kg light (its knee load 13% light, not half as first thought: that was the bench rig's own
+guess); the weighed leg is task `Humanoid-V3-RS01-Gait4-Dw` (`sim/scripts/leg_weight_check.py`). Tracking policies are
+sensitive to this: train them on it.
 
 ## What GR00T is, and is not
 - **Is:** NVIDIA's open vision-language-action model (N1.7: 3B parameters; a Cosmos-Reason2-2B backbone built on

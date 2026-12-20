@@ -20,6 +20,8 @@ CASES = {
   "A1_lever_arm": "test-rigs/motor-module",
   "L4a_thigh_outer": "test-rigs/knee-test", "L4_knee_assembly": "test-rigs/knee-test", "L4f_printed_nut_snug": "test-rigs/knee-test",
   "X1_jetson_case_top": "electronics", "F1_fan_shroud": "electronics", "F1_on_knee": "electronics",
+  "P1_pelvis_half_left": "pelvis", "P1R_pelvis_half_right": "pelvis", "P2R_pelvis_6808_block_right": "pelvis",
+  "P3_pelvis_deck": "pelvis", "P_pelvis_views": "pelvis", "E1_power_tile": "test-rigs/motor-module",
   "V1_rover_drive_deck": "rover", "V3_rover_lidar_mast": "rover", "V_rover_assembly": "rover",
 }
 

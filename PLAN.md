@@ -6,6 +6,14 @@ Written 2026-11-16.
 
 **GOAL (the builder, 2026-12-09): a two-legged robot walking on a Bluetooth gamepad.** Dec 20 is no longer a deadline (the builder 2026-12-12: "It's just a timeline at this point"): the schedule is an outline. Floor: both legs on a pelvis, hanging, walking in the air on the gamepad. Stretch: standing and first steps on the floor (tethered power, Pi on CAN). Bought / on hand (2026-12-09): IMU (arrives Sun Dec 13), second RH02, the builder's dedicated PS5 controller, ankle axles. **This robot is the prototype (1 of 3, the builder): messy wiring is fine if it works.** Later the CAN adapters all move to a new Raspberry Pi 5. Order now: IMU (BNO085-class), the second RH02, a gamepad if none, XT30 leads (the right leg's ankle axles are on hand: the builder ordered extra shoulder bolts).
 
+**2026-12-15: the sim's leg weighed (nothing trained, nothing run on the bench).** The training leg was light: knee load
+-13%, hip pitch -7%, roll -12%, 0.5 kg short per leg (not "1.2 kg, the shin half", which compared against the bench rig's
+own guess and the scale's bench stand). `cad leg/leg_mass.py` adds leg D up from the CAD (fill fitted: the prints at ~68%
+of solid) into `sim/data/leg_D_masses.json`; now knee -1%, roll +2%, hip pitch +8% (M02 reads light twice; unsettled),
+robot 8.64 kg (was 7.68). New task `Humanoid-V3-RS01-Gait4-Dw` = Gait4-Dh on the weighed leg with every leg body's mass
++-10% per robot; it builds, is symmetric and steps; **training it needs the builder's OK**. Details: `docs/LEG_DESIGN.md`
+"Sim masses weighed"; check: `./sim/run python scripts/leg_weight_check.py` (in `./check sim`).
+
 **2026-12-13: rover started (`rover/`, LAYER3_PLAN P2; nothing powered).** It is a small printed two-wheel base that
 carries the Jetson, lidar and camera, so the Layer 3 work (mapping, navigation, voice) can start before the legs walk.
 The builder's Mega 2560 drives the wheels over USB serial, and the Uno is the bench jig. R0-R2 are done:

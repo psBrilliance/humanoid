@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run the test suites and print one summary line each.
 #   ./check            privacy + cad + pi + lab + rover (the quick ones; a few minutes). Run before every push.
-#   ./check all        those + the sim's symmetry check (loads the GPU simulator)
+#   ./check all        those + the sim's symmetry and leg-weight checks (loads the GPU simulator)
 #   ./check privacy|cad|pi|lab|rover|sim ...   just those
 # No test here moves a motor or talks to the Pi: the bench tools are tested against a simulated bus,
 # the rover's firmware against simulated motors.
@@ -17,10 +17,11 @@ for s in "${suites[@]}"; do
   case $s in
     privacy) python3 tools/privacy_check.py > "$log/$s" 2>&1 ;;  # nothing personal in what git would publish
     cad) ./cad/run test > "$log/$s" 2>&1 ;;
-    pi) (cd pi && python3 -m unittest test_robstride_move_sim test_robstride_legs_sim) > "$log/$s" 2>&1 ;;
+    pi) (cd pi && python3 -m unittest test_robstride_move_sim test_robstride_legs_sim test_battery_sim) > "$log/$s" 2>&1 ;;
     lab) (cd robot-lab && .venv/bin/python manage.py test) > "$log/$s" 2>&1 ;;
     rover) (cd rover && uv run --no-project --python 3.12 python -m unittest discover -s tests) > "$log/$s" 2>&1 ;;
-    sim) ./sim/run python scripts/check_model_symmetry.py > "$log/$s" 2>&1 ;;
+    sim) (./sim/run python scripts/check_model_symmetry.py && ./sim/run python scripts/check_model_symmetry.py \
+           Humanoid-V3-RS01-Gait4-Dw && ./sim/run python scripts/leg_weight_check.py --check) > "$log/$s" 2>&1 ;;
     *) echo "unknown suite: $s (privacy, cad, pi, lab, rover, sim, all)"; exit 2 ;;
   esac
   rc=$?

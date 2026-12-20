@@ -11,16 +11,20 @@ our steps differ from that README** (marked below).
 - **X1, top half:** the roof, the fan duct and the 3 button holes. The board sits in it.
 - **X2, bottom half:** the NVMe recess.
 - **Print settings:** PETG, as the files come (X1 roof-down, X2 base-down), no supports, 3-4 walls, 15% gyroid.
-- **4 x M3 heat-set inserts, 6 mm long** (from the 3/4/5/6/8 kit). The holes are 4.0 x 6.8 deep, so 8 mm is too long.
-- **4 x M3x20 socket head.**
-  - M3x22 is the longest that fits.
-  - **Not the README's ~15 mm:** in v3.1a the head seats 16 mm up inside each post, so 15 mm doesn't reach the insert.
+- **Screws redesigned 2026-12-15: print X1 and X2 together.** A new half doesn't fit an old one. Each corner now has two
+  holes in X2's underside:
+  - **the big one closes the case:** M3x16 (M3x18 at most);
+  - **the small one, nearest the corner, mounts the case:** an insert, for an M3x16 up through whatever carries it
+    (the rover's V2).
+- **8 x M3 heat-set inserts, 6 mm long** (from the 3/4/5/6/8 kit): 4 in X1, 4 in X2's underside. The holes are 4.0 x 6.8
+  deep, so 8 mm is too long.
+- **8 x M3x16 socket head:** 4 close the case, 4 mount it.
 - **Optional, later:** three 12 mm momentary buttons (panel 4.0 mm) and stick-on rubber feet.
 
 ## Steps
 
-1. **Inserts:** melt the 4 inserts into X1's corner posts from the open side, with the M3 tip, the same way as the
-   M4s. Seat them flush with the post tops and keep them straight. Let them cool.
+1. **Inserts:** with the M3 tip, the same way as the M4s: 4 into X1 from the open side, and 4 into the small holes in
+   X2's underside. Seat them flush and keep them straight. Let them cool.
 2. **Prepare the Jetson:**
    - power off and unplug everything;
    - fit the NVMe SSD, if used (the board's underside M.2 slot);
@@ -35,8 +39,8 @@ our steps differ from that README** (marked below).
    - Don't force it, and pinch no wires.
 5. **Close** (once the buttons are wired, or plan to open it again: the 3 buttons sit in X1's roof and the MT3608
    rides inside):
-   - X2 goes on top with its recess over the board's NVMe port, so the 4 holes line up with the posts;
-   - 4 x M3x20 down through X2 into the inserts;
+   - X2 goes on top with its recess over the board's NVMe port, so the 4 big holes line up with X1's inserts;
+   - 4 x M3x16 down the 4 big holes in X2 into the inserts;
    - snug them in a cross pattern. Don't crank: the inserts sit in PETG.
 6. **Check:**
    - flip it the right way up and add the feet if wanted;
@@ -61,6 +65,9 @@ SWITCHES: Jetson 40-pin header, 3.3 V logic
   pin 30 (GND) <-- switch wire 2 of all three (joined)
 ```
 
+- **Picture:** [pictures/jetson_buttons_header.png](pictures/jetson_buttons_header.png) shows the header pins and one
+  button's circuit. Suggested jumper colours: red = 5 V, black = ground, orange = 3.3 V, and each button's signal in its
+  ring's colour (purple for the red button).
 - **DMWD wire colours (no pin markings, pre-soldered under heat-shrink):** red/black should be the LED (+/-) and
   yellow/green the switch. Prove it on each button, nothing connected to the Jetson:
   1. **Find the switch** (meter on the beep setting, no power): yellow-green beeps only while the button is held.

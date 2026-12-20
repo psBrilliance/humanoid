@@ -51,6 +51,7 @@ def v1_flat_env_cfg(
   actuator_dr: bool = False,
   gait_period=None,  # override the refined clock: (v_slow, v_fast, T_slow, T_fast)
   gait_swing_height: float | None = None,
+  mass_dr: float = 0.0,  # each leg body's mass (and inertia with it) +- this share per robot, e.g. 0.10
 ) -> ManagerBasedRlEnvCfg:
   spec = spec or V1Spec()
   cfg = make_velocity_env_cfg()
@@ -207,6 +208,18 @@ def v1_flat_env_cfg(
         func=dr.joint_armature,
         params={"asset_cfg": joints, "operation": "abs", "ranges": (0.008 * ka, 0.012 * ka)},
       )
+
+  if mass_dr:
+    # The weighed leg (2026-12-15) still has a few % to argue about (the bench's hip pitch read 8% under the CAD's
+    # sum, the knee and roll within 2%): every leg body's mass and inertia scale together (density e^(2 alpha)),
+    # per robot, so the walk can't rely on one exact leg.
+    a = (math.log(1.0 - mass_dr) / 2, math.log(1.0 + mass_dr) / 2)
+    cfg.events["leg_mass"] = EventTermCfg(
+      mode="startup",
+      func=dr.pseudo_inertia,
+      params={"asset_cfg": SceneEntityCfg("robot", body_names=(r".*_(hip_yaw_link|hip_roll_link|thigh|shin|ankle_pitch_link|foot)",)),
+              "alpha_range": a},
+    )
 
   cfg.viewer.body_name = "torso"
   cfg.viewer.distance = 1.4

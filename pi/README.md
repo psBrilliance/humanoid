@@ -8,15 +8,16 @@ The programs that talk to the motors over CAN. They run on the Raspberry Pi 3B o
 | `robstride_at.py` | read-only tool: scan the bus, read a motor's status and parameters, disable motors |
 | `robstride_move.py` | motion tool: swings, spins, soaks, the knee/ankle/hip tests, the whole leg walking in the air. Every motion run sets the motor's CAN timeout and has hard caps on torque, speed and range |
 | `robstride_can.py` | the candleLight adapter (`can0`, SocketCAN): how the tools talk to the bus, and the two sudo lines that bring it up once per boot |
+| `battery.py` | the battery watchdog: reads the PZEM-017 meter on the battery lead (volts, amps, watts, Wh; Modbus over its USB-RS485 adapter) and the DS18B20 probe on the pack, and applies the rules (under 21.6 V for 0.5 s, over 17 A for 1 s, over 50 C, or the meter silent for 2 s = STOP; averaged under 23.1 V = empty; no start above 45 C). `status`, `setup` (the 50 A shunt, the 21.6 V alarm), `rate`, `monitor`, `temp`. Not wired into the motor tools yet |
 | `robstride_legs.py` | both legs at once, one program per leg on its own core and bus (simulator-tested; not on the bench yet) |
-| `test_robstride_move_sim.py`, `test_robstride_legs_sim.py` | the tools against a simulated motor bus: no hardware, run on the PC |
+| `test_robstride_move_sim.py`, `test_robstride_legs_sim.py`, `test_battery_sim.py` | the tools against a simulated motor bus and a simulated battery meter: no hardware, run on the PC |
 | `analysis/foot_range.py` | what a hand-moved foot recording says about the ankle linkage |
 | `logs/` | the first bench logs (2026-11-23, before Robot Lab kept them in `robot-lab/media/`) |
 
-**Deploy:** Robot Lab's "Update" button (status bar) copies the three tools to the Pi and shows whether the Pi's
+**Deploy:** Robot Lab's "Update" button (status bar) copies the tools (and battery.py) to the Pi and shows whether the Pi's
 copies match these. Only with the builder.
 
-**Tests:** `./check pi` (or `cd pi && python3 -m unittest test_robstride_move_sim test_robstride_legs_sim`).
+**Tests:** `./check pi` (or `cd pi && python3 -m unittest test_robstride_move_sim test_robstride_legs_sim test_battery_sim`).
 
 **Connects to:** Robot Lab (`robot-lab/motors/runner.py` builds each test's command line), the simulator (strides
 from `sim/scripts/export_stride.py` are pasted into `robstride_move.py`; `sim/scripts/bench_fit.py` fits the motor
