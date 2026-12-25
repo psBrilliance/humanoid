@@ -1,0 +1,3286 @@
+{
+ "loads_N": [
+  20.0,
+  70.0
+ ],
+ "channel_mu": 0.0,
+ "results": [
+  {
+   "key": "cord",
+   "design": {
+    "key": "cord",
+    "title": "One cord per finger, round 10 mm spools",
+    "origin": "proven: Aero Hand Open, InMoov, prosthetic hands",
+    "finger": {
+     "key": "cord_r10",
+     "title": "One cord, springs open it (10 mm spool)",
+     "origin": "proven: Aero Hand Open, InMoov, most prosthetic hands",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.01,
+      "r_end": null
+     },
+     "arms": [
+      0.008,
+      0.006500000000000001,
+      0.0045000000000000005
+     ],
+     "springs": [
+      0.01,
+      0.015,
+      0.01
+     ],
+     "preload": [
+      0.0,
+      0.02,
+      0.012
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": "The usual underactuated finger: one cord curls all three joints; spring preload on the outer joints makes the knuckle swing first, so it wraps round what it meets."
+    },
+    "finger_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "whiffletree": false,
+    "thumb": {
+     "key": "thumb",
+     "title": "thumb curl",
+     "origin": "-",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.007,
+      0.005
+     ],
+     "springs": [
+      0.01,
+      0.012,
+      0.008
+     ],
+     "preload": [
+      0.0,
+      0.03,
+      0.02
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": ""
+    },
+    "thumb_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "channel_mu": 0.0,
+    "routing_bend": 1.5707963267948966,
+    "notes": "The usual tendon hand: a servo per finger winding one cord; springs open it.",
+    "servo_list": [
+     "index",
+     "middle",
+     "ring",
+     "little",
+     "thumb_curl",
+     "thumb_rot"
+    ]
+   },
+   "close": {
+    "close_s": 0.448,
+    "closes_fully": true,
+    "final_deg": {
+     "index": [
+      90,
+      100,
+      80
+     ],
+     "middle": [
+      90,
+      100,
+      80
+     ],
+     "ring": [
+      90,
+      100,
+      80
+     ],
+     "little": [
+      90,
+      100,
+      80
+     ]
+    },
+    "thumb_deg": [
+     46,
+     43,
+     80
+    ],
+    "servos_kg": 0.33,
+    "hand_kg": 0.249
+   },
+   "pulls": {
+    "power_20": {
+     "away from the palm": {
+      "holds_N": 153.8,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.8,
+       "middle": 20.7,
+       "ring": 26.6,
+       "little": 83.8,
+       "thumb": 29.5,
+       "palm": 53.2
+      },
+      "cords_N": {
+       "index": 118,
+       "middle": 101,
+       "ring": 122,
+       "little": 167,
+       "thumb": 95
+      },
+      "by_place": [
+       154.7,
+       166.7,
+       153.8
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 179.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.8,
+       "middle": 20.7,
+       "ring": 26.6,
+       "little": 83.8,
+       "thumb": 29.5,
+       "palm": 53.2
+      },
+      "cords_N": {
+       "index": 120,
+       "middle": 102,
+       "ring": 123,
+       "little": 129,
+       "thumb": 104
+      },
+      "by_place": [
+       223.4,
+       187.4,
+       179.6
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 154.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.8,
+       "middle": 20.7,
+       "ring": 26.6,
+       "little": 83.8,
+       "thumb": 29.5,
+       "palm": 53.2
+      },
+      "cords_N": {
+       "index": 139,
+       "middle": 106,
+       "ring": 141,
+       "little": 142,
+       "thumb": 72
+      },
+      "by_place": [
+       155.2,
+       161.9,
+       154.9
+      ]
+     },
+     "along the handle": {
+      "holds_N": 168.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.8,
+       "middle": 20.7,
+       "ring": 26.6,
+       "little": 83.8,
+       "thumb": 29.5,
+       "palm": 53.2
+      },
+      "cords_N": {
+       "index": 102,
+       "middle": 92,
+       "ring": 121,
+       "little": 63,
+       "thumb": 126
+      },
+      "by_place": [
+       168.1,
+       184.0,
+       185.3
+      ]
+     }
+    },
+    "power_30": {
+     "away from the palm": {
+      "holds_N": 138.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.0,
+       "middle": 21.7,
+       "ring": 24.4,
+       "little": 70.3,
+       "thumb": 15.9,
+       "palm": 63.0
+      },
+      "cords_N": {
+       "index": 149,
+       "middle": 145,
+       "ring": 135,
+       "little": 134,
+       "thumb": 99
+      },
+      "by_place": [
+       163.6,
+       138.7,
+       157.4
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 188.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.0,
+       "middle": 21.7,
+       "ring": 24.4,
+       "little": 70.3,
+       "thumb": 15.9,
+       "palm": 63.0
+      },
+      "cords_N": {
+       "index": 142,
+       "middle": 143,
+       "ring": 141,
+       "little": 140,
+       "thumb": 113
+      },
+      "by_place": [
+       188.4,
+       191.4,
+       211.9
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 532.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.0,
+       "middle": 21.7,
+       "ring": 24.4,
+       "little": 70.3,
+       "thumb": 15.9,
+       "palm": 63.0
+      },
+      "cords_N": {
+       "index": 114,
+       "middle": 118,
+       "ring": 118,
+       "little": 133,
+       "thumb": 92
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       532.3
+      ]
+     },
+     "along the handle": {
+      "holds_N": 175.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.0,
+       "middle": 21.7,
+       "ring": 24.4,
+       "little": 70.3,
+       "thumb": 15.9,
+       "palm": 63.0
+      },
+      "cords_N": {
+       "index": 120,
+       "middle": 144,
+       "ring": 91,
+       "little": 116,
+       "thumb": 58
+      },
+      "by_place": [
+       175.6,
+       179.6,
+       188.2
+      ]
+     }
+    },
+    "power_40": {
+     "away from the palm": {
+      "holds_N": 151.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 52.7,
+       "middle": 50.3,
+       "ring": 50.7,
+       "little": 45.3,
+       "thumb": 14.1,
+       "palm": 96.1
+      },
+      "cords_N": {
+       "index": 124,
+       "middle": 129,
+       "ring": 151,
+       "little": 160,
+       "thumb": 84
+      },
+      "by_place": [
+       175.8,
+       179.3,
+       151.1
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 170.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 52.7,
+       "middle": 50.3,
+       "ring": 50.7,
+       "little": 45.3,
+       "thumb": 14.1,
+       "palm": 96.1
+      },
+      "cords_N": {
+       "index": 134,
+       "middle": 139,
+       "ring": 140,
+       "little": 143,
+       "thumb": 107
+      },
+      "by_place": [
+       178.7,
+       170.6,
+       183.4
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 478.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 52.7,
+       "middle": 50.3,
+       "ring": 50.7,
+       "little": 45.3,
+       "thumb": 14.1,
+       "palm": 96.1
+      },
+      "cords_N": {
+       "index": 131,
+       "middle": 199,
+       "ring": 226,
+       "little": 131,
+       "thumb": 102
+      },
+      "by_place": [
+       537.1,
+       478.9,
+       488.9
+      ]
+     },
+     "along the handle": {
+      "holds_N": 168.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 52.7,
+       "middle": 50.3,
+       "ring": 50.7,
+       "little": 45.3,
+       "thumb": 14.1,
+       "palm": 96.1
+      },
+      "cords_N": {
+       "index": 85,
+       "middle": 74,
+       "ring": 57,
+       "little": 103,
+       "thumb": 65
+      },
+      "by_place": [
+       210.7,
+       168.3,
+       221.3
+      ]
+     }
+    },
+    "hook_30": {
+     "away from the palm": {
+      "holds_N": 130.8,
+      "held_to_cap": false,
+      "touching": {
+       "index": 57.9,
+       "middle": 18.4,
+       "ring": 23.7,
+       "little": 65.8,
+       "palm": 66.3
+      },
+      "cords_N": {
+       "index": 143,
+       "middle": 134,
+       "ring": 125,
+       "little": 121,
+       "thumb": 0
+      },
+      "by_place": [
+       134.5,
+       130.8,
+       140.7
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 163.8,
+      "held_to_cap": false,
+      "touching": {
+       "index": 57.9,
+       "middle": 18.4,
+       "ring": 23.7,
+       "little": 65.8,
+       "palm": 66.3
+      },
+      "cords_N": {
+       "index": 142,
+       "middle": 134,
+       "ring": 135,
+       "little": 133,
+       "thumb": 0
+      },
+      "by_place": [
+       165.2,
+       163.8,
+       176.8
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 300.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 57.9,
+       "middle": 18.4,
+       "ring": 23.7,
+       "little": 65.8,
+       "palm": 66.3
+      },
+      "cords_N": {
+       "index": 128,
+       "middle": 124,
+       "ring": 121,
+       "little": 135,
+       "thumb": 0
+      },
+      "by_place": [
+       313.3,
+       314.5,
+       300.5
+      ]
+     },
+     "along the handle": {
+      "holds_N": 159.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 57.9,
+       "middle": 18.4,
+       "ring": 23.7,
+       "little": 65.8,
+       "palm": 66.3
+      },
+      "cords_N": {
+       "index": 91,
+       "middle": 146,
+       "ring": 80,
+       "little": 141,
+       "thumb": 0
+      },
+      "by_place": [
+       159.9,
+       160.2,
+       175.5
+      ]
+     }
+    },
+    "bare_30": {
+     "away from the palm": {
+      "holds_N": 146.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.6,
+       "middle": 19.1,
+       "ring": 22.3,
+       "little": 62.4,
+       "thumb": 33.0,
+       "palm": 106.0
+      },
+      "cords_N": {
+       "index": 121,
+       "middle": 126,
+       "ring": 138,
+       "little": 156,
+       "thumb": 90
+      },
+      "by_place": [
+       169.8,
+       170.6,
+       146.7
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 161.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.6,
+       "middle": 19.1,
+       "ring": 22.3,
+       "little": 62.4,
+       "thumb": 33.0,
+       "palm": 106.0
+      },
+      "cords_N": {
+       "index": 120,
+       "middle": 126,
+       "ring": 128,
+       "little": 137,
+       "thumb": 95
+      },
+      "by_place": [
+       185.2,
+       184.3,
+       161.6
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 298.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.6,
+       "middle": 19.1,
+       "ring": 22.3,
+       "little": 62.4,
+       "thumb": 33.0,
+       "palm": 106.0
+      },
+      "cords_N": {
+       "index": 126,
+       "middle": 134,
+       "ring": 146,
+       "little": 199,
+       "thumb": 106
+      },
+      "by_place": [
+       394.4,
+       390.8,
+       298.3
+      ]
+     },
+     "along the handle": {
+      "holds_N": 98.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.6,
+       "middle": 19.1,
+       "ring": 22.3,
+       "little": 62.4,
+       "thumb": 33.0,
+       "palm": 106.0
+      },
+      "cords_N": {
+       "index": 101,
+       "middle": 120,
+       "ring": 103,
+       "little": 99,
+       "thumb": 101
+      },
+      "by_place": [
+       102.1,
+       100.9,
+       98.2
+      ]
+     }
+    }
+   },
+   "weakest": {
+    "power": "away from the palm",
+    "hook": "away from the palm"
+   },
+   "effort": {
+    "power": 0.7,
+    "hook": 0.7
+   },
+   "effort_by_load": {
+    "power_20": 0.425,
+    "power_70": 0.7,
+    "hook_20": 0.275,
+    "hook_70": 0.7
+   },
+   "effort_set_by": {
+    "power_20": "along the handle",
+    "power_70": "away from the palm",
+    "hook_20": "toward the fingertips",
+    "hook_70": "away from the palm"
+   },
+   "hold_position": {
+    "20": {
+     "holds": true,
+     "amps": 2.46,
+     "moved_mm": 3.4
+    },
+    "70": {
+     "holds": true,
+     "amps": 7.18,
+     "moved_mm": 6.1
+    }
+   },
+   "yank": {
+    "survives_N": 131,
+    "capped": false,
+    "peak_cord_N": 164,
+    "servo_gave_deg": 7.7,
+    "by_place": [
+     150,
+     131,
+     141
+    ]
+   }
+  },
+  {
+   "key": "linkage",
+   "design": {
+    "key": "linkage",
+    "title": "Linkage fingers",
+    "origin": "proven: Inspire RH56 (a screw actuator per finger there)",
+    "finger": {
+     "key": "linkage_r5",
+     "title": "Linkage: one fixed curl path, pulled at the knuckle",
+     "origin": "proven: Inspire RH56 (with a screw actuator there)",
+     "drive": "coupled",
+     "spool": {
+      "r_start": 0.005,
+      "r_end": null
+     },
+     "arms": [
+      0.01,
+      0.0,
+      0.0
+     ],
+     "springs": [
+      0.02,
+      0.0,
+      0.0
+     ],
+     "preload": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": "Links tie the joints together (PIP = 1.1 x MCP, DIP = 0.8 x PIP): precise and stiff, but the finger can't change its shape to fit what it holds."
+    },
+    "finger_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "whiffletree": false,
+    "thumb": {
+     "key": "thumb",
+     "title": "thumb curl",
+     "origin": "-",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.007,
+      0.005
+     ],
+     "springs": [
+      0.01,
+      0.012,
+      0.008
+     ],
+     "preload": [
+      0.0,
+      0.03,
+      0.02
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": ""
+    },
+    "thumb_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "channel_mu": 0.0,
+    "routing_bend": 1.5707963267948966,
+    "notes": "Each finger curls on one fixed path, pulled at the knuckle: stiff and precise, but it can't change shape to fit what it holds.",
+    "servo_list": [
+     "index",
+     "middle",
+     "ring",
+     "little",
+     "thumb_curl",
+     "thumb_rot"
+    ]
+   },
+   "close": {
+    "close_s": 0.456,
+    "closes_fully": true,
+    "final_deg": {
+     "index": [
+      90,
+      98,
+      79
+     ],
+     "middle": [
+      90,
+      98,
+      79
+     ],
+     "ring": [
+      90,
+      98,
+      79
+     ],
+     "little": [
+      90,
+      98,
+      79
+     ]
+    },
+    "thumb_deg": [
+     46,
+     43,
+     80
+    ],
+    "servos_kg": 0.33,
+    "hand_kg": 0.249
+   },
+   "pulls": {
+    "power_20": {
+     "away from the palm": {
+      "holds_N": 195.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.4,
+       "middle": 29.7,
+       "ring": 54.5,
+       "little": 87.1,
+       "thumb": 39.9,
+       "palm": 56.8
+      },
+      "cords_N": {
+       "index": 220,
+       "middle": 146,
+       "ring": 149,
+       "little": 244,
+       "thumb": 104
+      },
+      "by_place": [
+       195.1,
+       227.3,
+       208.2
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 280.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.4,
+       "middle": 29.7,
+       "ring": 54.5,
+       "little": 87.1,
+       "thumb": 39.9,
+       "palm": 56.8
+      },
+      "cords_N": {
+       "index": 166,
+       "middle": 86,
+       "ring": 234,
+       "little": 270,
+       "thumb": 103
+      },
+      "by_place": [
+       314.4,
+       363.7,
+       280.9
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 203.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.4,
+       "middle": 29.7,
+       "ring": 54.5,
+       "little": 87.1,
+       "thumb": 39.9,
+       "palm": 56.8
+      },
+      "cords_N": {
+       "index": 162,
+       "middle": 119,
+       "ring": 134,
+       "little": 201,
+       "thumb": 71
+      },
+      "by_place": [
+       203.0,
+       209.9,
+       273.5
+      ]
+     },
+     "along the handle": {
+      "holds_N": 188.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 24.4,
+       "middle": 29.7,
+       "ring": 54.5,
+       "little": 87.1,
+       "thumb": 39.9,
+       "palm": 56.8
+      },
+      "cords_N": {
+       "index": 123,
+       "middle": 85,
+       "ring": 120,
+       "little": 174,
+       "thumb": 101
+      },
+      "by_place": [
+       188.7,
+       202.6,
+       191.8
+      ]
+     }
+    },
+    "power_30": {
+     "away from the palm": {
+      "holds_N": 219.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 36.6,
+       "middle": 40.4,
+       "ring": 48.2,
+       "little": 71.4,
+       "thumb": 31.5,
+       "palm": 132.1
+      },
+      "cords_N": {
+       "index": 248,
+       "middle": 281,
+       "ring": 301,
+       "little": 294,
+       "thumb": 58
+      },
+      "by_place": [
+       243.2,
+       237.2,
+       219.4
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 312.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 36.6,
+       "middle": 40.4,
+       "ring": 48.2,
+       "little": 71.4,
+       "thumb": 31.5,
+       "palm": 132.1
+      },
+      "cords_N": {
+       "index": 256,
+       "middle": 254,
+       "ring": 334,
+       "little": 302,
+       "thumb": 118
+      },
+      "by_place": [
+       321.8,
+       320.7,
+       312.1
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 282.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 36.6,
+       "middle": 40.4,
+       "ring": 48.2,
+       "little": 71.4,
+       "thumb": 31.5,
+       "palm": 132.1
+      },
+      "cords_N": {
+       "index": 209,
+       "middle": 243,
+       "ring": 235,
+       "little": 204,
+       "thumb": 19
+      },
+      "by_place": [
+       316.7,
+       282.0,
+       311.8
+      ]
+     },
+     "along the handle": {
+      "holds_N": 230.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 36.6,
+       "middle": 40.4,
+       "ring": 48.2,
+       "little": 71.4,
+       "thumb": 31.5,
+       "palm": 132.1
+      },
+      "cords_N": {
+       "index": 214,
+       "middle": 216,
+       "ring": 214,
+       "little": 207,
+       "thumb": 96
+      },
+      "by_place": [
+       235.0,
+       230.4,
+       236.1
+      ]
+     }
+    },
+    "power_40": {
+     "away from the palm": {
+      "holds_N": 128.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 30.7,
+       "middle": 30.8,
+       "ring": 33.5,
+       "little": 32.0,
+       "thumb": 18.0,
+       "palm": 141.0
+      },
+      "cords_N": {
+       "index": 207,
+       "middle": 237,
+       "ring": 243,
+       "little": 182,
+       "thumb": 43
+      },
+      "by_place": [
+       157.6,
+       128.9,
+       144.2
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 247.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 30.7,
+       "middle": 30.8,
+       "ring": 33.5,
+       "little": 32.0,
+       "thumb": 18.0,
+       "palm": 141.0
+      },
+      "cords_N": {
+       "index": 237,
+       "middle": 244,
+       "ring": 292,
+       "little": 289,
+       "thumb": 94
+      },
+      "by_place": [
+       269.6,
+       269.7,
+       247.6
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 500.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 30.7,
+       "middle": 30.8,
+       "ring": 33.5,
+       "little": 32.0,
+       "thumb": 18.0,
+       "palm": 141.0
+      },
+      "cords_N": {
+       "index": 218,
+       "middle": 231,
+       "ring": 224,
+       "little": 201,
+       "thumb": 86
+      },
+      "by_place": [
+       600.0,
+       597.0,
+       500.4
+      ]
+     },
+     "along the handle": {
+      "holds_N": 188.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 30.7,
+       "middle": 30.8,
+       "ring": 33.5,
+       "little": 32.0,
+       "thumb": 18.0,
+       "palm": 141.0
+      },
+      "cords_N": {
+       "index": 210,
+       "middle": 222,
+       "ring": 219,
+       "little": 202,
+       "thumb": 79
+      },
+      "by_place": [
+       200.6,
+       201.1,
+       188.9
+      ]
+     }
+    },
+    "hook_30": {
+     "away from the palm": {
+      "holds_N": 135.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 48.4,
+       "middle": 43.1,
+       "ring": 50.3,
+       "little": 93.4,
+       "palm": 53.5
+      },
+      "cords_N": {
+       "index": 299,
+       "middle": 291,
+       "ring": 274,
+       "little": 236,
+       "thumb": 0
+      },
+      "by_place": [
+       172.5,
+       135.9,
+       198.7
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 221.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 48.4,
+       "middle": 43.1,
+       "ring": 50.3,
+       "little": 93.4,
+       "palm": 53.5
+      },
+      "cords_N": {
+       "index": 275,
+       "middle": 214,
+       "ring": 220,
+       "little": 223,
+       "thumb": 0
+      },
+      "by_place": [
+       252.9,
+       221.3,
+       243.5
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 295.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 48.4,
+       "middle": 43.1,
+       "ring": 50.3,
+       "little": 93.4,
+       "palm": 53.5
+      },
+      "cords_N": {
+       "index": 218,
+       "middle": 225,
+       "ring": 222,
+       "little": 171,
+       "thumb": 0
+      },
+      "by_place": [
+       314.6,
+       295.7,
+       314.7
+      ]
+     },
+     "along the handle": {
+      "holds_N": 176.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 48.4,
+       "middle": 43.1,
+       "ring": 50.3,
+       "little": 93.4,
+       "palm": 53.5
+      },
+      "cords_N": {
+       "index": 214,
+       "middle": 215,
+       "ring": 223,
+       "little": 193,
+       "thumb": 0
+      },
+      "by_place": [
+       206.0,
+       176.9,
+       205.9
+      ]
+     }
+    },
+    "bare_30": {
+     "away from the palm": {
+      "holds_N": 131.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 35.4,
+       "middle": 33.8,
+       "ring": 34.4,
+       "little": 37.0,
+       "thumb": 31.5,
+       "palm": 160.8
+      },
+      "cords_N": {
+       "index": 228,
+       "middle": 246,
+       "ring": 259,
+       "little": 238,
+       "thumb": 79
+      },
+      "by_place": [
+       227.1,
+       131.7,
+       202.4
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 122.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 35.4,
+       "middle": 33.8,
+       "ring": 34.4,
+       "little": 37.0,
+       "thumb": 31.5,
+       "palm": 160.8
+      },
+      "cords_N": {
+       "index": 207,
+       "middle": 199,
+       "ring": 196,
+       "little": 242,
+       "thumb": 114
+      },
+      "by_place": [
+       292.1,
+       122.1,
+       271.6
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 161.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 35.4,
+       "middle": 33.8,
+       "ring": 34.4,
+       "little": 37.0,
+       "thumb": 31.5,
+       "palm": 160.8
+      },
+      "cords_N": {
+       "index": 205,
+       "middle": 235,
+       "ring": 222,
+       "little": 190,
+       "thumb": 12
+      },
+      "by_place": [
+       161.0,
+       365.2,
+       172.7
+      ]
+     },
+     "along the handle": {
+      "holds_N": 112.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 35.4,
+       "middle": 33.8,
+       "ring": 34.4,
+       "little": 37.0,
+       "thumb": 31.5,
+       "palm": 160.8
+      },
+      "cords_N": {
+       "index": 207,
+       "middle": 218,
+       "ring": 218,
+       "little": 188,
+       "thumb": 72
+      },
+      "by_place": [
+       131.3,
+       112.9,
+       135.5
+      ]
+     }
+    }
+   },
+   "weakest": {
+    "power": "away from the palm",
+    "hook": "away from the palm"
+   },
+   "effort": {
+    "power": 0.375,
+    "hook": 0.8
+   },
+   "effort_by_load": {
+    "power_20": 0.325,
+    "power_70": 0.375,
+    "hook_20": 0.325,
+    "hook_70": 0.8
+   },
+   "effort_set_by": {
+    "power_20": "along the handle",
+    "power_70": "along the handle",
+    "hook_20": "away from the palm",
+    "hook_70": "away from the palm"
+   },
+   "hold_position": {
+    "20": {
+     "holds": false,
+     "amps": null,
+     "moved_mm": null
+    },
+    "70": {
+     "holds": false,
+     "amps": null,
+     "moved_mm": null
+    }
+   },
+   "yank": {
+    "survives_N": 206,
+    "capped": false,
+    "peak_cord_N": 334,
+    "servo_gave_deg": 11.8,
+    "by_place": [
+     244,
+     234,
+     206
+    ]
+   }
+  },
+  {
+   "key": "spiral",
+   "design": {
+    "key": "spiral",
+    "title": "Ours: spiral spools (15 -> 5 mm)",
+    "origin": "ours",
+    "finger": {
+     "key": "spiral",
+     "title": "Ours: one cord on a spiral spool (15 -> 5 mm)",
+     "origin": "ours",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.006500000000000001,
+      0.0045000000000000005
+     ],
+     "springs": [
+      0.01,
+      0.015,
+      0.01
+     ],
+     "preload": [
+      0.0,
+      0.02,
+      0.012
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": "The cord comes off a big radius first (fast while the finger swings shut) and a small one last (strong once it grips): the speed-vs-force trade of a hobby servo, moved to where it matters."
+    },
+    "finger_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "whiffletree": false,
+    "thumb": {
+     "key": "thumb",
+     "title": "thumb curl",
+     "origin": "-",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.007,
+      0.005
+     ],
+     "springs": [
+      0.01,
+      0.012,
+      0.008
+     ],
+     "preload": [
+      0.0,
+      0.03,
+      0.02
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": ""
+    },
+    "thumb_servo": {
+     "name": "MG996R at 6 V",
+     "stall": 1.08,
+     "no_load_speed": 7.0,
+     "travel": 3.141592653589793,
+     "inertia": 0.0065,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.5,
+     "volts": 6.0,
+     "torque_limit": false
+    },
+    "channel_mu": 0.0,
+    "routing_bend": 1.5707963267948966,
+    "notes": "One cord per finger off a spiral spool: big radius while the finger swings shut (fast), small once it grips (strong).",
+    "servo_list": [
+     "index",
+     "middle",
+     "ring",
+     "little",
+     "thumb_curl",
+     "thumb_rot"
+    ]
+   },
+   "close": {
+    "close_s": 0.41,
+    "closes_fully": true,
+    "final_deg": {
+     "index": [
+      90,
+      100,
+      80
+     ],
+     "middle": [
+      90,
+      100,
+      80
+     ],
+     "ring": [
+      90,
+      100,
+      80
+     ],
+     "little": [
+      90,
+      100,
+      80
+     ]
+    },
+    "thumb_deg": [
+     46,
+     43,
+     80
+    ],
+    "servos_kg": 0.33,
+    "hand_kg": 0.249
+   },
+   "pulls": {
+    "power_20": {
+     "away from the palm": {
+      "holds_N": 221.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 33.7,
+       "middle": 32.5,
+       "ring": 37.8,
+       "little": 96.8,
+       "thumb": 31.9,
+       "palm": 133.6
+      },
+      "cords_N": {
+       "index": 186,
+       "middle": 195,
+       "ring": 187,
+       "little": 184,
+       "thumb": 138
+      },
+      "by_place": [
+       221.6,
+       239.5,
+       225.5
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 223.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 33.7,
+       "middle": 32.5,
+       "ring": 37.8,
+       "little": 96.8,
+       "thumb": 31.9,
+       "palm": 133.6
+      },
+      "cords_N": {
+       "index": 151,
+       "middle": 175,
+       "ring": 231,
+       "little": 151,
+       "thumb": 113
+      },
+      "by_place": [
+       231.8,
+       223.4,
+       258.7
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 234.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 33.7,
+       "middle": 32.5,
+       "ring": 37.8,
+       "little": 96.8,
+       "thumb": 31.9,
+       "palm": 133.6
+      },
+      "cords_N": {
+       "index": 177,
+       "middle": 190,
+       "ring": 194,
+       "little": 184,
+       "thumb": 115
+      },
+      "by_place": [
+       234.4,
+       241.5,
+       238.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 253.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 33.7,
+       "middle": 32.5,
+       "ring": 37.8,
+       "little": 96.8,
+       "thumb": 31.9,
+       "palm": 133.6
+      },
+      "cords_N": {
+       "index": 207,
+       "middle": 162,
+       "ring": 163,
+       "little": 112,
+       "thumb": 102
+      },
+      "by_place": [
+       253.3,
+       265.7,
+       293.4
+      ]
+     }
+    },
+    "power_30": {
+     "away from the palm": {
+      "holds_N": 189.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 69.5,
+       "middle": 27.8,
+       "ring": 32.7,
+       "little": 77.6,
+       "thumb": 33.0,
+       "palm": 113.8
+      },
+      "cords_N": {
+       "index": 156,
+       "middle": 180,
+       "ring": 185,
+       "little": 156,
+       "thumb": 87
+      },
+      "by_place": [
+       218.9,
+       217.6,
+       189.7
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 253.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 69.5,
+       "middle": 27.8,
+       "ring": 32.7,
+       "little": 77.6,
+       "thumb": 33.0,
+       "palm": 113.8
+      },
+      "cords_N": {
+       "index": 165,
+       "middle": 190,
+       "ring": 178,
+       "little": 139,
+       "thumb": 112
+      },
+      "by_place": [
+       258.0,
+       256.1,
+       253.5
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 575.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 69.5,
+       "middle": 27.8,
+       "ring": 32.7,
+       "little": 77.6,
+       "thumb": 33.0,
+       "palm": 113.8
+      },
+      "cords_N": {
+       "index": 141,
+       "middle": 147,
+       "ring": 140,
+       "little": 132,
+       "thumb": 96
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       575.5
+      ]
+     },
+     "along the handle": {
+      "holds_N": 237.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 69.5,
+       "middle": 27.8,
+       "ring": 32.7,
+       "little": 77.6,
+       "thumb": 33.0,
+       "palm": 113.8
+      },
+      "cords_N": {
+       "index": 163,
+       "middle": 139,
+       "ring": 187,
+       "little": 75,
+       "thumb": 88
+      },
+      "by_place": [
+       237.5,
+       242.1,
+       243.6
+      ]
+     }
+    },
+    "power_40": {
+     "away from the palm": {
+      "holds_N": 162.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 64.2,
+       "middle": 65.4,
+       "ring": 64.3,
+       "little": 47.8,
+       "thumb": 13.6,
+       "palm": 113.1
+      },
+      "cords_N": {
+       "index": 149,
+       "middle": 164,
+       "ring": 177,
+       "little": 151,
+       "thumb": 95
+      },
+      "by_place": [
+       193.3,
+       200.0,
+       162.6
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 187.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 64.2,
+       "middle": 65.4,
+       "ring": 64.3,
+       "little": 47.8,
+       "thumb": 13.6,
+       "palm": 113.1
+      },
+      "cords_N": {
+       "index": 150,
+       "middle": 169,
+       "ring": 161,
+       "little": 137,
+       "thumb": 82
+      },
+      "by_place": [
+       197.2,
+       187.9,
+       202.0
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 522.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 64.2,
+       "middle": 65.4,
+       "ring": 64.3,
+       "little": 47.8,
+       "thumb": 13.6,
+       "palm": 113.1
+      },
+      "cords_N": {
+       "index": 172,
+       "middle": 251,
+       "ring": 269,
+       "little": 172,
+       "thumb": 111
+      },
+      "by_place": [
+       581.2,
+       522.1,
+       523.4
+      ]
+     },
+     "along the handle": {
+      "holds_N": 191.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 64.2,
+       "middle": 65.4,
+       "ring": 64.3,
+       "little": 47.8,
+       "thumb": 13.6,
+       "palm": 113.1
+      },
+      "cords_N": {
+       "index": 80,
+       "middle": 168,
+       "ring": 56,
+       "little": 18,
+       "thumb": 124
+      },
+      "by_place": [
+       249.7,
+       191.3,
+       233.1
+      ]
+     }
+    },
+    "hook_30": {
+     "away from the palm": {
+      "holds_N": 173.8,
+      "held_to_cap": false,
+      "touching": {
+       "index": 59.2,
+       "middle": 24.2,
+       "ring": 31.6,
+       "little": 73.5,
+       "palm": 98.3
+      },
+      "cords_N": {
+       "index": 204,
+       "middle": 202,
+       "ring": 175,
+       "little": 141,
+       "thumb": 0
+      },
+      "by_place": [
+       177.7,
+       173.8,
+       176.2
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 211.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 59.2,
+       "middle": 24.2,
+       "ring": 31.6,
+       "little": 73.5,
+       "palm": 98.3
+      },
+      "cords_N": {
+       "index": 175,
+       "middle": 200,
+       "ring": 181,
+       "little": 141,
+       "thumb": 0
+      },
+      "by_place": [
+       211.9,
+       215.7,
+       227.0
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 365.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 59.2,
+       "middle": 24.2,
+       "ring": 31.6,
+       "little": 73.5,
+       "palm": 98.3
+      },
+      "cords_N": {
+       "index": 166,
+       "middle": 117,
+       "ring": 172,
+       "little": 140,
+       "thumb": 0
+      },
+      "by_place": [
+       387.5,
+       377.1,
+       365.3
+      ]
+     },
+     "along the handle": {
+      "holds_N": 208.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 59.2,
+       "middle": 24.2,
+       "ring": 31.6,
+       "little": 73.5,
+       "palm": 98.3
+      },
+      "cords_N": {
+       "index": 101,
+       "middle": 128,
+       "ring": 195,
+       "little": 59,
+       "thumb": 0
+      },
+      "by_place": [
+       212.4,
+       208.5,
+       234.6
+      ]
+     }
+    },
+    "bare_30": {
+     "away from the palm": {
+      "holds_N": 177.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 68.8,
+       "middle": 27.8,
+       "ring": 32.9,
+       "little": 75.7,
+       "thumb": 32.8,
+       "palm": 117.7
+      },
+      "cords_N": {
+       "index": 163,
+       "middle": 182,
+       "ring": 193,
+       "little": 162,
+       "thumb": 95
+      },
+      "by_place": [
+       209.5,
+       206.1,
+       177.6
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 210.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 68.8,
+       "middle": 27.8,
+       "ring": 32.9,
+       "little": 75.7,
+       "thumb": 32.8,
+       "palm": 117.7
+      },
+      "cords_N": {
+       "index": 160,
+       "middle": 197,
+       "ring": 171,
+       "little": 143,
+       "thumb": 94
+      },
+      "by_place": [
+       234.3,
+       232.4,
+       210.0
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 364.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 68.8,
+       "middle": 27.8,
+       "ring": 32.9,
+       "little": 75.7,
+       "thumb": 32.8,
+       "palm": 117.7
+      },
+      "cords_N": {
+       "index": 155,
+       "middle": 180,
+       "ring": 185,
+       "little": 194,
+       "thumb": 103
+      },
+      "by_place": [
+       478.7,
+       465.8,
+       364.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 126.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 68.8,
+       "middle": 27.8,
+       "ring": 32.9,
+       "little": 75.7,
+       "thumb": 32.8,
+       "palm": 117.7
+      },
+      "cords_N": {
+       "index": 134,
+       "middle": 144,
+       "ring": 165,
+       "little": 116,
+       "thumb": 99
+      },
+      "by_place": [
+       132.5,
+       126.9,
+       128.6
+      ]
+     }
+    }
+   },
+   "weakest": {
+    "power": "away from the palm",
+    "hook": "away from the palm"
+   },
+   "effort": {
+    "power": 0.6,
+    "hook": 0.6
+   },
+   "effort_by_load": {
+    "power_20": 0.325,
+    "power_70": 0.6,
+    "hook_20": 0.275,
+    "hook_70": 0.6
+   },
+   "effort_set_by": {
+    "power_20": "along the handle",
+    "power_70": "along the handle",
+    "hook_20": "toward the fingertips",
+    "hook_70": "away from the palm"
+   },
+   "hold_position": {
+    "20": {
+     "holds": true,
+     "amps": 2.19,
+     "moved_mm": 3.8
+    },
+    "70": {
+     "holds": true,
+     "amps": 6.28,
+     "moved_mm": 6.2
+    }
+   },
+   "yank": {
+    "survives_N": 188,
+    "capped": false,
+    "peak_cord_N": 247,
+    "servo_gave_deg": 17.4,
+    "by_place": [
+     216,
+     216,
+     188
+    ]
+   }
+  },
+  {
+   "key": "spiral_bus",
+   "design": {
+    "key": "spiral_bus",
+    "title": "Ours on STS3215 bus servos",
+    "origin": "ours, with the servo the SO-100 arm uses",
+    "finger": {
+     "key": "spiral",
+     "title": "Ours: one cord on a spiral spool (15 -> 5 mm)",
+     "origin": "ours",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.006500000000000001,
+      0.0045000000000000005
+     ],
+     "springs": [
+      0.01,
+      0.015,
+      0.01
+     ],
+     "preload": [
+      0.0,
+      0.02,
+      0.012
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": "The cord comes off a big radius first (fast while the finger swings shut) and a small one last (strong once it grips): the speed-vs-force trade of a hobby servo, moved to where it matters."
+    },
+    "finger_servo": {
+     "name": "Feetech STS3215 bus servo at 7.4 V",
+     "stall": 1.91,
+     "no_load_speed": 4.7,
+     "travel": 3.141592653589793,
+     "inertia": 0.012,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.7,
+     "volts": 7.4,
+     "torque_limit": true
+    },
+    "whiffletree": false,
+    "thumb": {
+     "key": "thumb",
+     "title": "thumb curl",
+     "origin": "-",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.007,
+      0.005
+     ],
+     "springs": [
+      0.01,
+      0.012,
+      0.008
+     ],
+     "preload": [
+      0.0,
+      0.03,
+      0.02
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": ""
+    },
+    "thumb_servo": {
+     "name": "Feetech STS3215 bus servo at 7.4 V",
+     "stall": 1.91,
+     "no_load_speed": 4.7,
+     "travel": 3.141592653589793,
+     "inertia": 0.012,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.7,
+     "volts": 7.4,
+     "torque_limit": true
+    },
+    "channel_mu": 0.0,
+    "routing_bend": 1.5707963267948966,
+    "notes": "The same hand on bus servos: 77% more torque than an MG996R, and a torque limit, so the grip strength can be set (and read back) instead of every servo stalling at full current.",
+    "servo_list": [
+     "index",
+     "middle",
+     "ring",
+     "little",
+     "thumb_curl",
+     "thumb_rot"
+    ]
+   },
+   "close": {
+    "close_s": 0.566,
+    "closes_fully": true,
+    "final_deg": {
+     "index": [
+      90,
+      100,
+      80
+     ],
+     "middle": [
+      90,
+      100,
+      80
+     ],
+     "ring": [
+      90,
+      100,
+      80
+     ],
+     "little": [
+      90,
+      100,
+      80
+     ]
+    },
+    "thumb_deg": [
+     45,
+     45,
+     80
+    ],
+    "servos_kg": 0.33,
+    "hand_kg": 0.249
+   },
+   "pulls": {
+    "power_20": {
+     "away from the palm": {
+      "holds_N": 357.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 123.2,
+       "middle": 50.2,
+       "ring": 61.5,
+       "little": 163.5,
+       "thumb": 64.2,
+       "palm": 196.4
+      },
+      "cords_N": {
+       "index": 356,
+       "middle": 328,
+       "ring": 377,
+       "little": 299,
+       "thumb": 178
+      },
+      "by_place": [
+       397.3,
+       435.8,
+       357.5
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 351.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 123.2,
+       "middle": 50.2,
+       "ring": 61.5,
+       "little": 163.5,
+       "thumb": 64.2,
+       "palm": 196.4
+      },
+      "cords_N": {
+       "index": 336,
+       "middle": 278,
+       "ring": 292,
+       "little": 259,
+       "thumb": 187
+      },
+      "by_place": [
+       581.6,
+       351.6,
+       497.8
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 407.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 123.2,
+       "middle": 50.2,
+       "ring": 61.5,
+       "little": 163.5,
+       "thumb": 64.2,
+       "palm": 196.4
+      },
+      "cords_N": {
+       "index": 358,
+       "middle": 337,
+       "ring": 374,
+       "little": 312,
+       "thumb": 180
+      },
+      "by_place": [
+       426.4,
+       441.2,
+       407.2
+      ]
+     },
+     "along the handle": {
+      "holds_N": 468.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 123.2,
+       "middle": 50.2,
+       "ring": 61.5,
+       "little": 163.5,
+       "thumb": 64.2,
+       "palm": 196.4
+      },
+      "cords_N": {
+       "index": 355,
+       "middle": 201,
+       "ring": 325,
+       "little": 143,
+       "thumb": 224
+      },
+      "by_place": [
+       468.5,
+       485.2,
+       477.7
+      ]
+     }
+    },
+    "power_30": {
+     "away from the palm": {
+      "holds_N": 333.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.0,
+       "middle": 64.5,
+       "ring": 172.7,
+       "little": 118.7,
+       "thumb": 53.6,
+       "palm": 231.9
+      },
+      "cords_N": {
+       "index": 288,
+       "middle": 339,
+       "ring": 344,
+       "little": 290,
+       "thumb": 161
+      },
+      "by_place": [
+       382.6,
+       399.0,
+       333.0
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 451.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.0,
+       "middle": 64.5,
+       "ring": 172.7,
+       "little": 118.7,
+       "thumb": 53.6,
+       "palm": 231.9
+      },
+      "cords_N": {
+       "index": 286,
+       "middle": 343,
+       "ring": 314,
+       "little": 245,
+       "thumb": 169
+      },
+      "by_place": [
+       477.3,
+       472.0,
+       451.4
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 600.0,
+      "held_to_cap": true,
+      "touching": {
+       "index": 168.0,
+       "middle": 64.5,
+       "ring": 172.7,
+       "little": 118.7,
+       "thumb": 53.6,
+       "palm": 231.9
+      },
+      "cords_N": {
+       "index": 261,
+       "middle": 279,
+       "ring": 269,
+       "little": 230,
+       "thumb": 169
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       600.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 436.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.0,
+       "middle": 64.5,
+       "ring": 172.7,
+       "little": 118.7,
+       "thumb": 53.6,
+       "palm": 231.9
+      },
+      "cords_N": {
+       "index": 234,
+       "middle": 277,
+       "ring": 360,
+       "little": 172,
+       "thumb": 162
+      },
+      "by_place": [
+       444.4,
+       436.9,
+       444.5
+      ]
+     }
+    },
+    "power_40": {
+     "away from the palm": {
+      "holds_N": 280.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.2,
+       "middle": 75.0,
+       "ring": 63.3,
+       "little": 83.2,
+       "thumb": 76.8,
+       "palm": 254.6
+      },
+      "cords_N": {
+       "index": 253,
+       "middle": 294,
+       "ring": 303,
+       "little": 257,
+       "thumb": 159
+      },
+      "by_place": [
+       313.6,
+       321.3,
+       280.9
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 358.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.2,
+       "middle": 75.0,
+       "ring": 63.3,
+       "little": 83.2,
+       "thumb": 76.8,
+       "palm": 254.6
+      },
+      "cords_N": {
+       "index": 263,
+       "middle": 298,
+       "ring": 288,
+       "little": 246,
+       "thumb": 182
+      },
+      "by_place": [
+       368.1,
+       361.4,
+       358.0
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 600.0,
+      "held_to_cap": true,
+      "touching": {
+       "index": 67.2,
+       "middle": 75.0,
+       "ring": 63.3,
+       "little": 83.2,
+       "thumb": 76.8,
+       "palm": 254.6
+      },
+      "cords_N": {
+       "index": 231,
+       "middle": 253,
+       "ring": 239,
+       "little": 201,
+       "thumb": 157
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       600.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 445.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 67.2,
+       "middle": 75.0,
+       "ring": 63.3,
+       "little": 83.2,
+       "thumb": 76.8,
+       "palm": 254.6
+      },
+      "cords_N": {
+       "index": 231,
+       "middle": 266,
+       "ring": 181,
+       "little": 160,
+       "thumb": 158
+      },
+      "by_place": [
+       448.7,
+       458.0,
+       445.6
+      ]
+     }
+    },
+    "hook_30": {
+     "away from the palm": {
+      "holds_N": 313.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.7,
+       "middle": 65.7,
+       "ring": 174.7,
+       "little": 126.9,
+       "palm": 183.6
+      },
+      "cords_N": {
+       "index": 289,
+       "middle": 335,
+       "ring": 342,
+       "little": 291,
+       "thumb": 0
+      },
+      "by_place": [
+       323.5,
+       314.5,
+       313.4
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 385.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.7,
+       "middle": 65.7,
+       "ring": 174.7,
+       "little": 126.9,
+       "palm": 183.6
+      },
+      "cords_N": {
+       "index": 319,
+       "middle": 376,
+       "ring": 335,
+       "little": 260,
+       "thumb": 0
+      },
+      "by_place": [
+       388.4,
+       385.2,
+       396.1
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 600.0,
+      "held_to_cap": true,
+      "touching": {
+       "index": 168.7,
+       "middle": 65.7,
+       "ring": 174.7,
+       "little": 126.9,
+       "palm": 183.6
+      },
+      "cords_N": {
+       "index": 285,
+       "middle": 301,
+       "ring": 293,
+       "little": 245,
+       "thumb": 0
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       600.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 384.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 168.7,
+       "middle": 65.7,
+       "ring": 174.7,
+       "little": 126.9,
+       "palm": 183.6
+      },
+      "cords_N": {
+       "index": 315,
+       "middle": 325,
+       "ring": 328,
+       "little": 255,
+       "thumb": 0
+      },
+      "by_place": [
+       386.4,
+       395.2,
+       384.5
+      ]
+     }
+    },
+    "bare_30": {
+     "away from the palm": {
+      "holds_N": 312.4,
+      "held_to_cap": false,
+      "touching": {
+       "index": 166.2,
+       "middle": 57.1,
+       "ring": 68.7,
+       "little": 132.4,
+       "thumb": 58.9,
+       "palm": 216.1
+      },
+      "cords_N": {
+       "index": 295,
+       "middle": 340,
+       "ring": 347,
+       "little": 300,
+       "thumb": 168
+      },
+      "by_place": [
+       362.5,
+       374.8,
+       312.4
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 398.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 166.2,
+       "middle": 57.1,
+       "ring": 68.7,
+       "little": 132.4,
+       "thumb": 58.9,
+       "palm": 216.1
+      },
+      "cords_N": {
+       "index": 284,
+       "middle": 345,
+       "ring": 320,
+       "little": 254,
+       "thumb": 168
+      },
+      "by_place": [
+       429.8,
+       426.5,
+       398.1
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 600.0,
+      "held_to_cap": true,
+      "touching": {
+       "index": 166.2,
+       "middle": 57.1,
+       "ring": 68.7,
+       "little": 132.4,
+       "thumb": 58.9,
+       "palm": 216.1
+      },
+      "cords_N": {
+       "index": 270,
+       "middle": 292,
+       "ring": 280,
+       "little": 230,
+       "thumb": 168
+      },
+      "by_place": [
+       600.0,
+       600.0,
+       600.0
+      ]
+     },
+     "along the handle": {
+      "holds_N": 244.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 166.2,
+       "middle": 57.1,
+       "ring": 68.7,
+       "little": 132.4,
+       "thumb": 58.9,
+       "palm": 216.1
+      },
+      "cords_N": {
+       "index": 306,
+       "middle": 326,
+       "ring": 311,
+       "little": 256,
+       "thumb": 193
+      },
+      "by_place": [
+       244.9,
+       246.8,
+       251.2
+      ]
+     }
+    }
+   },
+   "weakest": {
+    "power": "away from the palm",
+    "hook": "away from the palm"
+   },
+   "effort": {
+    "power": 0.275,
+    "hook": 0.275
+   },
+   "effort_by_load": {
+    "power_20": 0.275,
+    "power_70": 0.275,
+    "hook_20": 0.275,
+    "hook_70": 0.275
+   },
+   "effort_set_by": {
+    "power_20": "along the handle",
+    "power_70": "along the handle",
+    "hook_20": "along the handle",
+    "hook_70": "away from the palm"
+   },
+   "hold_position": {
+    "20": {
+     "holds": true,
+     "amps": 1.34,
+     "moved_mm": 4.0
+    },
+    "70": {
+     "holds": true,
+     "amps": 3.76,
+     "moved_mm": 6.3
+    }
+   },
+   "yank": {
+    "survives_N": 356,
+    "capped": false,
+    "peak_cord_N": 441,
+    "servo_gave_deg": 14.0,
+    "by_place": [
+     394,
+     412,
+     356
+    ]
+   }
+  },
+  {
+   "key": "one_servo",
+   "design": {
+    "key": "one_servo",
+    "title": "Ours, one bus servo for all four fingers (whiffletree)",
+    "origin": "proven idea: Yale OpenHand Model T, many prosthetic hands",
+    "finger": {
+     "key": "spiral",
+     "title": "Ours: one cord on a spiral spool (15 -> 5 mm)",
+     "origin": "ours",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.006500000000000001,
+      0.0045000000000000005
+     ],
+     "springs": [
+      0.01,
+      0.015,
+      0.01
+     ],
+     "preload": [
+      0.0,
+      0.02,
+      0.012
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": "The cord comes off a big radius first (fast while the finger swings shut) and a small one last (strong once it grips): the speed-vs-force trade of a hobby servo, moved to where it matters."
+    },
+    "finger_servo": {
+     "name": "Feetech STS3215 bus servo at 7.4 V",
+     "stall": 1.91,
+     "no_load_speed": 4.7,
+     "travel": 3.141592653589793,
+     "inertia": 0.012,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.7,
+     "volts": 7.4,
+     "torque_limit": true
+    },
+    "whiffletree": true,
+    "thumb": {
+     "key": "thumb",
+     "title": "thumb curl",
+     "origin": "-",
+     "drive": "flexor",
+     "spool": {
+      "r_start": 0.015,
+      "r_end": 0.005
+     },
+     "arms": [
+      0.008,
+      0.007,
+      0.005
+     ],
+     "springs": [
+      0.01,
+      0.012,
+      0.008
+     ],
+     "preload": [
+      0.0,
+      0.03,
+      0.02
+     ],
+     "coupling": [
+      1.1,
+      0.8
+     ],
+     "back_arms": null,
+     "notes": ""
+    },
+    "thumb_servo": {
+     "name": "Feetech STS3215 bus servo at 7.4 V",
+     "stall": 1.91,
+     "no_load_speed": 4.7,
+     "travel": 3.141592653589793,
+     "inertia": 0.012,
+     "full_drive_err": 0.08726646259971647,
+     "stall_current": 2.7,
+     "volts": 7.4,
+     "torque_limit": true
+    },
+    "channel_mu": 0.0,
+    "routing_bend": 1.5707963267948966,
+    "notes": "One servo pulls all four fingers through floating pulleys: each gets a quarter of the cord tension, and a finger that meets the handle early stops while the rest keep closing. Three servos in the forearm instead of six.",
+    "servo_list": [
+     "fingers",
+     "thumb_curl",
+     "thumb_rot"
+    ]
+   },
+   "close": {
+    "close_s": 0.61,
+    "closes_fully": true,
+    "final_deg": {
+     "index": [
+      90,
+      100,
+      80
+     ],
+     "middle": [
+      90,
+      100,
+      80
+     ],
+     "ring": [
+      90,
+      100,
+      80
+     ],
+     "little": [
+      90,
+      100,
+      80
+     ]
+    },
+    "thumb_deg": [
+     45,
+     45,
+     80
+    ],
+    "servos_kg": 0.165,
+    "hand_kg": 0.249
+   },
+   "pulls": {
+    "power_20": {
+     "away from the palm": {
+      "holds_N": 113.8,
+      "held_to_cap": false,
+      "touching": {
+       "index": 49.0,
+       "middle": 13.7,
+       "ring": 15.2,
+       "little": 50.4,
+       "thumb": 29.3,
+       "palm": 53.7
+      },
+      "cords_N": {
+       "fingers": 411,
+       "thumb": 179
+      },
+      "by_place": [
+       141.5,
+       137.6,
+       113.8
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 67.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 49.0,
+       "middle": 13.7,
+       "ring": 15.2,
+       "little": 50.4,
+       "thumb": 29.3,
+       "palm": 53.7
+      },
+      "cords_N": {
+       "fingers": 357,
+       "thumb": 181
+      },
+      "by_place": [
+       141.1,
+       158.6,
+       67.9
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 136.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 49.0,
+       "middle": 13.7,
+       "ring": 15.2,
+       "little": 50.4,
+       "thumb": 29.3,
+       "palm": 53.7
+      },
+      "cords_N": {
+       "fingers": 428,
+       "thumb": 91
+      },
+      "by_place": [
+       136.7,
+       137.2,
+       185.9
+      ]
+     },
+     "along the handle": {
+      "holds_N": 158.7,
+      "held_to_cap": false,
+      "touching": {
+       "index": 49.0,
+       "middle": 13.7,
+       "ring": 15.2,
+       "little": 50.4,
+       "thumb": 29.3,
+       "palm": 53.7
+      },
+      "cords_N": {
+       "fingers": 303,
+       "thumb": 122
+      },
+      "by_place": [
+       161.4,
+       158.7,
+       166.1
+      ]
+     }
+    },
+    "power_30": {
+     "away from the palm": {
+      "holds_N": 95.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.4,
+       "middle": 12.7,
+       "ring": 13.8,
+       "little": 30.2,
+       "thumb": 29.2,
+       "palm": 54.3
+      },
+      "cords_N": {
+       "fingers": 383,
+       "thumb": 50
+      },
+      "by_place": [
+       108.4,
+       95.2,
+       103.1
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 118.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.4,
+       "middle": 12.7,
+       "ring": 13.8,
+       "little": 30.2,
+       "thumb": 29.2,
+       "palm": 54.3
+      },
+      "cords_N": {
+       "fingers": 338,
+       "thumb": 162
+      },
+      "by_place": [
+       134.0,
+       132.3,
+       118.9
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 356.3,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.4,
+       "middle": 12.7,
+       "ring": 13.8,
+       "little": 30.2,
+       "thumb": 29.2,
+       "palm": 54.3
+      },
+      "cords_N": {
+       "fingers": 330,
+       "thumb": 187
+      },
+      "by_place": [
+       460.0,
+       371.1,
+       356.3
+      ]
+     },
+     "along the handle": {
+      "holds_N": 120.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 41.4,
+       "middle": 12.7,
+       "ring": 13.8,
+       "little": 30.2,
+       "thumb": 29.2,
+       "palm": 54.3
+      },
+      "cords_N": {
+       "fingers": 261,
+       "thumb": 62
+      },
+      "by_place": [
+       127.1,
+       129.0,
+       120.5
+      ]
+     }
+    },
+    "power_40": {
+     "away from the palm": {
+      "holds_N": 103.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 27.7,
+       "middle": 25.5,
+       "ring": 15.2,
+       "little": 22.0,
+       "thumb": 29.7,
+       "palm": 76.1
+      },
+      "cords_N": {
+       "fingers": 327,
+       "thumb": 155
+      },
+      "by_place": [
+       112.1,
+       110.0,
+       103.9
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 112.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 27.7,
+       "middle": 25.5,
+       "ring": 15.2,
+       "little": 22.0,
+       "thumb": 29.7,
+       "palm": 76.1
+      },
+      "cords_N": {
+       "fingers": 309,
+       "thumb": 161
+      },
+      "by_place": [
+       120.9,
+       115.1,
+       112.5
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 331.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 27.7,
+       "middle": 25.5,
+       "ring": 15.2,
+       "little": 22.0,
+       "thumb": 29.7,
+       "palm": 76.1
+      },
+      "cords_N": {
+       "fingers": 344,
+       "thumb": 155
+      },
+      "by_place": [
+       345.4,
+       331.6,
+       342.8
+      ]
+     },
+     "along the handle": {
+      "holds_N": 108.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 27.7,
+       "middle": 25.5,
+       "ring": 15.2,
+       "little": 22.0,
+       "thumb": 29.7,
+       "palm": 76.1
+      },
+      "cords_N": {
+       "fingers": 154,
+       "thumb": 94
+      },
+      "by_place": [
+       147.7,
+       108.9,
+       152.3
+      ]
+     }
+    },
+    "hook_30": {
+     "away from the palm": {
+      "holds_N": 77.9,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.7,
+       "middle": 10.5,
+       "ring": 13.4,
+       "little": 34.1,
+       "palm": 38.6
+      },
+      "cords_N": {
+       "fingers": 332,
+       "thumb": 0
+      },
+      "by_place": [
+       86.0,
+       77.9,
+       92.1
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 62.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.7,
+       "middle": 10.5,
+       "ring": 13.4,
+       "little": 34.1,
+       "palm": 38.6
+      },
+      "cords_N": {
+       "fingers": 317,
+       "thumb": 0
+      },
+      "by_place": [
+       96.7,
+       62.2,
+       110.2
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 148.0,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.7,
+       "middle": 10.5,
+       "ring": 13.4,
+       "little": 34.1,
+       "palm": 38.6
+      },
+      "cords_N": {
+       "fingers": 342,
+       "thumb": 0
+      },
+      "by_place": [
+       198.3,
+       148.0,
+       196.9
+      ]
+     },
+     "along the handle": {
+      "holds_N": 59.2,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.7,
+       "middle": 10.5,
+       "ring": 13.4,
+       "little": 34.1,
+       "palm": 38.6
+      },
+      "cords_N": {
+       "fingers": 186,
+       "thumb": 0
+      },
+      "by_place": [
+       87.1,
+       59.2,
+       92.5
+      ]
+     }
+    },
+    "bare_30": {
+     "away from the palm": {
+      "holds_N": 98.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.6,
+       "middle": 10.7,
+       "ring": 11.3,
+       "little": 31.3,
+       "thumb": 86.8,
+       "palm": 85.5
+      },
+      "cords_N": {
+       "fingers": 364,
+       "thumb": 169
+      },
+      "by_place": [
+       118.7,
+       118.1,
+       98.5
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 90.1,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.6,
+       "middle": 10.7,
+       "ring": 11.3,
+       "little": 31.3,
+       "thumb": 86.8,
+       "palm": 85.5
+      },
+      "cords_N": {
+       "fingers": 285,
+       "thumb": 170
+      },
+      "by_place": [
+       104.8,
+       133.0,
+       90.1
+      ]
+     },
+     "toward the wrist": {
+      "holds_N": 191.5,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.6,
+       "middle": 10.7,
+       "ring": 11.3,
+       "little": 31.3,
+       "thumb": 86.8,
+       "palm": 85.5
+      },
+      "cords_N": {
+       "fingers": 399,
+       "thumb": 168
+      },
+      "by_place": [
+       214.5,
+       235.4,
+       191.5
+      ]
+     },
+     "along the handle": {
+      "holds_N": 84.6,
+      "held_to_cap": false,
+      "touching": {
+       "index": 12.6,
+       "middle": 10.7,
+       "ring": 11.3,
+       "little": 31.3,
+       "thumb": 86.8,
+       "palm": 85.5
+      },
+      "cords_N": {
+       "fingers": 278,
+       "thumb": 148
+      },
+      "by_place": [
+       94.0,
+       84.6,
+       88.1
+      ]
+     }
+    }
+   },
+   "weakest": {
+    "power": "away from the palm",
+    "hook": "along the handle"
+   },
+   "effort": {
+    "power": 1.0,
+    "hook": null
+   },
+   "effort_by_load": {
+    "power_20": 0.475,
+    "power_70": 1.0,
+    "hook_20": 0.5,
+    "hook_70": null
+   },
+   "effort_set_by": {
+    "power_20": "along the handle",
+    "power_70": "away from the palm",
+    "hook_20": "toward the fingertips",
+    "hook_70": "away from the palm"
+   },
+   "hold_position": {
+    "20": {
+     "holds": false,
+     "amps": null,
+     "moved_mm": null
+    },
+    "70": {
+     "holds": false,
+     "amps": null,
+     "moved_mm": null
+    }
+   },
+   "yank": {
+    "survives_N": 84,
+    "capped": false,
+    "peak_cord_N": 334,
+    "servo_gave_deg": 4.8,
+    "by_place": [
+     94,
+     84,
+     84
+    ]
+   }
+  }
+ ]
+}

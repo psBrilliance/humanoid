@@ -3,6 +3,7 @@
 Usage (from the repo root):
   ./cad/run build all            everything, in order (about 40 min)
   ./cad/run build hip leg        one or more targets
+  (-j N: N parts at a time, default every core; -j 1 = one at a time)
   ./cad/run build --list         what each target makes
   (--no-preview skips the PNGs and keeps the old ones)
 
@@ -16,7 +17,9 @@ files a target no longer makes. Exits non-zero if any check fails.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import os
 import shutil
 import sys
 import time
@@ -73,56 +76,170 @@ def fingerprint() -> str:
   return h.hexdigest()[:12]
 
 
-def _assembly(target: str, staging: Path, pictures: bool) -> tuple[list[str], list[str], str]:
-  """A target's whole-assembly checks (and its pictures into staging). Returns (problems, lines, heading)."""
+P = functools.partial  # tasks are module-level functions (+ arguments), so a fresh worker process can be sent them
+
+
+def _motor_module_report():
+  problems, swing = motor_module.assembly_problems()
+  return problems, [f"arm swing {d}: first contact at {v[0]} deg with {v[1]}" if v else f"arm swing {d}: no contact"
+                    for d, v in swing.items()]
+
+
+def _knee_report():
+  return knee_test.assembly_report()[:2]
+
+
+def _shin_report():
+  p, l = shin_pr.report()
+  return [f"shin D: {x}" for x in p], ["leg D shin (pieces vs the calf at the ankle's corners; knee swept to its stops):"] + l
+
+
+def _ankle_report():
+  p, l = ankle.report()
+  return [f"ankle: {x}" for x in p], ["leg D ankle + foot:"] + l
+
+
+def _hip_overview(staging: Path):
+  from humanoid_cad.leg import overview  # outlines of the hip + the whole leg with the hip (2026-12-09)
+
+  overview.render_all(staging)
+
+
+def _assembly(target: str, staging: Path, pictures: bool) -> tuple[str, list, list]:
+  """A target's whole-assembly checks and its pictures (into staging), as independent tasks so the build can run them
+  side by side. Returns (heading, reports, renders): each report returns (problems, lines), already labelled, and
+  build_target joins them in order; each render writes its picture(s)."""
   if target == "motor-module":
-    problems, swing = motor_module.assembly_problems()
-    lines = [f"arm swing {d}: first contact at {v[0]} deg with {v[1]}" if v else f"arm swing {d}: no contact" for d, v in swing.items()]
-    return problems, lines, "Motor-module assembly (parts placed on the tile, arm swept through its range)"
+    return "Motor-module assembly (parts placed on the tile, arm swept through its range)", [_motor_module_report], []
   if target == "knee-test":
-    problems, lines, _ = knee_test.assembly_report()
-    if pictures:
-      knee_test.render_assembly(staging / "L4_knee_assembly.png")
-      diagrams.render_all(staging)
-    return problems, lines, "Knee assembly (static fit, knee swept between the stops, stops hit first)"
+    renders = [P(knee_test.render_assembly, staging / "L4_knee_assembly.png"), P(diagrams.render_all, staging)]
+    return ("Knee assembly (static fit, knee swept between the stops, stops hit first)",
+            [_knee_report], renders if pictures else [])
   if target == "leg":
-    problems, lines = thigh.report()
-    p2, l2 = shin_pr.report()
-    p3, l3 = ankle.report()
-    problems += [f"shin D: {x}" for x in p2] + [f"ankle: {x}" for x in p3]
-    lines += ["leg D shin (pieces vs the calf at the ankle's corners; knee swept to its stops):"] + l2 + ["leg D ankle + foot:"] + l3
-    if pictures:
-      thigh.render(staging / "L2_rig_3_joints.png")
-      thigh.render_rig2_assembly(staging / "L2_rig_2_joints_assembly.png")
-      ankle.render(staging / "L2_ankle_foot.png")
-      concept.render(staging / "L2_leg_D_whole.png")
-      assembly_d.render_all(staging)
-    return problems, lines, ("Thigh + leg D assembly (pieces fit; rig hip and knee swept between their stops; leg D's knee "
-                             "to its stops; the ankle over pitch -35..+20 x roll -15..+15 with every part, the stops hit first)")
+    renders = [P(thigh.render, staging / "L2_rig_3_joints.png"),
+               P(thigh.render_rig2_assembly, staging / "L2_rig_2_joints_assembly.png"),
+               P(ankle.render, staging / "L2_ankle_foot.png"),
+               P(concept.render, staging / "L2_leg_D_whole.png"),
+               P(assembly_d.render_all, staging)]
+    return ("Thigh + leg D assembly (pieces fit; rig hip and knee swept between their stops; leg D's knee "
+            "to its stops; the ankle over pitch -35..+20 x roll -15..+15 with every part, the stops hit first)",
+            [thigh.report, _shin_report, _ankle_report], renders if pictures else [])
   if target == "hip":
-    problems, lines = hip.report()
-    if pictures:
-      hip.render(staging)
-      from humanoid_cad.leg import overview  # outlines of the hip + the whole leg with the hip (2026-12-09)
-
-      overview.render_all(staging)
-    return problems, lines, ("Hip assembly (no overlaps at neutral, XT30s free; thigh swept in pitch, the roll link (+ thigh "
-                             "at pitch -80 / 0 / +40) in roll, everything below the yaw in yaw, each between its stops with "
-                             "the stops hit first)")
+    return ("Hip assembly (no overlaps at neutral, XT30s free; thigh swept in pitch, the roll link (+ thigh "
+            "at pitch -80 / 0 / +40) in roll, everything below the yaw in yaw, each between its stops with "
+            "the stops hit first)", [hip.report], [P(hip.render, staging), P(_hip_overview, staging)] if pictures else [])
   if target == "pelvis":
-    problems, lines = pelvis.report()
-    return problems, lines, ("Pelvis assembly (both hips turning -30..+42 under it: every piece clear, the yaw stops met "
-                             "by H5's tab only; the pieces, the seam and the deck clear of each other and the yaw motor)")
+    return ("Pelvis assembly (both hips turning -30..+42 under it: every piece clear, the yaw stops met "
+            "by H5's tab only; the pieces, the seam and the deck clear of each other and the yaw motor)", [pelvis.report], [])
   if target == "rover":
-    problems, lines = chassis.report()
-    if pictures:
-      chassis.render(staging / "V_rover_assembly.png")
-    return problems, lines, ("Rover assembly (decks + bought parts: nothing overlaps, wheels and caster on the floor, "
-                             "nothing above the lidar)")
-  return [], [], ""
+    return ("Rover assembly (decks + bought parts: nothing overlaps, wheels and caster on the floor, "
+            "nothing above the lidar)", [chassis.report],
+            [P(chassis.render, staging / "V_rover_assembly.png")] if pictures else [])
+  return "", [], []
 
 
-def build_target(target: str, motor, feat, motor_mesh, stamp: str, pictures: bool) -> int:
+# --- running a target's tasks side by side ---------------------------------------------------------------------
+# The CAD engine runs threads of its own, and a process forked while they run can hang on one of their locks, so the
+# workers are fresh processes (spawn). Each gets the motor model once, pickled (much faster than loading it again),
+# then one task at a time: a part (pickled; CadQuery shapes pickle) or a module-level function. Only small results come
+# back (rows, file names, problems, lines), with the unmeasured values each task used (measured.py records them per
+# process).
+_CTX: dict = {}  # motor, feat, motor_mesh, pictures: set in the parent for -j 1, in each worker by _init
+
+
+def _init(ctx: dict) -> None:
+  _CTX.update(ctx)
+
+
+def _brep_load(data: bytes) -> cq.Shape:
+  import io
+
+  return cq.Shape.importBrep(io.BytesIO(data))
+
+
+def _brep_reduce(s: cq.Shape):
+  """Shapes go to the workers as text BRep: CadQuery's own pickling (binary BRep) fails to read back about one part
+  in four (leg parts T1, T3, D3, D7, D10, D11, D15 and the motor model, 2026-12-20), text BRep reads back exact."""
+  import io
+
+  b = io.BytesIO()
+  s.exportBrep(b)
+  return _brep_load, (b.getvalue(),)
+
+
+def _shapes_as_brep() -> None:
+  import copyreg
+
+  from cadquery.occ_impl import shapes as sh
+
+  for c in (sh.Shape, sh.Vertex, sh.Edge, sh.Wire, sh.Face, sh.Shell, sh.Solid, sh.CompSolid, sh.Compound):
+    copyreg.pickle(c, _brep_reduce)
+
+
+def _run_task(task):
+  measured.reset_usage()
+  out = task()
+  return out, set(measured._used)
+
+
+def _run_all(tasks: list, jobs: int) -> list:
+  """Run zero-argument tasks, `jobs` at a time (1 = in this process, in order); results in the tasks' order."""
+  if jobs <= 1 or len(tasks) <= 1:
+    return [t() for t in tasks]
+  import multiprocessing as mp
+  from concurrent.futures import ProcessPoolExecutor
+
+  _shapes_as_brep()
+  # concurrent.futures, not multiprocessing.Pool: a worker that dies raises BrokenProcessPool here instead of
+  # leaving the build waiting forever.
+  with ProcessPoolExecutor(min(jobs, len(tasks)), mp_context=mp.get_context("spawn"), initializer=_init,
+                           initargs=(_CTX,)) as pool:
+    results = list(pool.map(_run_task, tasks))
+  for _, used in results:
+    measured._used.update(used)
+  return [r for r, _ in results]
+
+
+def _part(p) -> tuple[dict, list[str]]:
+  """One part: its part number printed in, checks, STL + STEP, preview. Returns (its row, its files)."""
+  motor, feat, motor_mesh, pictures = (_CTX[k] for k in ("motor", "feat", "motor_mesh", "pictures"))
+  # The builder's rule (2026-12-07): every part carries its part number (the code before the first "_") where there's room.
+  if not p.extra.get("no_label"):
+    code = p.name.split("_")[0]
+    p.print_solid, where = features.label_part(p.print_solid, code, keepout=p.extra.get("label_keepout"))
+    p.notes = (p.notes + " " if p.notes else "") + (f"Part number {code} printed into {where}." if where else
+                                                     f"No room for the part number {code}: mark it by hand.")
+  folder = folders.folder_for(p.name)
+  out = PRINTS / folder
+  out.mkdir(parents=True, exist_ok=True)
+  problems = checks.solid_problems(p.print_solid) + checks.bed_problems(p.print_solid) + checks.island_problems(p)
+  stl, step = out / f"{p.name}.stl", out / f"{p.name}.step"
+  if p.extra.get("stl_tolerance"):  # big round parts (the rover's 260 mm decks): an absolute chord error; CadQuery's
+    # default is relative to each edge's size, so a 260 mm circle came out 0.08 mm small and failed the size check
+    p.print_solid.exportStl(str(stl), tolerance=p.extra["stl_tolerance"], angularTolerance=0.1, relative=False)
+  else:
+    cq.exporters.export(p.print_solid, str(stl))
+  if p.extra.get("repair_stl"):
+    checks.repair_stl(stl)
+  cq.exporters.export(p.print_solid, str(step))
+  problems += checks.stl_problems(stl, p.print_solid) + checks.step_problems(step, p.print_solid)
+  fit, info = checks.fit_problems(p, motor)
+  problems += fit + checks.hole_problems(p, feat)
+  files = [f"{folder}/{p.name}.stl", f"{folder}/{p.name}.step"]
+  if pictures:
+    preview.render(p, motor_mesh, out / f"{p.name}.png")
+    files.append(f"{folder}/{p.name}.png")
+  bb = p.print_solid.BoundingBox()
+  grams = p.print_solid.Volume() / 1000 * DENSITY[p.material]
+  gap = f"{info['lifted_gap_mm']:.2f}" if info else "-"
+  status = "OK" if not problems else "FAIL: " + "; ".join(problems)
+  line = f"{p.name:28s} {p.material:5s} {bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:5.1f} mm  {grams:6.1f} g  gap {gap:>5}  {status}"
+  return {"code": p.name, "title": p.title, "folder": folder, "material": p.material, "qty": p.qty,
+          "size_mm": f"{bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.1f}", "mass_g": round(grams, 1), "gap": gap,
+          "checks": status, "notes": p.notes, "line": line}, files
+
+
+def build_target(target: str, motor, feat, motor_mesh, stamp: str, pictures: bool, jobs: int = 1) -> int:
   """Build one target into prints/; returns how many parts (or the assembly) failed."""
   t0 = time.time()
   print(f"\n=== {target}: {TARGETS[target][1]}")
@@ -135,48 +252,20 @@ def build_target(target: str, motor, feat, motor_mesh, stamp: str, pictures: boo
   measured.reset_usage()
   parts = TARGETS[target][0]()
 
-  # The builder's rule (2026-12-07): every part carries its part number (the code before the first "_") where there's room.
-  for p in parts:
-    if p.extra.get("no_label"):
-      continue
-    code = p.name.split("_")[0]
-    p.print_solid, where = features.label_part(p.print_solid, code, keepout=p.extra.get("label_keepout"))
-    p.notes = (p.notes + " " if p.notes else "") + (f"Part number {code} printed into {where}." if where else
-                                                     f"No room for the part number {code}: mark it by hand.")
-
+  heading, reports, renders = _assembly(target, staging, pictures)
+  _CTX.update(motor=motor, feat=feat, motor_mesh=motor_mesh, pictures=pictures)
+  tasks = [P(_part, p) for p in parts]
+  results = _run_all(tasks + reports + renders, jobs)  # parts first: their lines print in order below
   rows, files, failures = [], [], 0
-  for p in parts:
-    folder = folders.folder_for(p.name)
-    out = PRINTS / folder
-    out.mkdir(parents=True, exist_ok=True)
-    problems = checks.solid_problems(p.print_solid) + checks.bed_problems(p.print_solid) + checks.island_problems(p)
-    stl, step = out / f"{p.name}.stl", out / f"{p.name}.step"
-    if p.extra.get("stl_tolerance"):  # big round parts (the rover's 260 mm decks): an absolute chord error; CadQuery's
-      # default is relative to each edge's size, so a 260 mm circle came out 0.08 mm small and failed the size check
-      p.print_solid.exportStl(str(stl), tolerance=p.extra["stl_tolerance"], angularTolerance=0.1, relative=False)
-    else:
-      cq.exporters.export(p.print_solid, str(stl))
-    if p.extra.get("repair_stl"):
-      checks.repair_stl(stl)
-    cq.exporters.export(p.print_solid, str(step))
-    problems += checks.stl_problems(stl, p.print_solid) + checks.step_problems(step, p.print_solid)
-    fit, info = checks.fit_problems(p, motor)
-    problems += fit + checks.hole_problems(p, feat)
-    files += [f"{folder}/{p.name}.stl", f"{folder}/{p.name}.step"]
-    if pictures:
-      preview.render(p, motor_mesh, out / f"{p.name}.png")
-      files.append(f"{folder}/{p.name}.png")
-    bb = p.print_solid.BoundingBox()
-    grams = p.print_solid.Volume() / 1000 * DENSITY[p.material]
-    gap = f"{info['lifted_gap_mm']:.2f}" if info else "-"
-    status = "OK" if not problems else "FAIL: " + "; ".join(problems)
-    failures += bool(problems)
-    rows.append({"code": p.name, "title": p.title, "folder": folder, "material": p.material, "qty": p.qty,
-                 "size_mm": f"{bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.1f}", "mass_g": round(grams, 1), "gap": gap,
-                 "checks": status, "notes": p.notes})
-    print(f"{p.name:28s} {p.material:5s} {bb.xlen:6.1f} x {bb.ylen:6.1f} x {bb.zlen:5.1f} mm  {grams:6.1f} g  gap {gap:>5}  {status}")
-
-  assembly, lines, heading = _assembly(target, staging, pictures)
+  for row, part_files in results[:len(parts)]:
+    rows.append(row)
+    files += part_files
+    failures += row["checks"] != "OK"
+    print(row["line"])
+  assembly, lines = [], []
+  for p, l in results[len(parts):len(parts) + len(reports)]:
+    assembly += p
+    lines += l
   failures += bool(assembly)
   if lines:
     print("\n".join(lines))
@@ -191,7 +280,7 @@ def build_target(target: str, motor, feat, motor_mesh, stamp: str, pictures: boo
   built = time.strftime("%Y-%m-%d %H:%M:%S")
   manifest.write_text(json.dumps({"target": target, "built": built, "stamp": stamp, "failures": failures,
                                   "assembly_heading": heading, "assembly": assembly, "assembly_lines": lines,
-                                  "unmeasured": unmeasured, "parts": rows, "files": sorted(files)}, indent=1))
+                                  "unmeasured": unmeasured, "parts": [{k: v for k, v in r.items() if k != "line"} for r in rows], "files": sorted(files)}, indent=1))
   with open(CHECKS / f"{target}.md", "w") as f:
     f.write(f"# Build checks: {target}\n\n{TARGETS[target][1]}\n\n")
     f.write(f"Built {built} from source + measurements fingerprint `{stamp}`. "
@@ -280,6 +369,8 @@ def main() -> int:
   ap.add_argument("targets", nargs="*", metavar="target", help="all, or one or more of: " + ", ".join(TARGETS))
   ap.add_argument("--list", action="store_true", help="what each target makes")
   ap.add_argument("--no-preview", action="store_true", help="skip the PNGs (keeps the previous ones)")
+  ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1,
+                  help="parts and assembly checks built side by side (default: every core; 1 = one at a time)")
   args = ap.parse_args()
   if args.list or not args.targets:
     print("\n".join(f"{t:13s} {what}" for t, (_, what) in TARGETS.items()))
@@ -303,7 +394,7 @@ def main() -> int:
   pictures = not args.no_preview
   motor_mesh = preview.mesh(motor, 0.3) if pictures else None
   stamp = fingerprint()
-  failed = {t: n for t in targets if (n := build_target(t, motor, feat, motor_mesh, stamp, pictures))}
+  failed = {t: n for t in targets if (n := build_target(t, motor, feat, motor_mesh, stamp, pictures, args.jobs))}
   write_readmes()
   print(f"\nbuilt {', '.join(targets)} in {time.time() - t0:.0f} s -> {PRINTS}"
         + (f"; FAILING: {', '.join(f'{t} ({n})' for t, n in failed.items())}" if failed else "; all checks OK"))

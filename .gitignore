@@ -27,6 +27,7 @@ robot-lab/media/
 sim/logs/rsl_rl/**/*.pt
 sim/logs/rsl_rl/**/events.out.tfevents.*
 sim/logs/console/
+sim/logs/rsl_rl/**/git/
 sim/data/**/*.npz
 sim/videos/
 

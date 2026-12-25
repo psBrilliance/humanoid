@@ -21,6 +21,14 @@ works inside `sim/`, so the paths below are relative to this folder.
 ./sim/run python scripts/check_model_symmetry.py      # after any change to the robot's numbers
 ./sim/run python scripts/leg_weight_check.py         # leg D's weight in the sim vs the bench's weighings
 ./sim/run python -m humanoid.v1.mjcf                   # mass/height summary, writes build/v1.xml
+./sim/run python scripts/finger_compare.py             # hands: one finger, five drive designs (CPU, ~40 s)
+./sim/run python scripts/hand_compare.py [--mu 0.1]    # hands: the whole hand on a leash handle (CPU, all cores, 5-15 min);
+                                                       #   --mu: friction in the cord channels (hand_friction.md: all side by side)
+./sim/run python scripts/leash_test.py NAME=<ckpt> ...  # how hard a leash can pull a walk before it falls (GPU, ~2 min a walk)
+./sim/run python scripts/leash_video.py "A=<ckpt>" "B=<ckpt>"   # two walks side by side under the same leash pulls (videos/)
+./sim/run python scripts/onnx_to_checkpoint.py <TASK> <policy.onnx> <run>   # a trainable checkpoint from a run's .onnx
+                                                       #   (the .pt files stay on the PC that trained them); fine-tune
+                                                       #   with --agent.resume True --agent.load-run <run> --agent.load-checkpoint model_0.pt
 ```
 
 The current best walk and the full command list: `PLAN.md` → *STATUS* and *How to run things*.
@@ -28,12 +36,13 @@ The current best walk and the full command list: `PLAN.md` → *STATUS* and *How
 | Folder | What |
 |---|---|
 | `src/humanoid/v1/` | the robot as numbers (`spec.py`, `layout.py`), the model generator (`mjcf.py`), the motor model |
-| `src/humanoid/tasks/` | walking task, gait clock, mirror symmetry, task registry |
+| `src/humanoid/tasks/` | walking task, gait clock, mirror symmetry, task registry; `leash.py` the dog on a leash (training the walk to brace) |
+| `src/humanoid/hand/` | the hand sims (plain MuJoCo, no GPU): `finger.py` one finger, its servo and spool models; `hand.py` the whole hand and its tests (`docs/HAND_OPTIONS.md`) |
 | `scripts/` | measure, render, compare and export trained walks; `export_stride.py` makes the stride the bench plays |
 | `logs/rsl_rl/` | training runs: checkpoints (big, backed up, not in git) + ONNX exports and settings (in git) |
 | `logs/console/` | training console logs |
-| `data/` | recorded sim data (ankle loads, shove tests) the CAD reads for the ankle design |
-| `videos/` | rendered walks |
+| `data/` | recorded sim data (ankle loads, shove tests) the CAD reads for the ankle design; `data/hand/` the hand comparisons (reports, pictures); `data/leash/` leash-pull tests of the walks |
+| `videos/` | rendered walks and hand sims (not in git) |
 | `build/` | generated model (`v1.xml`) |
 
 **Tests:** none of its own yet; `scripts/check_model_symmetry.py`, `scripts/leg_weight_check.py --check` and `scripts/stand_check.py` are the sanity checks (`./check sim` runs the first two).

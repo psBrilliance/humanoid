@@ -235,3 +235,54 @@ register_mjlab_task(
   rl_cfg=v1_ppo_runner_cfg("v3_rs01_gait_D"),
   runner_cls=SymmetricVelocityRunner,
 )
+
+# Leash-Dw (2026-12-24): the builder OK'd training the walk to brace against a leash ("You're good on the goals we've
+# set here"). Gait4-Dw (the weighed robot, 8.6 kg) plus a dog on a leash in one hand (tasks/leash.py): steady pulls
+# with lunges, mostly from ahead, growing from 8 N to 60 N over 1000 iterations; the policy feels them, only the critic
+# sees them. Fine-tune from the Gait4-Dh walk: its .onnx rebuilt into a checkpoint with a fresh critic
+# (scripts/onnx_to_checkpoint.py), the actor frozen while the critic warms up (WarmStartRunner).
+from humanoid.tasks.leash import add_leash  # noqa: E402
+from humanoid.tasks.symmetry import WarmStartRunner  # noqa: E402
+
+
+def _leash_cfg(play: bool = False):
+  cfg = v1_flat_env_cfg(_V3_Dw, play=play, curriculum_step=200, actuator_dr=True,
+                        mass_dr=0.0 if play else 0.10, **_HUMAN)
+  add_leash(cfg, play=play)
+  return cfg
+
+
+register_mjlab_task(
+  task_id="Humanoid-V3-RS01-Leash-Dw",
+  env_cfg=_leash_cfg(),
+  play_env_cfg=_leash_cfg(play=True),
+  rl_cfg=v1_ppo_runner_cfg("v3_rs01_leash"),
+  runner_cls=WarmStartRunner,
+)
+
+# Leash2-Dw (2026-12-24, round 2): round 1 (Leash-Dw, run leash1) took 3.5x the pull but gave up walking: after
+# iteration ~500 (pulls past ~35 N) it stamped on the spot (0.02 m/s when asked for 0.4, 7 steps/s), and its action
+# noise grew 0.05 -> 0.17 (the entropy bonus). Resume from leash1's iteration 500 (walks, takes ~36 N; std reset to
+# 0.05), with no entropy bonus, walking speed worth double (track_linear_velocity 4.0, turning 3.0; defaults 2.0), and
+# the pulls growing slower, 34 -> 55 N over 1500 iterations.
+from humanoid.tasks.symmetry import SymmetricVelocityRunner as _Sym  # noqa: E402
+
+
+def _leash2_cfg(play: bool = False):
+  cfg = v1_flat_env_cfg(_V3_Dw, play=play, curriculum_step=0, actuator_dr=True,
+                        mass_dr=0.0 if play else 0.10, **_HUMAN)
+  add_leash(cfg, force_start=34.0, force_end=55.0, ramp_iters=1500.0, play=play)
+  cfg.rewards["track_linear_velocity"].weight = 4.0
+  cfg.rewards["track_angular_velocity"].weight = 3.0
+  return cfg
+
+
+_leash2_rl = v1_ppo_runner_cfg("v3_rs01_leash")
+_leash2_rl.algorithm.entropy_coef = 0.0
+register_mjlab_task(
+  task_id="Humanoid-V3-RS01-Leash2-Dw",
+  env_cfg=_leash2_cfg(),
+  play_env_cfg=_leash2_cfg(play=True),
+  rl_cfg=_leash2_rl,
+  runner_cls=_Sym,
+)

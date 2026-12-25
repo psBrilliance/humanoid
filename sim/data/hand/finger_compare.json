@@ -1,0 +1,1084 @@
+{
+ "servo": {
+  "name": "MG996R at 6 V",
+  "stall": 1.08,
+  "no_load_speed": 7.0,
+  "travel": 3.141592653589793,
+  "inertia": 0.0065,
+  "full_drive_err": 0.08726646259971647
+ },
+ "effort_load_N": 15.0,
+ "results": [
+  {
+   "design": {
+    "key": "cord_r10",
+    "title": "One cord, springs open it (10 mm spool)",
+    "origin": "proven: Aero Hand Open, InMoov, most prosthetic hands",
+    "drive": "flexor",
+    "spool": {
+     "r_start": 0.01,
+     "r_end": null
+    },
+    "arms": [
+     0.008,
+     0.006500000000000001,
+     0.0045000000000000005
+    ],
+    "springs": [
+     0.01,
+     0.015,
+     0.01
+    ],
+    "preload": [
+     0.0,
+     0.02,
+     0.012
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "The usual underactuated finger: one cord curls all three joints; spring preload on the outer joints makes the knuckle swing first, so it wraps round what it meets."
+   },
+   "spool": "round, r 10 mm",
+   "close": {
+    "close_s": 0.448,
+    "final_deg": [
+     90,
+     100,
+     80
+    ],
+    "closes_fully": true,
+    "cord_needed_mm": 30.2,
+    "cord_available_mm": 31.4
+   },
+   "pinch": {
+    "tip_N": 0.0,
+    "middle_N": 24.5,
+    "final_deg": [
+     10,
+     100,
+     80
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 17.060000000000002,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 47.260000000000005,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 22.52,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 30.42,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 40.800000000000004,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 58.84,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 35.14,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 31.1,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 94.14,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": 0.484375,
+    "toward the fingertips": 0.4765625,
+    "between tip and thumb": 0.46875
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 22.32,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 40.88,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 39.72,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 25,
+    "capped": false,
+    "peak_cord_N": 117,
+    "servo_gave_deg": 2.6
+   }
+  },
+  {
+   "design": {
+    "key": "cord_weak",
+    "title": "One cord, weak springs (all joints close together)",
+    "origin": "proven finger, a spring choice to avoid",
+    "drive": "flexor",
+    "spool": {
+     "r_start": 0.01,
+     "r_end": null
+    },
+    "arms": [
+     0.008,
+     0.006500000000000001,
+     0.0045000000000000005
+    ],
+    "springs": [
+     0.003,
+     0.003,
+     0.003
+    ],
+    "preload": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "The same finger with light springs and no preload on the outer joints: they curl as soon as the knuckle does instead of after it, so the fingertip meets the bar early and the finger takes a worse grip. Here to show that the closing order matters."
+   },
+   "spool": "round, r 10 mm",
+   "close": {
+    "close_s": 0.442,
+    "final_deg": [
+     90,
+     100,
+     80
+    ],
+    "closes_fully": true,
+    "cord_needed_mm": 30.2,
+    "cord_available_mm": 31.4
+   },
+   "pinch": {
+    "tip_N": 0.0,
+    "middle_N": 24.6,
+    "final_deg": [
+     10,
+     100,
+     80
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 18.16,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 47.68,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 24.1,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 17.64,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 32.800000000000004,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 49.7,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 31.16,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 30.48,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 101.44000000000001,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": 0.9609375,
+    "toward the fingertips": 0.5390625,
+    "between tip and thumb": 0.4296875
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 23.52,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 41.2,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 42.120000000000005,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 16,
+    "capped": false,
+    "peak_cord_N": 48,
+    "servo_gave_deg": 0.1
+   }
+  },
+  {
+   "design": {
+    "key": "cord_r7",
+    "title": "One cord, springs open it (7 mm spool)",
+    "origin": "proven (the same finger, a smaller spool)",
+    "drive": "flexor",
+    "spool": {
+     "r_start": 0.007,
+     "r_end": null
+    },
+    "arms": [
+     0.008,
+     0.006500000000000001,
+     0.0045000000000000005
+    ],
+    "springs": [
+     0.01,
+     0.015,
+     0.01
+    ],
+    "preload": [
+     0.0,
+     0.02,
+     0.012
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "A smaller spool: 43% more cord force from the same servo, but 22 mm of cord in 180 deg, short of the 30 mm a full curl takes: it can't close all the way on nothing (it can on a bar)."
+   },
+   "spool": "round, r 7 mm",
+   "close": {
+    "close_s": 0.464,
+    "final_deg": [
+     90,
+     43,
+     56
+    ],
+    "closes_fully": false,
+    "cord_needed_mm": 30.2,
+    "cord_available_mm": 22.0
+   },
+   "pinch": {
+    "tip_N": 0.0,
+    "middle_N": 35.0,
+    "final_deg": [
+     10,
+     100,
+     80
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 2.18,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 3.16,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 3.0,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 2.54,
+      "held_to_cap": false,
+      "touching": [
+       "prox"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 3.66,
+      "held_to_cap": false,
+      "touching": [
+       "prox"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 3.44,
+      "held_to_cap": false,
+      "touching": [
+       "prox"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 48.82,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 42.46,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 125.72000000000001,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": null,
+    "toward the fingertips": null,
+    "between tip and thumb": null
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 2.2800000000000002,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 3.6,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 2.9000000000000004,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 0,
+    "capped": false,
+    "peak_cord_N": 6,
+    "servo_gave_deg": 0.0
+   }
+  },
+  {
+   "design": {
+    "key": "pair_r10",
+    "title": "Curling + opening cord on one spool",
+    "origin": "proven: Shadow Hand, Tesla Optimus (cords both ways)",
+    "drive": "pair",
+    "spool": {
+     "r_start": 0.01,
+     "r_end": null
+    },
+    "arms": [
+     0.008,
+     0.006500000000000001,
+     0.0045000000000000005
+    ],
+    "springs": [
+     0.01,
+     0.015,
+     0.01
+    ],
+    "preload": [
+     0.0,
+     0.02,
+     0.012
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "The single-cord finger (same springs) plus an opening cord wound the other way on the same spool: it pays out as the curling cord winds in and goes slack while the finger grips, so the grip is the single cord's; what it adds is opening by force (the springs alone open it gently)."
+   },
+   "spool": "round, r 10 mm",
+   "close": {
+    "close_s": 0.448,
+    "final_deg": [
+     90,
+     100,
+     80
+    ],
+    "closes_fully": true,
+    "cord_needed_mm": 30.2,
+    "cord_available_mm": 31.4
+   },
+   "pinch": {
+    "tip_N": 0.0,
+    "middle_N": 24.5,
+    "final_deg": [
+     10,
+     100,
+     80
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 17.060000000000002,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 47.260000000000005,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 22.52,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 30.42,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 40.800000000000004,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 58.84,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 35.14,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 31.1,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 94.14,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": 0.484375,
+    "toward the fingertips": 0.4765625,
+    "between tip and thumb": 0.46875
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 22.32,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 40.88,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 39.72,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 25,
+    "capped": false,
+    "peak_cord_N": 117,
+    "servo_gave_deg": 2.6
+   }
+  },
+  {
+   "design": {
+    "key": "linkage_r5",
+    "title": "Linkage: one fixed curl path, pulled at the knuckle",
+    "origin": "proven: Inspire RH56 (with a screw actuator there)",
+    "drive": "coupled",
+    "spool": {
+     "r_start": 0.005,
+     "r_end": null
+    },
+    "arms": [
+     0.01,
+     0.0,
+     0.0
+    ],
+    "springs": [
+     0.02,
+     0.0,
+     0.0
+    ],
+    "preload": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "Links tie the joints together (PIP = 1.1 x MCP, DIP = 0.8 x PIP): precise and stiff, but the finger can't change its shape to fit what it holds."
+   },
+   "spool": "round, r 5 mm",
+   "close": {
+    "close_s": 0.452,
+    "final_deg": [
+     90,
+     98,
+     79
+    ],
+    "closes_fully": true,
+    "cord_needed_mm": 15.7,
+    "cord_available_mm": 15.7
+   },
+   "pinch": {
+    "tip_N": 17.2,
+    "middle_N": 0.0,
+    "final_deg": [
+     14,
+     15,
+     12
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 41.9,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 42.72,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 51.900000000000006,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 52.86,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 50.28,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 70.10000000000001,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "thumb"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 32.22,
+      "held_to_cap": false,
+      "touching": [
+       "dist"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 48.480000000000004,
+      "held_to_cap": false,
+      "touching": [
+       "dist"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 83.54,
+      "held_to_cap": false,
+      "touching": [
+       "dist"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": 0.4375,
+    "toward the fingertips": 0.4375,
+    "between tip and thumb": 0.4296875
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 19.540000000000003,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 28.200000000000003,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 40.92,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 55,
+    "capped": false,
+    "peak_cord_N": 175,
+    "servo_gave_deg": 0.2
+   }
+  },
+  {
+   "design": {
+    "key": "spiral",
+    "title": "Ours: one cord on a spiral spool (15 -> 5 mm)",
+    "origin": "ours",
+    "drive": "flexor",
+    "spool": {
+     "r_start": 0.015,
+     "r_end": 0.005
+    },
+    "arms": [
+     0.008,
+     0.006500000000000001,
+     0.0045000000000000005
+    ],
+    "springs": [
+     0.01,
+     0.015,
+     0.01
+    ],
+    "preload": [
+     0.0,
+     0.02,
+     0.012
+    ],
+    "coupling": [
+     1.1,
+     0.8
+    ],
+    "back_arms": null,
+    "notes": "The cord comes off a big radius first (fast while the finger swings shut) and a small one last (strong once it grips): the speed-vs-force trade of a hobby servo, moved to where it matters."
+   },
+   "spool": "spiral, r 15 -> 5 mm",
+   "close": {
+    "close_s": 0.41,
+    "final_deg": [
+     90,
+     100,
+     80
+    ],
+    "closes_fully": true,
+    "cord_needed_mm": 30.2,
+    "cord_available_mm": 31.4
+   },
+   "pinch": {
+    "tip_N": 0.0,
+    "middle_N": 24.9,
+    "final_deg": [
+     10,
+     100,
+     80
+    ]
+   },
+   "pulls": {
+    "20": {
+     "away from the palm": {
+      "holds_N": 28.42,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 58.68,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 37.82,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "30": {
+     "away from the palm": {
+      "holds_N": 39.82,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 47.46,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 76.60000000000001,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    },
+    "45": {
+     "away from the palm": {
+      "holds_N": 36.64,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "toward the fingertips": {
+      "holds_N": 32.08,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     },
+     "between tip and thumb": {
+      "holds_N": 96.04,
+      "held_to_cap": false,
+      "touching": [
+       "prox",
+       "dist",
+       "thumb"
+      ]
+     }
+    }
+   },
+   "effort_15N": {
+    "away from the palm": 0.4140625,
+    "toward the fingertips": 0.4140625,
+    "between tip and thumb": 0.40625
+   },
+   "bare_pulls_30": {
+    "away from the palm": {
+     "holds_N": 28.76,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "toward the fingertips": {
+     "holds_N": 47.580000000000005,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    },
+    "between tip and thumb": {
+     "holds_N": 52.86,
+     "held_to_cap": false,
+     "touching": [
+      "prox",
+      "dist",
+      "thumb"
+     ]
+    }
+   },
+   "yank": {
+    "survives_N": 34,
+    "capped": false,
+    "peak_cord_N": 143,
+    "servo_gave_deg": 2.5
+   }
+  }
+ ]
+}

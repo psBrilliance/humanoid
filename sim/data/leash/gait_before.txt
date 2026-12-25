@@ -1,0 +1,20 @@
+task Humanoid-V3-RS01-Gait4-Dw  @ 0.4 m/s commanded
+  achieved speed:   0.384 m/s
+  cadence:          2.45 steps/s
+  step length:      15.6 cm
+  foot lift (peak): median 36.5 mm, mean 35.3 mm, 10-90% 34.2-39.3 mm  (n=1509)
+  swing duration:   median 400 ms
+  both feet down:   6% of time
+  both feet up:     0% of time
+  torso pitch:      mean -1.0 deg (+ = leaning forward), sway +/-0.6
+  torso roll:       mean +0.2 deg, sway +/-0.4
+  -- by foot travel (real step = foot moved >= 1 cm; else bounce) --
+  bounces:          5% of air phases
+  real cadence:     2.24 steps/s
+  stride (foot travel per real swing): median 32.5 cm, 10-90% 31.4-33.5 cm  -> step length ~16.3 cm
+  real-step lift:   median 36.6 mm, 10-90% 34.7-39.4 mm
+  real-step swing:  median 400 ms
+  -- left vs right (real steps) --
+  left : stride 32.5 cm  lift 36.7 mm  swing 400 ms  (n=714)
+  right: stride 32.5 cm  lift 36.6 mm  swing 400 ms  (n=717)
+  evenness (shorter/longer): stride 100%  lift 100%  swing 100%

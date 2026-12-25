@@ -36,6 +36,7 @@ import torch
 from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 
 ACTOR_DIM, CRITIC_DIM = 47, 62
+LEASH_DIM = 4  # critic only, leash tasks (tasks/leash.py): the pull in the yaw frame (x, y, z), then which hand
 _PERM = list(range(6, 12)) + list(range(0, 6))  # swap left/right legs
 _SIGN = [-1.0, -1.0, 1.0, 1.0, 1.0, -1.0] * 2  # yaw, roll, pitch, knee, ankle pitch, ankle roll
 
@@ -63,8 +64,11 @@ def mirror_actor_obs(o: torch.Tensor) -> torch.Tensor:
 
 
 def mirror_critic_obs(o: torch.Tensor) -> torch.Tensor:
-  assert o.shape[-1] == CRITIC_DIM, o.shape
+  assert o.shape[-1] in (CRITIC_DIM, CRITIC_DIM + LEASH_DIM), o.shape
   m = o.clone()
+  if o.shape[-1] == CRITIC_DIM + LEASH_DIM:  # the leash: the pull reflects (y negated), the other hand holds it
+    m[..., 62:65] = _signs(o[..., 62:65], [1, -1, 1])
+    m[..., 65] = -o[..., 65]
   m[..., 0:3] = _signs(o[..., 0:3], [1, -1, 1])  # body linear velocity
   m[..., 3:6] = _signs(o[..., 3:6], [-1, 1, -1])
   m[..., 6:9] = _signs(o[..., 6:9], [1, -1, 1])
@@ -140,3 +144,31 @@ class SymmetricAugmentRunner(VelocityOnPolicyRunner):
       "mirror_loss_coeff": MIRROR_LOSS_COEFF,
     }
     super().__init__(env, train_cfg, log_dir, device)
+
+
+class WarmStartRunner(SymmetricVelocityRunner):
+  """For a fine-tune whose starting checkpoint has a trained actor but a fresh critic (one rebuilt from an exported
+  .onnx policy: scripts/onnx_to_checkpoint.py; the .pt files stay on the PC that trained them). For the first
+  FREEZE_ITERS updates only the critic learns (the actor's weights and action noise are frozen), so a critic that
+  knows nothing yet can't wreck the walk; then everything trains, the learning rate restarting low."""
+
+  FREEZE_ITERS = 100
+  UNFREEZE_LR = 1e-4
+
+  def __init__(self, env, train_cfg: dict, log_dir: str | None = None, device: str = "cpu") -> None:
+    super().__init__(env, train_cfg, log_dir, device)
+    self._updates = 0
+    update = self.alg.update
+
+    def gated_update(*args, **kwargs):
+      frozen = self._updates < self.FREEZE_ITERS
+      if self._updates == self.FREEZE_ITERS:
+        self.alg.learning_rate = self.UNFREEZE_LR
+        for g in self.alg.optimizer.param_groups:
+          g["lr"] = self.UNFREEZE_LR
+      for prm in self.alg._raw_actor.parameters():
+        prm.requires_grad_(not frozen)
+      self._updates += 1
+      return update(*args, **kwargs)
+
+    self.alg.update = gated_update
