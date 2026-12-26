@@ -1,8 +1,10 @@
 """Two walks side by side under the same leash pulls: a video (the leash an orange arrow from the hand, its length the
 pull's size).
 
-  ./sim/run python scripts/leash_video.py "LABEL A=a.pt" "LABEL B=b.pt" [out.mp4]
+  ./sim/run python scripts/leash_video.py "LABEL A=a.pt[@TASK]" "LABEL B=b.pt[@TASK]" [out.mp4]
       -> videos/leash_side_by_side.mp4 by default
+Each walk in its task's play setup (default the hand-point leash, Leash-Dw): a task decides where the leash pulls (the
+hand, or the leash sensor's swivel on the pelvis: Leash3N/F/T-Dw), and a walk that reads the sensor needs its own.
 
 The script (the same for both robots, walking forward at 0.4 m/s; the dog's direction is relative to where the robot
 faced at the start, + toward the hand's side):
@@ -25,7 +27,7 @@ from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 import mjlab.tasks  # noqa: F401
 
-TASK = "Humanoid-V3-RS01-Leash-Dw"
+TASK = "Humanoid-V3-RS01-Leash-Dw"  # the default
 SECONDS = 21.0
 SPEED = 0.4
 
@@ -49,8 +51,8 @@ def pull(t: float) -> tuple[float, float]:
   return 0, 0
 
 
-def film(ckpt: Path, label: str, device: str) -> list[np.ndarray]:
-  cfg = load_env_cfg(TASK, play=True)
+def film(ckpt: Path, label: str, device: str, task: str = TASK) -> list[np.ndarray]:
+  cfg = load_env_cfg(task, play=True)
   cfg.scene.num_envs = 1
   cfg.viewer.width, cfg.viewer.height = 640, 480
   cfg.events["reset_base"].params["pose_range"]["yaw"] = (0.0, 0.0)
@@ -62,10 +64,10 @@ def film(ckpt: Path, label: str, device: str) -> list[np.ndarray]:
   cfg.viewer.azimuth = 135.0
   cfg.viewer.elevation = -15.0
   cfg.viewer.distance = 1.6
-  agent = load_rl_cfg(TASK)
+  agent = load_rl_cfg(task)
   env = RslRlVecEnvWrapper(ManagerBasedRlEnv(cfg=cfg, device=device, render_mode="rgb_array"),
                            clip_actions=agent.clip_actions)
-  runner = (load_runner_cls(TASK) or MjlabOnPolicyRunner)(env, asdict(agent), device=device)
+  runner = (load_runner_cls(task) or MjlabOnPolicyRunner)(env, asdict(agent), device=device)
   runner.load(str(ckpt), load_cfg={"actor": True}, strict=True, map_location=device)
   policy = runner.get_inference_policy(device=device)
   u = env.unwrapped
@@ -116,7 +118,10 @@ def main() -> int:
   out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("videos") / "leash_side_by_side.mp4"
   out.parent.mkdir(parents=True, exist_ok=True)
   device = "cuda:0" if torch.cuda.is_available() else "cpu"
-  clips = [film(Path(p), label, device) for label, p in walks]
+  clips = []
+  for label, p in walks:
+    path, _, task = p.partition("@")
+    clips.append(film(Path(path), label, device, task or TASK))
   n = min(len(c) for c in clips)
   frames = [np.concatenate([c[i] for c in clips], axis=1) for i in range(n)]
   imageio.mimsave(str(out), frames, fps=50, macro_block_size=1, quality=7)

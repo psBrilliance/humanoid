@@ -1,0 +1,20 @@
+task Humanoid-V3-RS01-Leash3T-Dw  @ 0.4 m/s commanded
+  achieved speed:   0.417 m/s
+  cadence:          2.41 steps/s
+  step length:      17.3 cm
+  foot lift (peak): median 33.0 mm, mean 32.2 mm, 10-90% 29.9-36.0 mm  (n=1476)
+  swing duration:   median 420 ms
+  both feet down:   3% of time
+  both feet up:     0% of time
+  torso pitch:      mean +4.4 deg (+ = leaning forward), sway +/-0.5
+  torso roll:       mean -1.5 deg, sway +/-0.7
+  -- by foot travel (real step = foot moved >= 1 cm; else bounce) --
+  bounces:          4% of air phases
+  real cadence:     2.21 steps/s
+  stride (foot travel per real swing): median 35.5 cm, 10-90% 31.5-38.6 cm  -> step length ~17.8 cm
+  real-step lift:   median 33.1 mm, 10-90% 30.3-36.0 mm
+  real-step swing:  median 420 ms
+  -- left vs right (real steps) --
+  left : stride 35.5 cm  lift 34.0 mm  swing 420 ms  (n=709)
+  right: stride 35.6 cm  lift 31.7 mm  swing 400 ms  (n=708)
+  evenness (shorter/longer): stride 100%  lift 93%  swing 95%

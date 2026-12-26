@@ -37,6 +37,9 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 
 ACTOR_DIM, CRITIC_DIM = 47, 62
 LEASH_DIM = 4  # critic only, leash tasks (tasks/leash.py): the pull in the yaw frame (x, y, z), then which hand
+# actor, leash-sensor tasks: the sensor's reading after the 47 (tasks/leash.py SENSOR_DIMS): "tension" (2): the
+# tension, which side; "force" (3): the horizontal pull x, y (torso frame), which side
+SENSOR_SIGNS = {2: [1, -1], 3: [1, -1, -1]}
 _PERM = list(range(6, 12)) + list(range(0, 6))  # swap left/right legs
 _SIGN = [-1.0, -1.0, 1.0, 1.0, 1.0, -1.0] * 2  # yaw, roll, pitch, knee, ankle pitch, ankle roll
 
@@ -51,8 +54,11 @@ def mirror_joints(x: torch.Tensor) -> torch.Tensor:
 
 
 def mirror_actor_obs(o: torch.Tensor) -> torch.Tensor:
-  assert o.shape[-1] == ACTOR_DIM, o.shape
+  extra = o.shape[-1] - ACTOR_DIM
+  assert extra == 0 or extra in SENSOR_SIGNS, o.shape
   m = o.clone()
+  if extra:  # the leash sensor: the pull reflects (y negated), the other side
+    m[..., ACTOR_DIM:] = _signs(o[..., ACTOR_DIM:], SENSOR_SIGNS[extra])
   m[..., 0:3] = _signs(o[..., 0:3], [-1, 1, -1])  # gyro
   m[..., 3:6] = _signs(o[..., 3:6], [1, -1, 1])  # gravity direction
   m[..., 6:18] = mirror_joints(o[..., 6:18])

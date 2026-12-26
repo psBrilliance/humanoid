@@ -10,8 +10,16 @@ walk it starts from falls at 12-20 N: data/leash/leash_test.md) to well past it,
 to step with the dog. Round 1 (Leash-Dw) showed the catch: pushed far past what a walk can take, the policy stops
 walking and stamps on the spot (Leash2-Dw in tasks/__init__.py is the fix); check a leash walk's speed first.
 
-The policy does not see the pull (no leash load cell yet): it has to feel it, the way it feels a push. The critic
-sees it (`leash_obs`), which makes learning easier and is never needed on the robot.
+Without a sensor the policy doesn't see the pull: it has to feel it, the way it feels a push. The critic sees it
+(`leash_obs`), which makes learning easier and is never needed on the robot.
+
+The leash sensor (2026-12-25, cad leg/leash_sensor.py): until the robot has arms the leash clips to a swivel on the side
+of the pelvis (LEASH_MOUNT, ~0.60 m up), an S-type load cell as its arm and a magnet encoder on its yaw axle. The
+policy reads it (`leash_sensor_obs`, "force": the pull's horizontal size and direction in the torso frame from the
+tension and the arm's yaw; "tension": the tension alone), as the hardware would give it: the arm stops at +-85 deg yaw
+round the outboard direction and -8..+35 deg pitch (past a stop the cell sees only the pull's share along it), a
+per-robot gain error (+-5%) and zero offset (+-0.5 N), noise (0.3 N, 2 deg), a 1.5 N dead band (the arm's direction
+means nothing on a slack leash), and the reading 0-20 ms old (HX711 at 80 Hz).
 """
 
 from __future__ import annotations
@@ -28,7 +36,13 @@ from humanoid.tasks.v1_velocity import STEPS_PER_ITER
 # Where the hand holding the leash is, in the torso frame (from the torso origin): forward of the hip, at the side,
 # below the torso. With the torso origin at 0.593 m standing, that puts the hand at ~0.44 m.
 HAND_OFFSET = (0.06, 0.12, -0.15)  # y is mirrored for the right hand
-FORCE_SCALE = 1 / 50.0  # critic observation scale (N -> ~1)
+# The leash sensor's swivel centre on the pelvis (torso frame, m): cad leg/leash_sensor.py pivot_in_torso().
+LEASH_MOUNT = (0.050, 0.150, 0.0065)
+FORCE_SCALE = 1 / 50.0  # observation scale (N -> ~1)
+SENSOR = {"yaw_stop": 85.0, "pitch_stop": (-8.0, 35.0), "gain": 0.05, "zero": 0.5, "noise_n": 0.3, "noise_deg": 2.0,
+          "dead_n": 1.5}
+SENSOR_DIMS = {"force": 3, "tension": 2}  # the reading(s), then which side
+SENSOR_SPREAD = {"force": (0.4, 0.4, 1.0), "tension": (0.4, 1.0)}  # normaliser spread to widen a walk with (widen_actor.py)
 
 SLACK, RISING, HOLDING, FALLING = 0, 1, 2, 3
 
@@ -48,6 +62,8 @@ class leash_pull:
   ahead_share: share of pulls from ahead (within +-ahead_deg of the robot's heading); the rest from anywhere.
   elevation_deg: (min, max) of the leash's angle above horizontal (the dog's collar is a little higher than the hand).
   drift: how fast the dog wanders round (rad/s, a random walk on the pull's direction).
+  point: where the leash pulls (torso frame, left side; y mirrored for the right): HAND_OFFSET or LEASH_MOUNT.
+  sensor: True to keep the leash sensor's reading (`reading`) up to date.
   """
 
   def __init__(self, cfg, env) -> None:
@@ -70,17 +86,36 @@ class leash_pull:
     self.lunge_t = torch.zeros(n, device=dev)
     self.lunge_f = torch.zeros(n, device=dev)
     self.force_w = torch.zeros(n, 3, device=dev)  # what was applied this step (world frame)
-    self.offset = torch.tensor(HAND_OFFSET, device=dev)
+    self.offset = torch.tensor(p.get("point", HAND_OFFSET), device=dev)
     self.iteration = 0.0
     self.scripted = False  # True: a test script sets force_w itself (see set_scripted)
+    # the leash sensor: what acted during the last step and the one before, and the reading (tension; the horizontal
+    # pull it reports, x and y in the torso frame), N
+    self.sensor = bool(p.get("sensor", False))
+    self._acting = torch.zeros(n, 3, device=dev)
+    self._before = torch.zeros(n, 3, device=dev)
+    self.reading = torch.zeros(n, 3, device=dev)
+    self.gain = torch.ones(n, device=dev)
+    self.zero = torch.zeros(n, device=dev)
+    self.delay = torch.zeros(n, dtype=torch.bool, device=dev)
+    self._sensor_reset(slice(None))
 
   def _u(self, rng, n) -> torch.Tensor:
     lo, hi = rng
     return lo + (hi - lo) * torch.rand(n, device=self.dev)
 
+  def _sensor_reset(self, env_ids) -> None:
+    n = self.gain[env_ids].numel()
+    self.gain[env_ids] = 1.0 + SENSOR["gain"] * (2 * torch.rand(n, device=self.dev) - 1)
+    self.zero[env_ids] = SENSOR["zero"] * (2 * torch.rand(n, device=self.dev) - 1)
+    self.delay[env_ids] = torch.rand(n, device=self.dev) < 0.5
+    for t in (self._acting, self._before, self.reading):
+      t[env_ids] = 0.0
+
   def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
     if env_ids is None:
       env_ids = slice(None)
+    self._sensor_reset(env_ids)
     if self.scripted:
       return
     self.state[env_ids] = SLACK
@@ -96,9 +131,29 @@ class leash_pull:
     self.force_w.zero_()
 
   def __call__(self, env, env_ids, **_) -> None:
+    if self.sensor:  # the pull that has just acted (written last step), or the one before
+      self._measure(torch.where(self.delay[:, None], self._before, self._acting))
     if not self.scripted:
       self._dog(env)
     self._apply()
+    self._before, self._acting = self._acting, self.force_w.clone()
+
+  def _measure(self, f_w: torch.Tensor) -> None:
+    """The leash sensor's reading of the pull f_w (see the module docstring)."""
+    b = self.body_ids[0]
+    f = quat_apply_inverse(self.asset.data.body_link_quat_w[:, b], f_w)
+    t = f.norm(dim=-1)
+    out = self.side * (math.pi / 2)  # the arm's straight-out direction (left: +y)
+    rel = torch.remainder(torch.atan2(f[:, 1], f[:, 0]) - out + math.pi, 2 * math.pi) - math.pi
+    ys = math.radians(SENSOR["yaw_stop"])
+    lo, hi = (math.radians(a) for a in SENSOR["pitch_stop"])
+    elev = torch.atan2(f[:, 2], f[:, :2].norm(dim=-1))
+    past = (rel.abs() - ys).clamp(min=0), (elev - hi).clamp(min=0) + (lo - elev).clamp(min=0)
+    t = t * torch.cos(past[0].clamp(max=math.pi / 2)) * torch.cos(past[1].clamp(max=math.pi / 2))
+    t = self.gain * t + self.zero + SENSOR["noise_n"] * torch.randn(self.n, device=self.dev)
+    t = torch.where(t < SENSOR["dead_n"], 0.0, t)
+    yaw = out + rel.clamp(-ys, ys) + math.radians(SENSOR["noise_deg"]) * torch.randn(self.n, device=self.dev)
+    self.reading = torch.stack([t, t * torch.cos(yaw), t * torch.sin(yaw)], dim=-1)
 
   def _dog(self, env) -> None:
     p, dt = self.p, self.dt
@@ -200,9 +255,19 @@ def leash_obs(env, event_name: str = "leash") -> torch.Tensor:
 LEASH_OBS_DIM = 4
 
 
+def leash_sensor_obs(env, event_name: str = "leash", kind: str = "force") -> torch.Tensor:
+  """Policy: the leash sensor's reading (scaled), then which side it's on (+1 left, -1 right). kind "force": the
+  horizontal pull (x, y, torso frame); "tension": its size alone."""
+  term = env.event_manager.get_term_cfg(event_name).func
+  r = term.reading * FORCE_SCALE
+  v = r[:, 1:3] if kind == "force" else r[:, 0:1]
+  return torch.cat([v, term.side[:, None]], dim=-1)
+
+
 def add_leash(cfg, force_start: float = 8.0, force_end: float = 60.0, ramp_iters: float = 1000.0,
-              play: bool = False) -> None:
-  """Add the dog to a walking task's config (and the critic's view of it)."""
+              play: bool = False, point: tuple = HAND_OFFSET, sensor: str | None = None) -> None:
+  """Add the dog to a walking task's config (and the critic's view of it); with sensor ("force" or "tension"), the
+  leash sensor's reading as the policy's last observation term."""
   from mjlab.managers.event_manager import EventTermCfg
   from mjlab.managers.observation_manager import ObservationTermCfg
 
@@ -225,6 +290,12 @@ def add_leash(cfg, force_start: float = 8.0, force_end: float = 60.0, ramp_iters
       "ahead_deg": 60.0,
       "elevation_deg": (-5.0, 20.0),
       "drift": 0.5,
+      "point": tuple(point),
+      "sensor": sensor is not None,
     },
   )
   cfg.observations["critic"].terms["leash"] = ObservationTermCfg(func=leash_obs, params={"event_name": "leash"})
+  if sensor is not None:
+    assert sensor in SENSOR_DIMS, sensor
+    cfg.observations["actor"].terms["leash_sensor"] = ObservationTermCfg(
+      func=leash_sensor_obs, params={"event_name": "leash", "kind": sensor})

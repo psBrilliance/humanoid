@@ -29,6 +29,15 @@ hook on the legs. Claims from the web are marked with where they came from; vend
   forward, give way on a lunge); more will come with an upper body and weight. The goal dog (`PLAN.md`) pulls a few
   hundred N at its peaks. Until the robot can take that, a person keeps a second leash on the dog: a hand set to let
   go before the robot is dragged down lets the dog loose.
+- **2026-12-25: a leash sensor** (the builder: "give the leash a sensor"): until there are arms, a load-cell swivel on
+  the pelvis's side tells the walk how hard the dog pulls and which way (`docs/LEASH_SENSOR.md`). Once the hand holds
+  the leash, its fingertip sensors could take over that job. **Shelved the same day:** in the sim it added nothing to
+  the walk. The builder: "No leash sensor if it doesn't add anything."
+- **2026-12-25: a sensor in every fingertip** (the builder: "each finger tip needs a sensor. It's important for
+  gripping"): the magnet in silicone over a 3-axis Hall chip stays. Parts from Amazon where possible; soldering is
+  fine. The ready-made modules (TMAG5273 20 x 15 mm, TLV493D 25 x 18 mm, MLX90393 26 x 26 mm) are all too big for a
+  human-size fingertip, so the recommendation is the TMAG5273 chip on a ~10 x 7.6 mm adapter in each tip, plus a
+  TCA9548A multiplexer so they share one I2C bus (`docs/FINGER_BENCH.md`). Not chosen yet.
 - **2026-12-24: cord channels lined with PTFE tube** (the sim: bare printed channels cost ~60% of the squeeze, PTFE
   ~35%).
 
@@ -195,10 +204,11 @@ Today's robot falls at 12-20 N of steady leash pull and a 20 N lunge knocks it o
 2. **Pick the servo:** the sim points at a bus servo with a torque limit and feedback (the STS3215 class, ~55 g, 45 x 25
    x 35 mm): strength margin, settable grip, and the position and load read-back that learning from demonstrations
    needs anyway. The four MG996Rs on hand are fine for the first finger on the bench.
-3. **CAD the finger and its test stand** the way the legs are done (`cad/`, a `hand` build target, checks): a human-size
-   index finger with PTFE-lined cord channels, a pocket and wire path for a fingertip pressure sensor, and the spring
-   preload on the outer joints, a spiral spool (15 -> 5 mm), and a stand holding one servo where the forearm would
-   be.
+3. ~~**CAD the finger and its test stand**~~: done 2026-12-25 (`docs/FINGER_BENCH.md`, `./cad/run build finger`): the
+   sim's index finger in printed halves on steel pins, a fingertip pocket for a magnetic sensor under silicone, elastic
+   springs with settable preload, the spiral spool (15 -> 5 mm) on an MG996R, and a stand with the 30 mm bar and the
+   thumb. The PTFE goes where the cord bends: tube round the palm's 90 deg bend, tape (or bare, to compare) in the
+   joints' grooves; the straight channels don't need it.
 4. **Bench it:** grip force on a 30 mm bar, cord tension, current while holding, how it takes a yank, and how much the
    channels lose to friction; feed the measured numbers back into the sim (`finger.py`, `hand.py`).
 5. Then the thumb, then the whole hand, then the arm it bolts to.

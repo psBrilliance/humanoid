@@ -264,7 +264,8 @@ register_mjlab_task(
 # iteration ~500 (pulls past ~35 N) it stamped on the spot (0.02 m/s when asked for 0.4, 7 steps/s), and its action
 # noise grew 0.05 -> 0.17 (the entropy bonus). Resume from leash1's iteration 500 (walks, takes ~36 N; std reset to
 # 0.05), with no entropy bonus, walking speed worth double (track_linear_velocity 4.0, turning 3.0; defaults 2.0), and
-# the pulls growing slower, 34 -> 55 N over 1500 iterations.
+# the pulls growing slower: 34 -> 55 N over 1500 iterations as written, but the resume kept round 1's step counter
+# (mjlab restores it), so in fact 41 -> 55 N over the first 1000 iterations, then 800 at 55 N.
 from humanoid.tasks.symmetry import SymmetricVelocityRunner as _Sym  # noqa: E402
 
 
@@ -286,3 +287,34 @@ register_mjlab_task(
   rl_cfg=_leash2_rl,
   runner_cls=_Sym,
 )
+
+# Leash3 (2026-12-25): the leash sensor (the builder: "give the leash a sensor ... sim and CAD any new parts"). Until
+# the robot has arms the leash clips to a swivel on the pelvis's side (cad leg/leash_sensor.py), ~0.16 m higher than
+# the hand point the walks above were pulled at; the walk reads the sensor (tasks/leash.py). Three runs, each from
+# round 2's final walk (scripts/widen_actor.py: the sensor's inputs start with zero weight, the pull curriculum starts
+# again), the same training otherwise, pulls 25 -> 55 N over 800 iterations then 55 N:
+#   Leash3N-Dw  no sensor (the control: what more training at the new point does by itself)
+#   Leash3F-Dw  the pull's size and direction (load cell + the swivel's yaw encoder)
+#   Leash3T-Dw  its size alone (load cell only: the cheaper sensor)
+from humanoid.tasks.leash import LEASH_MOUNT  # noqa: E402
+
+
+def _leash3_cfg(sensor: str | None, play: bool = False):
+  cfg = v1_flat_env_cfg(_V3_Dw, play=play, curriculum_step=0, actuator_dr=True,
+                        mass_dr=0.0 if play else 0.10, **_HUMAN)
+  add_leash(cfg, force_start=25.0, force_end=55.0, ramp_iters=800.0, play=play, point=LEASH_MOUNT, sensor=sensor)
+  cfg.rewards["track_linear_velocity"].weight = 4.0
+  cfg.rewards["track_angular_velocity"].weight = 3.0
+  return cfg
+
+
+for _tag, _sensor in (("N", None), ("F", "force"), ("T", "tension")):
+  _rl = v1_ppo_runner_cfg("v3_rs01_leash")
+  _rl.algorithm.entropy_coef = 0.0
+  register_mjlab_task(
+    task_id=f"Humanoid-V3-RS01-Leash3{_tag}-Dw",
+    env_cfg=_leash3_cfg(_sensor),
+    play_env_cfg=_leash3_cfg(_sensor, play=True),
+    rl_cfg=_rl,
+    runner_cls=_Sym,
+  )

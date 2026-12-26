@@ -8,8 +8,11 @@ behind), standing still or walking forward at 0.4 m/s:
   steady: the pull rises 5 N/s from zero (after 2 s of walking) until the robot falls, or 100 N. The pull it fell at.
   lunge:  the dog lunges: from slack to F at once, for 0.3 s. Share of robots still up 2 s later, for each F.
 
-  ./sim/run python scripts/leash_test.py NAME=CHECKPOINT.pt [NAME=CHECKPOINT.pt ...]
+  ./sim/run python scripts/leash_test.py NAME=CHECKPOINT.pt[@TASK] [...] [--task TASK] [--out STEM]
       -> data/leash/leash_test.{json,md} (adds to / replaces the named walks already there)
+Each walk runs in its own task's play setup (default --task, the hand-point leash): a walk that reads the leash sensor
+needs its sensor task (Leash3F-Dw, Leash3T-Dw), and a task decides where the leash pulls (the hand at ~0.44 m, or the
+sensor's swivel on the pelvis at ~0.60 m: data/leash/leash_mount.md).
 """
 
 import argparse
@@ -27,7 +30,9 @@ from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
 import mjlab.tasks  # noqa: F401
 
-TASK = "Humanoid-V3-RS01-Leash-Dw"
+from humanoid.tasks.leash import HAND_OFFSET
+
+TASK = "Humanoid-V3-RS01-Leash-Dw"  # the default
 SIM = Path(__file__).resolve().parents[1]
 OUT = SIM / "data" / "leash"
 DIRS = (0, 45, 90, 135, 180, -90, -45)  # deg, relative to the robot's heading; + = toward the hand's side
@@ -40,20 +45,20 @@ FOOT_MU = 0.8
 REPS_STEADY, REPS_LUNGE = 12, 8
 
 
-def make(n: int):
-  cfg = load_env_cfg(TASK, play=True)
+def make(n: int, task: str):
+  cfg = load_env_cfg(task, play=True)
   cfg.scene.num_envs = n
   tw = cfg.commands["twist"]
   tw.rel_heading_envs = 0.0
   tw.rel_standing_envs = 0.0
   cfg.events["foot_friction"].params["ranges"] = (FOOT_MU, FOOT_MU)
-  agent = load_rl_cfg(TASK)
+  agent = load_rl_cfg(task)
   env = RslRlVecEnvWrapper(ManagerBasedRlEnv(cfg=cfg, device=DEVICE), clip_actions=agent.clip_actions)
   return env, agent
 
 
-def policy_for(env, agent, ckpt: Path):
-  runner = (load_runner_cls(TASK) or MjlabOnPolicyRunner)(env, asdict(agent), device=DEVICE)
+def policy_for(env, agent, ckpt: Path, task: str):
+  runner = (load_runner_cls(task) or MjlabOnPolicyRunner)(env, asdict(agent), device=DEVICE)
   runner.load(str(ckpt), load_cfg={"actor": True}, strict=True, map_location=DEVICE)
   return runner.get_inference_policy(device=DEVICE)
 
@@ -101,12 +106,21 @@ def run(env, policy, cond: list[tuple], force_at, seconds: float) -> dict:
           "v_free": (v_free / max(n_free, 1)).cpu().numpy()}
 
 
-def test_policy(name: str, ckpt: Path) -> dict:
+def setup(task: str) -> dict:
+  """Where the task's leash pulls and what the walk reads of it."""
+  cfg = load_env_cfg(task, play=True)
+  p = cfg.events["leash"].params
+  sensor = cfg.observations["actor"].terms.get("leash_sensor")
+  return {"task": task, "point": list(p.get("point", HAND_OFFSET)),
+          "sensor": sensor.params["kind"] if sensor is not None else None}
+
+
+def test_policy(name: str, ckpt: Path, task: str) -> dict:
   conds = [(v, a) for v in CMDS.values() for a in DIRS]
   # Steady pull.
   cond = [c for c in conds for _ in range(REPS_STEADY)]
-  env, agent = make(len(cond))
-  policy = policy_for(env, agent, ckpt)
+  env, agent = make(len(cond), task)
+  policy = policy_for(env, agent, ckpt, task)
   ramp = lambda t: torch.full((len(cond),), max(0.0, min(F_TOP, RAMP * (t - WARM))), device=DEVICE)  # noqa: E731
   r = run(env, policy, cond, ramp, WARM + F_TOP / RAMP + 1.0)
   env.close()
@@ -120,8 +134,8 @@ def test_policy(name: str, ckpt: Path) -> dict:
                                             "never_fell": int((~r["fell"][i]).sum()), "of": len(i)}
   # Lunges.
   cond = [(v, a, F) for v in CMDS.values() for a in DIRS for F in LUNGES for _ in range(REPS_LUNGE)]
-  env, agent = make(len(cond))
-  policy = policy_for(env, agent, ckpt)
+  env, agent = make(len(cond), task)
+  policy = policy_for(env, agent, ckpt, task)
   F = torch.tensor([c[2] for c in cond], dtype=torch.float32, device=DEVICE)
   lunge = lambda t: torch.where(torch.tensor(WARM <= t < WARM + LUNGE_S, device=DEVICE), F, 0.0)  # noqa: E731
   r = run(env, policy, [c[:2] for c in cond], lunge, WARM + LUNGE_S + AFTER_S)
@@ -134,26 +148,34 @@ def test_policy(name: str, ckpt: Path) -> dict:
         i = [j for j, cc in enumerate(cond) if cc == (v, a, Fv)]
         row[str(Fv)] = float((~r["fell"][i]).mean())
       lunges[f"{_cmd_name(v)}|{a}"] = row
-  return {"name": name, "checkpoint": str(ckpt), "free_walk_mps": free_walk, "steady": steady, "lunge": lunges}
+  return {"name": name, "checkpoint": str(ckpt), **setup(task), "free_walk_mps": free_walk, "steady": steady,
+          "lunge": lunges}
 
 
 def _cmd_name(v: float) -> str:
   return next(k for k, x in CMDS.items() if x == v)
 
 
-def write_md(results: dict) -> None:
+def _pulled_at(r: dict) -> str:
+  pt = r.get("point", HAND_OFFSET)
+  where = "the hand, ~0.44 m" if tuple(pt) == tuple(HAND_OFFSET) else "the pelvis's leash sensor, ~0.60 m"
+  reads = {None: "nothing (feels it)", "force": "the pull's size + direction", "tension": "the pull's size"}
+  return f"{where} | {reads[r.get('sensor')]}"
+
+
+def write_md(results: dict, stem: str) -> None:
   names = list(results)
   L = ["# Leash pulls: how hard before the robot falls", "",
-       "Generated by `./sim/run python scripts/leash_test.py` (never edit by hand). The weighed robot (8.6 kg, "
-       f"Humanoid-V3-RS01-Leash-Dw's play setup), foot friction {FOOT_MU} (rubber or soft TPU soles), the leash in "
-       "the left hand at ~0.44 m, 5 deg above horizontal. Directions are relative to where the robot faces: 0 = the "
-       "dog ahead, +90 = to the hand's side, -90 = to the other side, 180 = behind. No arms yet: the pull acts on the "
-       "torso where the hand would be.", "",
+       f"Generated by `./sim/run python scripts/leash_test.py ... --out {stem}` (never edit by hand). The weighed robot "
+       f"(8.6 kg, each walk in its task's play setup), foot friction {FOOT_MU} (rubber or soft TPU soles), the leash on "
+       "the robot's left, 5 deg above horizontal. Directions are relative to where the robot faces: 0 = the dog "
+       "ahead, +90 = to the leash's side, -90 = to the other side, 180 = behind. No arms yet: the pull acts on the "
+       "torso where the hand would be, or at the leash sensor's swivel on the pelvis (cad leg/leash_sensor.py).", "",
        "**Still a walk?** Speed with no pull yet, asked to walk at 0.4 m/s (a walk that has learned to stamp on the "
-       "spot can't fall far, so check this first):", "",
-       "| Walk | Walks at |", "|---|---|"]
-  L += [f"| {nm} | {results[nm]['free_walk_mps']:.2f} m/s |" if "free_walk_mps" in results[nm]
-        else f"| {nm} | (not measured) |" for nm in names]
+       "spot can't fall far, so check this first), where the leash pulls and what the walk reads of it:", "",
+       "| Walk | Walks at | Pulled at | Reads |", "|---|---|---|---|"]
+  L += [f"| {nm} | {results[nm]['free_walk_mps']:.2f} m/s | {_pulled_at(results[nm])} |" if "free_walk_mps" in results[nm]
+        else f"| {nm} | (not measured) | {_pulled_at(results[nm])} |" for nm in names]
   L += ["",
        f"**Steady pull** rising {RAMP:.0f} N/s until the robot falls (median of {REPS_STEADY} robots; worst in "
        f"brackets; {F_TOP:.0f} = never fell).", ""]
@@ -177,23 +199,27 @@ def write_md(results: dict) -> None:
         cells.append(f"{100 * lu[f'{cmd}|{worst}'][str(F)]:.0f}% ({worst})")
       L.append(f"| {nm} | " + " | ".join(cells) + " |")
     L.append("")
-  (OUT / "leash_test.md").write_text("\n".join(L) + "\n")
+  (OUT / f"{stem}.md").write_text("\n".join(L) + "\n")
 
 
 def main() -> int:
   ap = argparse.ArgumentParser()
-  ap.add_argument("walks", nargs="+", help="NAME=checkpoint.pt")
+  ap.add_argument("walks", nargs="+", help="NAME=checkpoint.pt[@TASK]")
+  ap.add_argument("--task", default=TASK, help="for walks without @TASK")
+  ap.add_argument("--out", default="leash_test", help="file stem under data/leash/")
   args = ap.parse_args()
   OUT.mkdir(parents=True, exist_ok=True)
-  jp = OUT / "leash_test.json"
+  jp = OUT / f"{args.out}.json"
   results = json.loads(jp.read_text()) if jp.exists() else {}
   for w in args.walks:
     name, path = w.split("=", 1)
-    print(f"testing {name} ({path})", flush=True)
-    results[name] = test_policy(name, Path(path))
+    path, _, task = path.partition("@")
+    task = task or args.task
+    print(f"testing {name} ({path}, {task})", flush=True)
+    results[name] = test_policy(name, Path(path), task)
     jp.write_text(json.dumps(results, indent=1))
-    write_md(results)
-  print(f"wrote {OUT}/leash_test.md, .json")
+    write_md(results, args.out)
+  print(f"wrote {OUT}/{args.out}.md, .json")
   return 0
 
 

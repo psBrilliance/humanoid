@@ -24,11 +24,16 @@ works inside `sim/`, so the paths below are relative to this folder.
 ./sim/run python scripts/finger_compare.py             # hands: one finger, five drive designs (CPU, ~40 s)
 ./sim/run python scripts/hand_compare.py [--mu 0.1]    # hands: the whole hand on a leash handle (CPU, all cores, 5-15 min);
                                                        #   --mu: friction in the cord channels (hand_friction.md: all side by side)
-./sim/run python scripts/leash_test.py NAME=<ckpt> ...  # how hard a leash can pull a walk before it falls (GPU, ~2 min a walk)
+./sim/run python scripts/leash_test.py NAME=<ckpt>[@TASK] ... [--out leash_mount]  # how hard a leash can pull a walk
+                                                       #   before it falls (GPU, a few min a walk; a walk with the leash
+                                                       #   sensor needs its own task, Leash3F-Dw / Leash3T-Dw)
 ./sim/run python scripts/leash_video.py "A=<ckpt>" "B=<ckpt>"   # two walks side by side under the same leash pulls (videos/)
 ./sim/run python scripts/onnx_to_checkpoint.py <TASK> <policy.onnx> <run>   # a trainable checkpoint from a run's .onnx
                                                        #   (the .pt files stay on the PC that trained them); fine-tune
                                                        #   with --agent.resume True --agent.load-run <run> --agent.load-checkpoint model_0.pt
+./sim/run python scripts/widen_actor.py <ckpt> logs/rsl_rl/<exp>/<run> --scale 0.4 0.4 1.0   # give a walk new inputs
+                                                       #   (the leash sensor) that start with zero weight; resets the
+                                                       #   pull curriculum's step counter
 ```
 
 The current best walk and the full command list: `PLAN.md` → *STATUS* and *How to run things*.
@@ -36,7 +41,7 @@ The current best walk and the full command list: `PLAN.md` → *STATUS* and *How
 | Folder | What |
 |---|---|
 | `src/humanoid/v1/` | the robot as numbers (`spec.py`, `layout.py`), the model generator (`mjcf.py`), the motor model |
-| `src/humanoid/tasks/` | walking task, gait clock, mirror symmetry, task registry; `leash.py` the dog on a leash (training the walk to brace) |
+| `src/humanoid/tasks/` | walking task, gait clock, mirror symmetry, task registry; `leash.py` the dog on a leash (training the walk to brace) and the leash sensor (`docs/LEASH_SENSOR.md`) |
 | `src/humanoid/hand/` | the hand sims (plain MuJoCo, no GPU): `finger.py` one finger, its servo and spool models; `hand.py` the whole hand and its tests (`docs/HAND_OPTIONS.md`) |
 | `scripts/` | measure, render, compare and export trained walks; `export_stride.py` makes the stride the bench plays |
 | `logs/rsl_rl/` | training runs: checkpoints (big, backed up, not in git) + ONNX exports and settings (in git) |

@@ -24,7 +24,10 @@ RULES: list[tuple[str, str]] = [
   (r"(L2_|L_)", "leg"),  # pictures of the whole leg
   (r"L4", "test-rigs/knee-test"),  # knee test pieces + pictures
   (r"V\d*_", "rover"),  # the wheeled rover's chassis (rover/, Layer 3) and its pictures
+  (r"P[4-9]_leash", "pelvis/leash-sensor"),  # the leash sensor on the pelvis's side (leg/leash_sensor.py)
   (r"P\d*R?_", "pelvis"),  # the pelvis: both sides in one folder (P1 / P1R are its two halves)
+  (r"G[1-5][a-z]?_finger|G_finger", "hand/index-finger"),  # the first finger (hand/finger.py) and its pictures
+  (r"G([6-9]|10)[a-z]?_finger", "test-rigs/finger-stand"),  # its bench stand: palm block, spool, base, thumb, bar
 ]
 RIGHT = re.compile(r"([A-Z]\d+[A-Za-z]*?)R_")  # H1R_..., T4DR_..., D9aR_...
 BOTH_SIDES = re.compile(r"P\d+R?_")  # parts whose left and right twins share one folder (the pelvis)
@@ -34,6 +37,11 @@ TITLES = {  # folder -> heading of its README
   "hip": "Hip", "hip/left": "Left hip", "hip/right": "Right hip",
   "leg": "Leg (thigh, shin, ankle, foot)", "leg/left": "Left leg (leg D)", "leg/right": "Right leg",
   "pelvis": "Pelvis",
+  "pelvis/leash-sensor": "Leash sensor: SHELVED 2026-12-25, don't print (a load-cell swivel on the pelvis's side; in the sim it "
+                         "added nothing to the walk, docs/LEASH_SENSOR.md)",
+  "hand": "Hand",
+  "hand/index-finger": "Index finger (the first finger: G1-G5; its bench stand is test-rigs/finger-stand)",
+  "test-rigs/finger-stand": "Finger stand (the first finger on an MG996R, gripping a 30 mm bar like a leash handle)",
   "test-pieces": "Test pieces (fit coupons, printed bolts and stand-ins)",
   "test-rigs": "Test rigs (bench fixtures, not part of the robot)",
   "test-rigs/motor-module": "Motor module (one motor on the bench with a lever arm and scale)",

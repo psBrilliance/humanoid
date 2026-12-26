@@ -29,7 +29,8 @@ import cadquery as cq
 
 from humanoid_cad import checks, features, folders, measured, preview, rs01
 from humanoid_cad.bench import coupons, jetson_case, motor_module
-from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, pelvis, printed_bolt, right, shin_pr, thigh
+from humanoid_cad.hand import finger
+from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, leash_sensor, pelvis, printed_bolt, right, shin_pr, thigh
 from humanoid_cad.paths import CAD, PRINTS
 from humanoid_cad.rover import chassis
 from humanoid_cad.tolerances import DENSITY
@@ -58,8 +59,16 @@ TARGETS = {
   "hip": (_hip, "hip H1-H7 + H11, left and right -> hip/left, hip/right (+ H8-H10, H12 -> test-rigs/hip-stand, "
                 "C6a/C6b -> test-pieces)"),
   "pelvis": (pelvis.build, "the pelvis: halves P1 / P1R, 6808 blocks with the yaw stops P2 / P2R, deck P3 -> pelvis/"),
+  "leash-sensor": (leash_sensor.build, "SHELVED (not to print): the leash sensor on the pelvis's side: brackets P4, yaw "
+                                       "carrier P5, arm root P6, nut plate P7, encoder cap P8, spacers P9 -> pelvis/leash-sensor/"),
+  "finger": (finger.build, "the first finger: phalanges G1-G3 (halves), pads G4, tip dam G5 -> hand/index-finger/; its "
+                           "bench stand: palm block G6, spool G7, base G8, thumb G9, bar G10 -> test-rigs/finger-stand/"),
   "rover": (chassis.build, "the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket -> rover/"),
 }
+
+
+# Designed and checked, but not to print: `all` leaves them out (name one to build it anyway).
+SHELVED = ("leash-sensor",)  # the builder 2026-12-25: "No leash sensor if it doesn't add anything" (it added nothing in the sim)
 
 
 def fingerprint() -> str:
@@ -131,6 +140,14 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[str, list, li
   if target == "pelvis":
     return ("Pelvis assembly (both hips turning -30..+42 under it: every piece clear, the yaw stops met "
             "by H5's tab only; the pieces, the seam and the deck clear of each other and the yaw motor)", [pelvis.report], [])
+  if target == "leash-sensor":
+    return ("Leash sensor assembly (on the pelvis: the pieces fit; the swivel turns between its stops, the stops hit "
+            "first; clear of the hip turning in yaw and roll)", [leash_sensor.report],
+            [P(leash_sensor.render, staging / "P4_leash_sensor_views.png")] if pictures else [])
+  if target == "finger":
+    return ("Finger assembly (each joint from straight to the sim's bend with the stops hit first; the cord and the "
+            "elastics clear at every pose; the open finger clear of the stand; the spool's arm the sim's)",
+            [finger.report], [P(finger.render, staging / "G_finger_views.png")] if pictures else [])
   if target == "rover":
     return ("Rover assembly (decks + bought parts: nothing overlaps, wheels and caster on the floor, "
             "nothing above the lidar)", [chassis.report],
@@ -374,9 +391,9 @@ def main() -> int:
   args = ap.parse_args()
   if args.list or not args.targets:
     print("\n".join(f"{t:13s} {what}" for t, (_, what) in TARGETS.items()))
-    print("all           every target, in this order")
+    print("all           every target but the shelved ones, in this order")
     return 0 if args.list else 2
-  targets = list(TARGETS) if args.targets == ["all"] else args.targets
+  targets = [t for t in TARGETS if t not in SHELVED] if args.targets == ["all"] else args.targets
   bad = [t for t in targets if t not in TARGETS]
   if bad:
     print("unknown target(s):", ", ".join(bad), "| known:", ", ".join(TARGETS), "or all")

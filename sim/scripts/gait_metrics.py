@@ -40,6 +40,8 @@ runner.load(str(ckpt), load_cfg={"actor": True}, strict=True, map_location=devic
 policy = runner.get_inference_policy(device=device)
 
 u = env.unwrapped
+if "leash" in u.event_manager.active_terms.get("step", []):  # a leash task (a walk that reads the leash sensor needs
+  u.event_manager.get_term_cfg("leash").func.set_scripted(True)  # its own task): hold the dog still, no pull
 cmd = u.command_manager.get_term("twist")
 contact = u.scene["feet_ground_contact"]
 height = u.scene["foot_height_scan"]

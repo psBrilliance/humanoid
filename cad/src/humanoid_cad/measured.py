@@ -75,6 +75,22 @@ VALUES: dict[str, M] = {
   "rover.imu_w": M(25.0, note="Yahboom IMU board, across"),
   "rover.imu_holes_l": M(26.4, note="Yahboom IMU corner holes, centre to centre along the board"),
   "rover.imu_holes_w": M(19.2, note="Yahboom IMU corner holes, centre to centre across the board"),
+  # The leash sensor's load cell (leg/leash_sensor.py, 2026-12-25): an S-type 50 kg cell with M6 threads, not bought
+  # yet; a typical 2-inch S-type's envelope (sellers' drawings differ: micro S-types are smaller, which only adds room).
+  "leash_cell.length": M(51.0, note="S-type load cell, along the pull (thread end to thread end)"),
+  "leash_cell.width": M(51.0, note="S-type load cell, across the S"),
+  "leash_cell.thickness": M(13.0, note="S-type load cell, thickness"),
+  # the first finger's bench stand (hand/finger.py): the MG996R on hand, and the fingertip sensor's board
+  "mg996r.case_length": M(40.7, note="MG996R case length, without the mounting tabs"),
+  "mg996r.case_width": M(19.7, note="MG996R case width"),
+  "mg996r.tab_holes_long": M(49.5, note="MG996R tab holes, centre to centre along the length"),
+  "mg996r.tab_holes_across": M(10.0, note="MG996R tab holes, centre to centre across"),
+  "mg996r.shaft_from_end": M(10.2, note="MG996R output shaft's axis from the nearer end of the case"),
+  "mg996r.tab_under": M(26.6, note="MG996R case bottom to the underside of the tabs"),
+  "mg996r.horn_top": M(46.0, note="MG996R case bottom to the top face of the round horn pushed onto the spline"),
+  "fingertip_board.length": M(10.0, note="fingertip sensor board (3-axis magnetic sensor), along the finger"),
+  "fingertip_board.width": M(8.0, note="fingertip sensor board, across the finger"),
+  "fingertip_board.thickness": M(2.6, note="fingertip sensor board + chip"),
 }
 
 _used: set[str] = set()

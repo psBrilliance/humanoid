@@ -10,6 +10,8 @@ status and the day-by-day history; these hold the longer explanations.
 | `LAYER3_PLAN.md` | the Layer 3 game plan: navigation + perception built first on a wheeled rover (ROS 2, lidar, stereo, local voice commands), then ported to the biped |
 | `LEG_DESIGN.md` | the leg and hip: layout, joint ranges, the push-rod ankle, the hip, the cable routes, the sim results behind each choice |
 | `HAND_OPTIONS.md` | five-finger hands: tendons vs palm linkages vs worm drives, the open hands (Aero, ORCA, LEAP), what the robot needs; decided 2026-12-21: servos in the forearm pulling tendons, human size if needed, one finger first (sim, CAD, bench) |
+| `FINGER_BENCH.md` | the first finger (2026-12-25): the sim's index finger as parts to print, on a bench stand with an MG996R and a 30 mm bar; parts, what to buy, putting it together, what to measure |
+| `LEASH_SENSOR.md` | the leash sensor (2026-12-25): a load-cell swivel on the pelvis's side tells the walk how hard the dog pulls and which way; its parts, what to buy, how the sim models it, what it's worth to the walk |
 | `FITLOG.md` | test-piece results: printer accuracy, hole / insert / bearing fits, shrink per material |
 | `CAD_START_2026-11.md` | the first CAD notes (test pieces, buy list, the motor module), kept as history |
 
