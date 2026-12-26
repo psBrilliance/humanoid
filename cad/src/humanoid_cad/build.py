@@ -30,6 +30,7 @@ import cadquery as cq
 from humanoid_cad import checks, features, folders, measured, preview, rs01
 from humanoid_cad.bench import coupons, jetson_case, motor_module
 from humanoid_cad.hand import finger
+from humanoid_cad.head import face
 from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, dock, fan_shroud, hip, knee_test, leash_sensor, pelvis, printed_bolt, right, shin_pr, thigh
 from humanoid_cad.paths import CAD, PRINTS
 from humanoid_cad.rover import chassis
@@ -64,6 +65,8 @@ TARGETS = {
   "dock": (dock.build, "the dock (parks the robot powered off; hangs it to walk in the air): its pins' bracket P10 -> "
                        "pelvis/; cradle B1, keeper pins B2, arm B3, wall plate B4, pin sleeves B7 -> dock/; the free "
                        "stand's gussets B5 and corner brackets B6 -> dock/free-stand/"),
+  "face": (face.build, "the face, a visor with LED eyes: front N1, visor N2, panel retainer N3, back cap N4 -> "
+                       "head/; the eyes' firmware is face/ (code.py, eyes.py)"),
   "finger": (finger.build, "the first finger: phalanges G1-G3 (halves), pads G4, tip dam G5 -> hand/index-finger/; its "
                            "bench stand: palm block G6, spool G7, base G8, thumb G9, bar G10 -> test-rigs/finger-stand/"),
   "rover": (chassis.build, "the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket -> rover/"),
@@ -152,6 +155,11 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[str, list, li
             "and the cradle hanging and docked; the loads, the free stand's tipping and sag)", [dock.report],
             [P(dock.render, staging / "B_dock_views.png"), P(dock.render_free_stand, staging / "B_dock_free_stand.png")]
             if pictures else [])
+  if target == "face":
+    return ("Face assembly (the window shows the pixels the firmware draws in; the visor, panel, MatrixPortal and nut "
+            "fit with no overlaps; the screws' and the tripod's thread)", [face.report],
+            [P(face.render, staging / "N_face_views.png"), P(face.render_moods, staging / "N_face_moods.png"),
+             P(face.render_gif, staging / "N_face_eyes.gif")] if pictures else [])
   if target == "finger":
     return ("Finger assembly (each joint from straight to the sim's bend with the stops hit first; the cord and the "
             "elastics clear at every pose; the open finger clear of the stand; the spool's arm the sim's)",

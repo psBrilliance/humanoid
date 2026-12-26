@@ -37,6 +37,7 @@ Every part must pass every check, every build:
 | `electronics` | Jetson case X1/X2, fan shroud F1 → `prints/electronics` |
 | `pelvis` | the pelvis: halves P1 / P1R, 6808 blocks P2 / P2R, deck P3 → `prints/pelvis` |
 | `dock` | the dock (parks the robot powered off; hangs it to walk in the air): its pins' bracket P10 → `prints/pelvis`; cradle B1, keeper pins B2, arm B3, wall plate B4, pin sleeves B7 → `prints/dock`; the free stand's gussets B5 and corner brackets B6 → `prints/dock/free-stand` (`../docs/DOCK.md`) |
+| `face` | the face: front shell N1, visor N2, panel retainer N3, back cap N4 → `prints/head`, with its pictures (the head with its eyes lit, every mood, an idle GIF); the eyes' firmware is `../face/` (`../docs/FACE.md`) |
 | `finger` | the first finger: phalanges G1-G3 (halves), pads G4, tip dam G5 → `prints/hand/index-finger`; its bench stand: palm block G6, spool G7, base G8, thumb G9, bar G10 → `prints/test-rigs/finger-stand` (`../docs/FINGER_BENCH.md`) |
 | `leash-sensor` | **shelved 2026-12-25, not to print; `all` leaves it out**: the leash sensor on the pelvis's side: brackets P4, yaw carrier P5, arm root P6, nut plate P7, encoder cap P8, spacers P9 → `prints/pelvis/leash-sensor` (`../docs/LEASH_SENSOR.md`) |
 | `rover` | the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket → `prints/rover` (`../rover/DESIGN.md`) |
@@ -46,6 +47,7 @@ Every part must pass every check, every build:
 |---|---|
 | `src/humanoid_cad/leg/` | the leg and hip: `hip.py`, `thigh.py` + `link.py` (the thigh's plates), `shin_pr.py` (leg D's shin), `ankle.py` + `calf.py` + `pushrod.py` (push-rod ankle), `right.py` (mirroring), `assembly_d.py` / `overview.py` (pictures) |
 | `src/humanoid_cad/bench/` | bench parts: motor module, tile, coupons, Jetson case |
+| `src/humanoid_cad/head/` | the head: `face.py` (the visor with LED eyes: shell, visor, retainer, back cap, the checks, the pictures) |
 | `src/humanoid_cad/rover/` | the rover's chassis (`chassis.py`): decks, stand-ins for its bought parts, the assembly check and picture |
 | `src/humanoid_cad/` | the shared pieces: `rs01.py` (motor model), `checks.py`, `features.py` (holes, inserts, labels), `tolerances.py` (fits, shrink per material), `measured.py` (caliper numbers), `build.py`, `folders.py` |
 | `tests/` | the tests (pytest) |

@@ -94,6 +94,15 @@ VALUES: dict[str, M] = {
   "m8_fender_washer.outer_d": M(24.0, note="M8 fender washer (DIN 9021) under each dock pin's head (P10): outside "
                                 "diameter; the cradle's windows (B1) pass it"),
   "m8_fender_washer.thickness": M(2.0, note="M8 fender washer (DIN 9021), thickness"),
+  # --- the face (head/face.py): the eyes' LED panel, its driver board, the tripod nut ---
+  "led_panel.width": M(160.0, note="64 x 32 RGB LED panel, 2.5 mm pixels (HUB75: Adafruit 5036, Waveshare P2.5 "
+                                   "64x32): width (its listings: 160 x 80 x 14.7)"),
+  "led_panel.height": M(80.0, note="the eyes' LED panel: height"),
+  "led_panel.thickness": M(14.7, note="the eyes' LED panel: from its LEDs to the back of its frame"),
+  "matrixportal.standoff": M(20.0, note="Adafruit MatrixPortal S3 plugged onto the panel's input: how far it stands "
+                                        "off the panel's back (its listing: 63.6 x 44.3 x 20.0)"),
+  "quarter20_nut.af": M(11.11, note="1/4-20 hex nut (the tripod thread) under the head: across flats (7/16 in)"),
+  "quarter20_nut.thickness": M(5.56, note="1/4-20 hex nut: thickness (7/32 in)"),
 }
 
 _used: set[str] = set()

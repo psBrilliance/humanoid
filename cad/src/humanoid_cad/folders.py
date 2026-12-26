@@ -28,6 +28,7 @@ RULES: list[tuple[str, str]] = [
   (r"P\d*R?_", "pelvis"),  # the pelvis: both sides in one folder (P1 / P1R are its two halves)
   (r"B[56]_dock|B_dock_free_stand", "dock/free-stand"),  # the free stand's printed joints (leg/dock.py), its picture
   (r"B\d_dock|B_dock", "dock"),  # the dock: cradle, keepers, arm, wall plate, pin sleeves, and its pictures
+  (r"N\d+_head|N_face", "head"),  # the face (head/face.py): shell, visor, panel retainer, back cap; its pictures
   (r"G[1-5][a-z]?_finger|G_finger", "hand/index-finger"),  # the first finger (hand/finger.py) and its pictures
   (r"G([6-9]|10)[a-z]?_finger", "test-rigs/finger-stand"),  # its bench stand: palm block, spool, base, thumb, bar
 ]
@@ -44,6 +45,7 @@ TITLES = {  # folder -> heading of its README
   "hand": "Hand",
   "dock": "Dock (where the robot parks, powered off, and hangs to walk in the air; its pins' bracket P10 is in pelvis/)",
   "dock/free-stand": "Dock, free stand (the printed joints of its pre-cut 2040 aluminium frame)",
+  "head": "Head (the face: an LED panel's eyes behind a printed visor; the eyes' firmware is in face/)",
   "hand/index-finger": "Index finger (the first finger: G1-G5; its bench stand is test-rigs/finger-stand)",
   "test-rigs/finger-stand": "Finger stand (the first finger on an MG996R, gripping a 30 mm bar like a leash handle)",
   "test-pieces": "Test pieces (fit coupons, printed bolts and stand-ins)",

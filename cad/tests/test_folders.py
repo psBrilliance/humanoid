@@ -26,6 +26,7 @@ CASES = {
   "P10_pelvis_dock_bracket": "pelvis", "B1_dock_cradle": "dock", "B7_dock_pin_sleeve": "dock", "B_dock_views": "dock",
   "B5_dock_gusset": "dock/free-stand", "B6_dock_corner": "dock/free-stand",
   "B_dock_free_stand": "dock/free-stand",
+  "N1_head_front": "head", "N4_head_back": "head", "N_face_views": "head", "N_face_eyes": "head",
   "G1a_finger_proximal_top": "hand/index-finger", "G4b_finger_middle_pad": "hand/index-finger",
   "G_finger_views": "hand/index-finger", "G6a_finger_palm_top": "test-rigs/finger-stand",
   "G10_finger_bar": "test-rigs/finger-stand",
