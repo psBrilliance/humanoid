@@ -106,12 +106,22 @@ The finger is ~23 cm^3 of PETG (under 30 g solid, less with infill).
 | M2 x 10 pan-head self-tapping screws | halves (4) + elastic pinches (3) | 7 |
 | M3 heat-set inserts (the leg's size) + M3 x 25 socket, M3 x 12 countersunk | palm block halves; palm block to base | 4 + 2 + 2 |
 | M4 heat-set inserts + M4 x 10 socket, M4 x 12 countersunk | the servo's tabs; the thumb post | 5 + 4 + 1 |
-| A small 3-axis Hall sensor board (MLX90393 or TLV493D class, I2C) | the fingertip | 1 |
+| TMAG5273 3D Hall sensor module, I2C (Amazon; 20 x 15 x 3 mm) | testing the magnet-in-silicone pad on the bench (too big for the fingertip) | 1 |
 | Neodymium magnet, ~2 x 1 mm disc | in the fingertip's silicone | 1 (a pack) |
 | Silicone, Shore ~20A, pourable | the fingertip pad | small kit |
 | A luggage scale (hook, 0.1 N steps if possible) | grip and cord tension | 1 |
+| Servo tester (knob, 3-pin servo plug) | driving the MG996R by hand: the simplest start | 1 |
+| PCA9685 16-channel servo board (I2C) | driving it from the Pi: repeatable sweeps and logging (optional at first) | 1 |
+| DC power supply, 5-6 V, 3 A or more (an adjustable bench supply, or a 6 V 3-5 A adapter) | the servo's power: it can draw 2+ A stalled on a grip, more than USB or the Pi's 5 V pin gives | 1 |
+| Inline DC current meter (or the bench supply's own readout) | the current while holding (bench plan 6) | 1 |
+| Servo extension lead, 3-pin | reaching the servo on the stand | 1 |
 
-The pocket is drawn for a 10 x 8 x 2.6 mm board. Most breakout boards are bigger, so measure yours first. Set
+**The fingertip's own sensor board is still to be decided** (the builder, 2026-12-25). Every ready-made module is
+too big for a human-size fingertip; the recommendation is a TMAG5273 chip on a ~10 x 7.6 mm adapter board
+(`docs/HAND_OPTIONS.md`). The finger can be benched without it, its pocket empty: only the distal halves (G3a/G3b)
+need reprinting once the board is chosen.
+
+The pocket is drawn for a 10 x 8 x 2.6 mm board. Measure the one you choose first. Set
 `fingertip_board.*` in `cad/src/humanoid_cad/measured.py` and rebuild, and the pocket follows. The tip has room for
 about 11 x 9 mm. The MG996R's sizes in `measured.py` are nominal, from its datasheet drawing (the build lists them as
 unmeasured): measure the one you'll use, especially the horn's height.
