@@ -150,7 +150,8 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[str, list, li
   if target == "dock":
     return ("Dock assembly (docking: the windows, the drop, the knees; the legs clear of the wall, the free stand, the arm "
             "and the cradle hanging and docked; the loads, the free stand's tipping and sag)", [dock.report],
-            [P(dock.render, staging / "B_dock_views.png")] if pictures else [])
+            [P(dock.render, staging / "B_dock_views.png"), P(dock.render_free_stand, staging / "B_dock_free_stand.png")]
+            if pictures else [])
   if target == "finger":
     return ("Finger assembly (each joint from straight to the sim's bend with the stops hit first; the cord and the "
             "elastics clear at every pose; the open finger clear of the stand; the spool's arm the sim's)",

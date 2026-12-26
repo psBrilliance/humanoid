@@ -341,16 +341,55 @@ def crossbars_f(setting: str = "dock") -> list[tuple[float, float]]:
   return [(z + h_seat() + up - CB_H / 2, z + h_seat() + up + CB_H / 2) for z in (FL_BOLTS_Z[0], FL_BOLTS_Z[-1])]
 
 
-def frame_bars_f(setting: str = "dock") -> dict[str, cq.Shape]:
-  """The extrusion (bought), F."""
+VSLOT = (9.16, 6.2, 1.8, 6.0, 4.2)  # 20-series V-slot, drawn: mouth at the face, throat, V depth, slot depth, centre bore
+
+
+@lru_cache(maxsize=None)
+def _profile_2040(a: float, b: float, length: float) -> cq.Shape:
+  """A 2040 V-slot section, a (x) by b (y), run along z from 0 to `length`: the bars as bought, for the pictures (the
+  checks use their boxes)."""
+  mouth, throat, vd, sd, bore = VSLOT
+  s = cq.Workplane("XY").rect(a, b, centered=False).extrude(length).val()
+  dw = [(-0.5, mouth / 2 + 0.5), (0.0, mouth / 2), (vd, throat / 2), (sd, throat / 2)]
+  half = [(d, w) for d, w in dw]
+  groove = [(d, -w) for d, w in half] + [(d, w) for d, w in reversed(half)]  # (depth in, across)
+  faces = [(lambda d, w, c: (d, c + w), b), (lambda d, w, c: (a - d, c + w), b),
+           (lambda d, w, c: (c + w, d), a), (lambda d, w, c: (c + w, b - d), a)]
+  for to_xy, side in faces:
+    for c in np.arange(10.0, side, 20.0):
+      pts = [to_xy(d, w, float(c)) for d, w in groove]
+      s = s.cut(cq.Workplane("XY", origin=(0, 0, -1)).polyline(pts).close().extrude(length + 2).val())
+  for i in np.arange(10.0, a, 20.0):
+    for j in np.arange(10.0, b, 20.0):
+      s = s.cut(cq.Solid.makeCylinder(bore / 2, length + 2, cq.Vector(float(i), float(j), -1)))
+  return s
+
+
+def extrusion(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> cq.Shape:
+  """A 2040 bar filling the box x0..x1, y0..y1, z0..z1, its slots along its length."""
+  lx, ly, lz = x1 - x0, y1 - y0, z1 - z0
+  long = int(np.argmax([lx, ly, lz]))
+  if long == 2:
+    s = _profile_2040(lx, ly, lz)
+  elif long == 0:
+    s = _profile_2040(lz, ly, lx).rotate(ORIGIN, Y, 90)  # its z along x, its x along z
+  else:
+    s = _profile_2040(lx, lz, ly).rotate(ORIGIN, X, -90)  # its z along y, its y along z
+  bb = s.BoundingBox()
+  return s.translate(cq.Vector(x0 - bb.xmin, y0 - bb.ymin, z0 - bb.zmin))
+
+
+def frame_bars_f(setting: str = "dock", drawn: bool = False) -> dict[str, cq.Shape]:
+  """The extrusion (bought), F: boxes for the checks, or (drawn) the slotted bars for the pictures."""
+  bar = extrusion if drawn else _box
   out = {}
   for sy in (1, -1):
     ya, yb = sorted((sy * UP_Y[0], sy * UP_Y[1]))
-    out[f"upright {sy:+d}"] = _box(*UP_X, ya, yb, *UP_Z)
-    out[f"rail {sy:+d}"] = _box(*RAIL_X, ya, yb, 0.0, RAIL_H)
+    out[f"upright {sy:+d}"] = bar(*UP_X, ya, yb, *UP_Z)
+    out[f"rail {sy:+d}"] = bar(*RAIL_X, ya, yb, 0.0, RAIL_H)
   for i, (z0, z1) in enumerate(crossbars_f(setting)):
-    out[f"crossbar {i}"] = _box(*CB_X, -UP_Y[0], UP_Y[0], z0, z1)
-  out["rear bar"] = _box(*REAR_X, -UP_Y[0], UP_Y[0], 0.0, CB_H)
+    out[f"crossbar {i}"] = bar(*CB_X, -UP_Y[0], UP_Y[0], z0, z1)
+  out["rear bar"] = bar(*REAR_X, -UP_Y[0], UP_Y[0], 0.0, CB_H)
   return out
 
 
@@ -381,6 +420,22 @@ def corner() -> cq.Shape:
   return s
 
 
+def corners_f(setting: str = "dock") -> list[cq.Shape]:
+  """The 10 corner brackets B6 in place (F): on top of and under each crossbar's ends, on top of the rear bar's ends;
+  the upright leg on the upright's (rail's) inner face."""
+  top = corner().rotate(ORIGIN, Z, -90)  # its flat leg toward -y, its upright leg on a +y face, its width along x
+  under = top.mirror("XY")
+  spots = [(top, UP_X[0], z1, "zmin") for _, z1 in crossbars_f(setting)]
+  spots += [(under, UP_X[0], z0, "zmax") for z0, _ in crossbars_f(setting)]
+  spots += [(top, REAR_X[0], CB_H, "zmin")]
+  out = []
+  for sh, x0, z, end in spots:
+    bb = sh.BoundingBox()
+    placed = sh.translate(cq.Vector(x0 - bb.xmin, UP_Y[0] - bb.ymax, z - getattr(bb, end)))
+    out += [placed, placed.mirror("XZ")]
+  return out
+
+
 # --- placing it all in R ---------------------------------------------------------------------------------------
 def f_to_r(s: cq.Shape, setting: str) -> cq.Shape:
   return s.translate(cq.Vector(0, 0, floor_z(setting)))
@@ -391,16 +446,19 @@ def arm_r() -> dict[str, cq.Shape]:
   return {"cradle": cradle(), "arm": arm()}
 
 
-def dock_r(version: str, setting: str) -> dict[str, cq.Shape]:
-  """Everything that isn't the robot, in R with the robot seated: version 'wall' or 'stand'."""
+def dock_r(version: str, setting: str, drawn: bool = False) -> dict[str, cq.Shape]:
+  """Everything that isn't the robot, in R with the robot seated: version 'wall' or 'stand' (drawn: the extrusion with
+  its slots, for the pictures)."""
   out = dict(arm_r())
   if version == "wall":
     out["wall plate"] = f_to_r(wall_plate(), setting)  # on the wall: relative to the robot it's AIR_UP lower at 'air'
   else:
-    for k, s in frame_bars_f(setting).items():
+    for k, s in frame_bars_f(setting, drawn).items():
       out[k] = f_to_r(s, setting)
     for i, s in enumerate(gussets_f()):
       out[f"gusset {i}"] = f_to_r(s, setting)
+    for i, s in enumerate(corners_f(setting)):
+      out[f"corner {i}"] = f_to_r(s, setting)
   return out
 
 
@@ -751,7 +809,7 @@ def render(out_png) -> None:
   wall = {"wall": _box(X_WALL - 30, X_WALL, -420, 420, fz, fz + 1000), "floor": _box(X_WALL - 30, 260, -420, 420, fz - 15, fz)}
   a = {**robot_r(qd, qd), **dock_r("wall", "dock"), **wall}
   fa = floor_z("air")
-  b = {**robot_r(walk_l, walk_r), **dock_r("stand", "air"), "keeper +": keeper(1), "keeper -": keeper(-1),
+  b = {**robot_r(walk_l, walk_r), **dock_r("stand", "air", drawn=True), "keeper +": keeper(1), "keeper -": keeper(-1),
        "floor": _box(RAIL_X[0] - 20, RAIL_X[1] + 20, -420, 420, fa - 15, fa)}
   near = {k: v for k, v in robot_r(qd, qd, lift=dims()["drop"]).items() if k.split()[0] in ("P10", "pins")}
   c = {**near, **arm_r(), "keeper +": keeper(1).translate(cq.Vector(0, 60, 0))}
@@ -780,6 +838,59 @@ def render(out_png) -> None:
         ax.annotate(lab, (u, w_), fontsize=12, ha="center", va="center",
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#333333", alpha=0.85))
   fig.savefig(out_png, dpi=65, bbox_inches="tight")
+  plt.close(fig)
+
+
+def render_free_stand(out_png) -> None:
+  """B_dock_free_stand.png: the free stand as it's built (the extrusion with its slots, the printed gussets and corner
+  brackets), from the front and from behind, and with the robot docked in it."""
+  import matplotlib
+
+  matplotlib.use("Agg")
+  import matplotlib.pyplot as plt
+
+  from humanoid_cad.leg import overview as ov
+
+  fz = floor_z("dock")
+  stand = dock_r("stand", "dock", drawn=True)
+  floor = {"floor": _box(RAIL_X[0] - 60, RAIL_X[1] + 60, -380, 380, fz - 15, fz)}
+  qd = docked_q()
+  docked = {**robot_r(qd, qd), **stand, **floor}
+  n_up, n_cb = 2 * 2, 3
+  views = [({**stand, **floor}, ov.view_dir(22, -40), 1.3, "From the front (the robot backs in between the rails)"),
+           ({**stand, **floor}, ov.view_dir(22, 140), 1.3, "From behind: the rear bar, the corner brackets"),
+           (docked, ov.view_dir(18, -60), 1.8, f"Docked: the robot on the pins, its feet on the floor (hips {h_seat():.0f} up)")]
+  labels = [("upright", f"upright: 2040 x {UP_Z[1] - UP_Z[0]:.0f}", (-60, 40)),
+            ("rail", f"floor rail: 2040 x {RAIL_X[1] - RAIL_X[0]:.0f}", (40, -40)),
+            ("crossbar 1", f"crossbar: 2040 x {2 * UP_Y[0]:.0f}", (90, 50)),
+            ("crossbar 0", f"crossbar: 2040 x {2 * UP_Y[0]:.0f}", (40, -75)),
+            ("rear bar", f"rear bar: 2040 x {2 * UP_Y[0]:.0f}", (-40, -45)),
+            ("gusset", "B5 gusset (printed)", (60, 45)), ("corner", "B6 corner bracket (printed)", (-90, 45)),
+            ("arm", "B3 arm (printed)", (70, 50)), ("cradle", "B1 cradle (printed)", (120, 0))]
+  fig, axes = plt.subplots(1, 3, figsize=(30, 12), gridspec_kw=dict(wspace=0.04))
+  fig.suptitle(f"The free stand: 2040 V-slot aluminium, bought pre-cut: {n_up} x {UP_Z[1] - UP_Z[0]:.0f} mm (2 uprights, "
+               f"2 floor rails), {n_cb} x {2 * UP_Y[0]:.0f} mm (2 crossbars, the rear bar). Printed (green): gussets B5 "
+               "(4), corner brackets B6 (10), the arm B3, the cradle B1. M5 screws into drop-in T-nuts in the slots.",
+               fontsize=15)
+  for ax, (parts, dv, px, title) in zip(axes.flat, views):
+    cols = {k: _colour(k) for k in parts}
+    rgb, idn, keys, ext, _ = ov.raster(parts, cols, dv, px, shaded=True, tol=0.6)
+    ax.imshow(rgb, extent=ext, interpolation="lanczos")
+    ax.set_aspect("equal")
+    ax.set_axis_off()
+    ax.set_title(title, fontsize=15)
+    right, up, d = ov._basis(np.asarray(dv, float))
+    shown = set(keys[i] for i in np.unique(idn) if i >= 0)
+    for prefix, lab, off in labels:
+      cands = [k for k in parts if (k == prefix or k.startswith(prefix + " ")) and k in shown]
+      if not cands:
+        continue
+      k = max(cands, key=lambda k: float(np.dot(np.array(parts[k].Center().toTuple()), d)))  # the one nearest us
+      c = np.array(parts[k].Center().toTuple())
+      ax.annotate(lab, (float(c @ right), float(c @ up)), xytext=off, textcoords="offset points", fontsize=12,
+                  ha="center", va="center", arrowprops=dict(arrowstyle="-", color="#333333", lw=1.0),
+                  bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#333333", alpha=0.9))
+  fig.savefig(out_png, dpi=70, bbox_inches="tight")
   plt.close(fig)
 
 

@@ -26,7 +26,7 @@ RULES: list[tuple[str, str]] = [
   (r"V\d*_", "rover"),  # the wheeled rover's chassis (rover/, Layer 3) and its pictures
   (r"P[4-9]_leash", "pelvis/leash-sensor"),  # the leash sensor on the pelvis's side (leg/leash_sensor.py)
   (r"P\d*R?_", "pelvis"),  # the pelvis: both sides in one folder (P1 / P1R are its two halves)
-  (r"B[56]_dock", "dock/free-stand"),  # the free stand's printed joints (leg/dock.py)
+  (r"B[56]_dock|B_dock_free_stand", "dock/free-stand"),  # the free stand's printed joints (leg/dock.py), its picture
   (r"B\d_dock|B_dock", "dock"),  # the dock: cradle, keepers, arm, wall plate, pin sleeves, and its pictures
   (r"G[1-5][a-z]?_finger|G_finger", "hand/index-finger"),  # the first finger (hand/finger.py) and its pictures
   (r"G([6-9]|10)[a-z]?_finger", "test-rigs/finger-stand"),  # its bench stand: palm block, spool, base, thumb, bar

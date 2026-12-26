@@ -5,6 +5,11 @@ Ideally it would be nice if it could do this on its own." Of the options, they p
 printed where it can be ("3D printing is preferred"; aluminium only if it comes pre-cut). They asked for both
 versions: one on a wall and one that stands on its own.
 
+**Decided (the builder, 2026-12-26):** the wall version stays all printed, and the free stand stays aluminium (a printed
+one would be a braced frame of ~4-5 kg of PETG: "a fair trade"). The builder will probably build the wall version.
+The pins stay M8: M6 would carry today's robot (about 4x margin at the peak, by hand calculation), but the robot will
+keep getting heavier.
+
 ## What it is
 
 - **On the robot: P10**, a printed bracket on the pelvis's back wall. It carries two M8 pins, 100 mm apart. Each pin
@@ -24,7 +29,8 @@ CAD: `cad/src/humanoid_cad/leg/dock.py`. Build with `./cad/run build dock`. It w
 
 - `prints/pelvis/`: P10.
 - `prints/dock/`: B1, B2, B3, B4, B7 and the picture `B_dock_views.png`.
-- `prints/dock/free-stand/`: B5 and B6.
+- `prints/dock/free-stand/`: B5 and B6, and the picture `B_dock_free_stand.png`: the free stand as built (the
+  2040s with their slots, every gusset and corner bracket), from the front, from behind and with the robot docked.
 
 ## How it docks
 
@@ -63,7 +69,7 @@ cradle could come later.
 |---|---|---|
 | Needs | a stud (or a plywood panel screwed to two) | floor space about 800 x 540 mm |
 | Printed | P10, B1, B2, B3, B4, B7 | P10, B1, B2, B3, B5, B6, B7 |
-| Bought | screws, 9 M5 inserts | screws, 3 M5 inserts, 7 pieces of 2040, 76 T-nuts |
+| Bought | screws, 9 M5 inserts | screws, 3 M5 inserts, 7 pieces of 2040, 76 T-nuts, ~5 kg of sandbags |
 | Weight | the wall takes it | 5.1 kg (4.0 kg of it aluminium) |
 | Sags at the robot (15 kg) | 1 mm (the arm) | 6.3 mm (the arm 1, the frame 5.3) |
 | Also | nothing on the floor | can be moved |
@@ -119,6 +125,7 @@ Free-standing version:
 | M5 x 10 button head | the corner brackets | 40 |
 | M5 x 16 socket head | the arm onto the crossbars | 4 |
 
+These are on Robot Lab's BOM (`/plan/bom/`, under "Body & first steps"; the free stand's as "maybe").
 Measure the fender washers when they come. The windows are sized for 24 mm across (`measured.py`,
 `m8_fender_washer.outer_d`); a bigger washer needs that number changed and a rebuild.
 
@@ -153,6 +160,10 @@ Measure the fender washers when they come. The windows are sized for 24 mm acros
 5. Fit the 500 mm rear bar flat between the rails' back ends, with a corner bracket on top at each end.
 6. Bolt the cradle to the arm, and the arm to the crossbars' front slots: 4 x M5 x 16, the arm's top and bottom
    pairs of holes.
+7. Lay about 5 kg of sandbags on the floor rails, split between the two sides, right next to the uprights' feet (the
+   builder, 2026-12-26). It roughly doubles the push it takes to tip the stand: backing in, 26 -> 47 N; with the robot
+   hanging, forward, 41 -> 76 N. Not on the rear bar: over the back edge it does almost nothing against tipping
+   backward.
 
 ## What the build checks
 

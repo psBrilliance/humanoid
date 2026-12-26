@@ -72,6 +72,21 @@ def test_p10_on_the_pelvis_inserts():
       assert b.intersect(hole).Volume() < 0.5, (sy * y, z)  # a clear hole through P10 there
 
 
+def test_free_stand_as_built():
+  """The drawn 2040s fill their boxes (the checks use the boxes); the 10 corner brackets sit on the bars, not in them."""
+  boxes, bars = D.frame_bars_f("dock"), D.frame_bars_f("dock", drawn=True)
+  for k, box in boxes.items():
+    a, b = box.BoundingBox(), bars[k].BoundingBox()
+    assert (a.xmin, a.xmax, a.ymin, a.ymax, a.zmin, a.zmax) == pytest.approx(
+      (b.xmin, b.xmax, b.ymin, b.ymax, b.zmin, b.zmax), abs=0.01), k
+    assert bars[k].isValid() and 0.5 < bars[k].Volume() / box.Volume() < 0.8, k  # slotted, like a real 2040
+  corners = D.corners_f("dock")
+  assert len(corners) == 10
+  for c in corners:
+    assert max(c.intersect(b).Volume() for b in boxes.values()) < 0.01
+    assert sum(c.distance(b) < 0.01 for b in boxes.values()) == 2  # touching a crossbar (rear bar) and an upright (rail)
+
+
 def test_report_clean():
   problems, lines = D.report()
   assert not problems, problems
