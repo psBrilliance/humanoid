@@ -30,7 +30,7 @@ import cadquery as cq
 from humanoid_cad import checks, features, folders, measured, preview, rs01
 from humanoid_cad.bench import coupons, jetson_case, motor_module
 from humanoid_cad.hand import finger
-from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, fan_shroud, hip, knee_test, leash_sensor, pelvis, printed_bolt, right, shin_pr, thigh
+from humanoid_cad.leg import ankle, assembly_d, concept, diagrams, dock, fan_shroud, hip, knee_test, leash_sensor, pelvis, printed_bolt, right, shin_pr, thigh
 from humanoid_cad.paths import CAD, PRINTS
 from humanoid_cad.rover import chassis
 from humanoid_cad.tolerances import DENSITY
@@ -61,6 +61,9 @@ TARGETS = {
   "pelvis": (pelvis.build, "the pelvis: halves P1 / P1R, 6808 blocks with the yaw stops P2 / P2R, deck P3 -> pelvis/"),
   "leash-sensor": (leash_sensor.build, "SHELVED (not to print): the leash sensor on the pelvis's side: brackets P4, yaw "
                                        "carrier P5, arm root P6, nut plate P7, encoder cap P8, spacers P9 -> pelvis/leash-sensor/"),
+  "dock": (dock.build, "the dock (parks the robot powered off; hangs it to walk in the air): its pins' bracket P10 -> "
+                       "pelvis/; cradle B1, keeper pins B2, arm B3, wall plate B4, pin sleeves B7 -> dock/; the free "
+                       "stand's gussets B5 and corner brackets B6 -> dock/free-stand/"),
   "finger": (finger.build, "the first finger: phalanges G1-G3 (halves), pads G4, tip dam G5 -> hand/index-finger/; its "
                            "bench stand: palm block G6, spool G7, base G8, thumb G9, bar G10 -> test-rigs/finger-stand/"),
   "rover": (chassis.build, "the wheeled rover's chassis: V1 drive deck, V2 compute deck, V3 lidar mast, V4 camera bracket -> rover/"),
@@ -144,6 +147,10 @@ def _assembly(target: str, staging: Path, pictures: bool) -> tuple[str, list, li
     return ("Leash sensor assembly (on the pelvis: the pieces fit; the swivel turns between its stops, the stops hit "
             "first; clear of the hip turning in yaw and roll)", [leash_sensor.report],
             [P(leash_sensor.render, staging / "P4_leash_sensor_views.png")] if pictures else [])
+  if target == "dock":
+    return ("Dock assembly (docking: the windows, the drop, the knees; the legs clear of the wall, the free stand, the arm "
+            "and the cradle hanging and docked; the loads, the free stand's tipping and sag)", [dock.report],
+            [P(dock.render, staging / "B_dock_views.png")] if pictures else [])
   if target == "finger":
     return ("Finger assembly (each joint from straight to the sim's bend with the stops hit first; the cord and the "
             "elastics clear at every pose; the open finger clear of the stand; the spool's arm the sim's)",

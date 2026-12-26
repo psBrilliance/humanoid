@@ -23,6 +23,8 @@ CASES = {
   "P1_pelvis_half_left": "pelvis", "P1R_pelvis_half_right": "pelvis", "P2R_pelvis_6808_block_right": "pelvis",
   "P3_pelvis_deck": "pelvis", "P_pelvis_views": "pelvis", "P4_leash_bracket": "pelvis/leash-sensor",
   "P9_leash_axle_spacer": "pelvis/leash-sensor", "E1_power_tile": "test-rigs/motor-module",
+  "P10_pelvis_dock_bracket": "pelvis", "B1_dock_cradle": "dock", "B7_dock_pin_sleeve": "dock", "B_dock_views": "dock",
+  "B5_dock_gusset": "dock/free-stand", "B6_dock_corner": "dock/free-stand",
   "G1a_finger_proximal_top": "hand/index-finger", "G4b_finger_middle_pad": "hand/index-finger",
   "G_finger_views": "hand/index-finger", "G6a_finger_palm_top": "test-rigs/finger-stand",
   "G10_finger_bar": "test-rigs/finger-stand",

@@ -91,6 +91,9 @@ VALUES: dict[str, M] = {
   "fingertip_board.length": M(10.0, note="fingertip sensor board (3-axis magnetic sensor), along the finger"),
   "fingertip_board.width": M(8.0, note="fingertip sensor board, across the finger"),
   "fingertip_board.thickness": M(2.6, note="fingertip sensor board + chip"),
+  "m8_fender_washer.outer_d": M(24.0, note="M8 fender washer (DIN 9021) under each dock pin's head (P10): outside "
+                                "diameter; the cradle's windows (B1) pass it"),
+  "m8_fender_washer.thickness": M(2.0, note="M8 fender washer (DIN 9021), thickness"),
 }
 
 _used: set[str] = set()
